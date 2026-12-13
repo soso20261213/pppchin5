@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261213-398-standalone9">
+<meta name="page-version" content="20261213-398-standalone10">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -115,6 +115,8 @@
   });
 })();
 </script>
+<!-- 安靜的空間：本頁不宣告 manifest、不要求安裝、不跳任何登入。
+     家人直接開連結看就好，想加捷徑用瀏覽器自己的選單即可。 -->
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e6b5c">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1714">
 <meta name="apple-mobile-web-app-title" content="宜蘭吃飯訂位">
@@ -195,6 +197,16 @@
   .quick-btn:active{transform:scale(.97)}
   @media(hover:hover){.quick-btn:hover{filter:brightness(1.05)}}
   .quick-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  /* 狗狗聲音開關：SOSO 的叫聲與鞭炮聲只在家人互動後才偶爾出現，隨時可關 */
+  .sound-btn{
+    flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);color:var(--brand);
+    padding:5px 12px;gap:5px;
+  }
+  .sound-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .sound-btn .snd-slash{display:none}
+  .sound-btn.is-muted{color:var(--ink-2)}
+  .sound-btn.is-muted .snd-waves{display:none}
+  .sound-btn.is-muted .snd-slash{display:block}
   .platform{border:0;color:#fff}
   .platform.inline{background:linear-gradient(120deg,#0e6b5c,#128a72)}
   .platform.gmaps{background:linear-gradient(120deg,#c94f1d,#e86a2c)}
@@ -703,11 +715,81 @@
     display:block;width:26px;height:32px;object-fit:cover;object-position:50% 0%;
     pointer-events:none;user-select:none;-webkit-user-drag:none;
   }
+  /* 狗狗的花樣：煙火／鞭炮粒子、SOSO 的「汪！」、小黃與肉丸吵架的怒氣符號。
+     全部 pointer-events:none，在狗狗後面一層，不擋店家操作，也不搶特價牌 */
+  .dog-spark{
+    position:fixed;z-index:78;border-radius:50%;pointer-events:none;opacity:0;
+    animation:dog-spark-fly .85s ease-out forwards;
+  }
+  @keyframes dog-spark-fly{
+    0%{opacity:1;transform:translate(0,0) scale(1)}
+    70%{opacity:1}
+    100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.25)}
+  }
+  .dog-rocket{
+    position:fixed;z-index:78;width:5px;height:5px;border-radius:50%;pointer-events:none;
+    background:#ffd166;box-shadow:0 0 8px 2px rgba(255,209,102,.85);
+    animation:dog-rocket-rise .46s ease-out forwards;
+  }
+  @keyframes dog-rocket-rise{
+    0%{opacity:1;transform:translateY(0)}
+    100%{opacity:.15;transform:translateY(calc(-1 * var(--rise,120px)))}
+  }
+  /* 一串小鞭炮掛在座駕旁，一顆一顆劈哩啪啦爆開 */
+  .dog-crackers{
+    position:fixed;z-index:78;width:14px;pointer-events:none;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+  }
+  .dog-crackers::before{
+    content:"";width:2px;height:16px;background:#8a6d3b;border-radius:2px;
+  }
+  .dog-cracker{
+    width:13px;height:8px;border-radius:3px;background:#d92b2b;
+    border:1.5px solid #a41324;position:relative;
+  }
+  .dog-cracker::after{
+    content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;
+    background:#ffd166;transform:translate(-50%,-50%);
+  }
+  .dog-cracker.pop{animation:dog-cracker-pop .22s ease-out forwards}
+  @keyframes dog-cracker-pop{
+    0%{transform:scale(1);opacity:1}
+    55%{transform:scale(1.9) rotate(14deg);opacity:1}
+    100%{transform:scale(2.4) rotate(22deg);opacity:0}
+  }
+  /* SOSO 叫聲的字樣：粉藍小牌，跟牠的泡泡同色；吵架時肉丸／小黃也用各自顏色 */
+  .dog-bark-note{
+    position:absolute;top:-4px;right:-8px;z-index:4;pointer-events:none;
+    font-size:14px;font-weight:900;line-height:1.4;color:#24507e;
+    background:#d9ebff;border:1.5px solid #93c2f2;border-radius:999px;padding:1px 9px;
+    animation:dog-bark-note 1.25s ease-out forwards;white-space:nowrap;
+  }
+  .dog-bark-note.note-pink{background:#ffe0ec;border-color:#f2a9c4;color:#8a2f52}
+  .dog-bark-note.note-green{background:#d9f4e2;border-color:#8fd3a8;color:#1d5c38}
+  @keyframes dog-bark-note{
+    0%{opacity:0;transform:translateY(6px) scale(.7) rotate(-4deg)}
+    22%{opacity:1;transform:translateY(0) scale(1.08) rotate(2deg)}
+    38%{transform:translateY(-2px) scale(1) rotate(0)}
+    78%{opacity:1}
+    100%{opacity:0;transform:translateY(-14px) scale(.96)}
+  }
+  /* 吵架怒氣符號：紅色怒氣紋，掛在頭邊一跳一跳 */
+  .dog-anger{
+    position:absolute;top:0;left:-4px;z-index:4;width:30px;height:30px;pointer-events:none;
+    animation:dog-anger-pulse .42s ease-in-out infinite alternate;
+    filter:drop-shadow(0 2px 3px rgba(10,40,34,.25));
+  }
+  .dog-anger svg{display:block;width:100%;height:100%}
+  @keyframes dog-anger-pulse{
+    from{transform:scale(.86) rotate(-7deg)}
+    to{transform:scale(1.12) rotate(7deg)}
+  }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     *{transition:none !important}
     .rouwan-photo,.rouwan-vehicle,.vehicle-decor .decor-light,.rouwan-hop.hopping,.rouwan-hop[class*="trick-"],
-    .rouwan-heart,.rouwan-puff,.rouwan-wind,.rouwan-bubble.show,.rouwan-bubble.show::after{animation:none !important}
+    .rouwan-heart,.rouwan-puff,.rouwan-wind,.rouwan-bubble.show,.rouwan-bubble.show::after,
+    .dog-spark,.dog-rocket,.dog-cracker.pop,.dog-bark-note,.dog-anger{animation:none !important}
   }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -729,6 +811,12 @@
        aria-label="inline 宜蘭訂位搜尋：即時看宜蘭縣可訂位的餐廳與時段">inline 訂位</a>
     <a class="quick-btn platform gmaps" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%AE%9C%E8%98%AD%E5%8F%AF%E8%A8%82%E4%BD%8D%E9%A4%90%E5%BB%B3" target="_blank" rel="noopener"
        aria-label="Google 地圖找可訂位餐廳：用地圖看附近餐廳、評價與訂位按鈕">Google 地圖</a>
+    <button type="button" class="quick-btn sound-btn" id="dogSoundBtn" aria-pressed="true"
+            aria-label="狗狗聲音開關：目前開啟，SOSO 偶爾會汪一聲，點我關閉"
+            title="狗狗聲音：SOSO 偶爾汪一聲，點我關閉">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="snd-waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="snd-slash" d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg>
+      <span>聲音</span>
+    </button>
   </nav>
 
   <div class="filterbar" id="filterbar">
@@ -4694,7 +4782,7 @@ render();
     return performance.now() - lastUserAt < QUIET_MS;
   }
   function userActive(e){
-    if(e && e.target && e.target.closest && e.target.closest("#dogs, #dogsPawBtn")) return;
+    if(e && e.target && e.target.closest && e.target.closest("#dogs, #dogsPawBtn, #dogSoundBtn")) return;
     lastUserAt = performance.now();
     idleSince = lastUserAt;
     // 操作停下來安靜滿 QUIET_MS 後，特價牌很快就回來繼續推
@@ -4845,6 +4933,349 @@ render();
     doHop(d, TRICKS[Math.floor(Math.random() * TRICKS.length)]);
   }
 
+  /* 狗狗的花樣（舉特價牌仍是主要工作，這些只是偶爾的點綴，不講笑話）：
+     偶爾放煙火／放鞭炮、SOSO 偶爾汪一聲、小黃跟肉丸偶爾吵架再和好。
+     家人操作中（讓路／剛操作過）一律延後，不擋操作、不搶特價牌。 */
+  var nextFireworksAt = performance.now() + 15000; // 開頁約十五秒後第一次放煙火
+  var nextQuarrelAt = performance.now() + 34000;   // 約半分鐘後小黃跟肉丸第一次吵架
+  var quarrel = null;
+
+  // 聲音：瀏覽器規定要家人先互動（點按／按鍵）才能播聲音，所以第一次互動才
+  // 建立並喚醒 AudioContext，之後 SOSO 才偶爾輕輕汪一聲，絕不一開頁就吵人。
+  // 上方「聲音」鈕隨時可關，關了連鞭炮聲也一起靜音（只記在這次開啟，不存檔）。
+  var audioCtx = null, audioUnlocked = false, soundMuted = false;
+  var nextBarkAt = 0;
+  var soundBtn = document.getElementById("dogSoundBtn");
+  function unlockAudio(){
+    if(soundMuted) return;
+    try{
+      if(!audioCtx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return;
+        audioCtx = new AC();
+      }
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      if(!audioUnlocked){
+        audioUnlocked = true;
+        // 互動後先安靜一陣子，SOSO 才偶爾叫，不會一點就嚇人
+        nextBarkAt = performance.now() + 20000 + Math.random() * 14000;
+      }
+    }catch(e){ /* 播不了聲音就只秀「汪！」字樣，照常可愛 */ }
+  }
+  document.addEventListener("pointerdown", unlockAudio, { passive:true });
+  document.addEventListener("keydown", unlockAudio);
+  if(soundBtn) soundBtn.addEventListener("click", function(){
+    soundMuted = !soundMuted;
+    soundBtn.classList.toggle("is-muted", soundMuted);
+    soundBtn.setAttribute("aria-pressed", soundMuted ? "false" : "true");
+    soundBtn.setAttribute("aria-label", soundMuted
+      ? "狗狗聲音開關：目前關閉，點我開啟，SOSO 偶爾會汪一聲"
+      : "狗狗聲音開關：目前開啟，SOSO 偶爾會汪一聲，點我關閉");
+    soundBtn.title = soundMuted ? "狗狗聲音：已關閉，點我開啟"
+                                : "狗狗聲音：SOSO 偶爾汪一聲，點我關閉";
+    var now = performance.now();
+    lastUserAt = now; idleSince = now;
+    askedUntil = now + 2600; // 家人主動按的，狗狗不用讓路
+    if(!soundMuted){ unlockAudio(); barkSoso(true); } // 開回來就汪一聲確認
+  });
+  function noiseBuffer(){
+    if(!audioCtx._noise){
+      var len = Math.floor(audioCtx.sampleRate * 0.3);
+      var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var ch = buf.getChannelData(0);
+      for(var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      audioCtx._noise = buf;
+    }
+    return audioCtx._noise;
+  }
+  // 合成短汪聲：鋸齒波快速降頻＋帶通濾波＋一點氣聲，輕輕的、不刺耳
+  function barkSound(pitch, vol, delay, retried){
+    if(soundMuted || !audioCtx) return;
+    if(audioCtx.state !== "running"){
+      // 第一次互動時 AudioContext 喚醒需要一點時間，稍等再汪，第一聲不被吞掉
+      if(!retried){
+        try{ audioCtx.resume(); }catch(e){}
+        setTimeout(function(){ barkSound(pitch, vol, 0, true); }, 160);
+      }
+      return;
+    }
+    try{
+      var t = audioCtx.currentTime + (delay || 0);
+      var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      var bp = audioCtx.createBiquadFilter();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(540 * pitch, t);
+      osc.frequency.exponentialRampToValueAtTime(185 * pitch, t + 0.15);
+      bp.type = "bandpass"; bp.frequency.value = 950 * pitch; bp.Q.value = 1.1;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+      osc.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.22);
+      var noise = audioCtx.createBufferSource(), ng = audioCtx.createGain();
+      var hp = audioCtx.createBiquadFilter();
+      noise.buffer = noiseBuffer();
+      hp.type = "highpass"; hp.frequency.value = 1400;
+      ng.gain.setValueAtTime(vol * 0.35, t);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      noise.connect(hp); hp.connect(ng); ng.connect(audioCtx.destination);
+      noise.start(t); noise.stop(t + 0.1);
+    }catch(e){}
+  }
+  function popSound(delay, vol){
+    if(soundMuted || !audioCtx || audioCtx.state !== "running") return;
+    try{
+      var t = audioCtx.currentTime + (delay || 0);
+      var noise = audioCtx.createBufferSource(), g = audioCtx.createGain();
+      var bp = audioCtx.createBiquadFilter();
+      noise.buffer = noiseBuffer();
+      bp.type = "bandpass"; bp.frequency.value = 1700 + Math.random() * 900; bp.Q.value = 0.8;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      noise.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+      noise.start(t); noise.stop(t + 0.09);
+    }catch(e){}
+  }
+  function boomSound(){
+    if(soundMuted || !audioCtx || audioCtx.state !== "running") return;
+    try{
+      var t = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(105, t);
+      osc.frequency.exponentialRampToValueAtTime(46, t + 0.32);
+      g.gain.setValueAtTime(0.05, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.4);
+      for(var i = 0; i < 5; i++) popSound(0.08 + i * 0.09 + Math.random() * 0.05, 0.018);
+    }catch(e){}
+  }
+  // 叫聲字樣小牌（SOSO 粉藍、肉丸粉紅、小黃粉綠），靜音時也看得到牠在汪
+  function barkNote(d, text){
+    var n = document.createElement("span");
+    n.className = "dog-bark-note" +
+      (d.idx === 0 ? " note-pink" : d.idx === 1 ? " note-green" : "");
+    n.textContent = text;
+    n.setAttribute("aria-hidden", "true");
+    d.wrap.appendChild(n);
+    setTimeout(function(){ if(n.parentNode) n.parentNode.removeChild(n); }, 1350);
+  }
+  // SOSO 汪一聲：有時連汪兩聲；點牠時立刻叫，平常只在互動後偶爾叫
+  function barkSoso(asked){
+    var soso = dogs[2];
+    if(container.hidden) return;
+    doHop(soso, "hopping");
+    barkNote(soso, "汪！");
+    barkSound(1.18, 0.11, 0);
+    if(Math.random() < 0.45){
+      setTimeout(function(){
+        if(container.hidden) return;
+        barkNote(soso, "汪汪！");
+        barkSound(1.1, 0.09, 0);
+      }, 330);
+    }
+    nextBarkAt = performance.now() + 26000 + Math.random() * 20000;
+  }
+
+  // 煙火／鞭炮粒子：固定定位的小圓點往四面八方飛散，不擋任何點擊
+  var SPARK_COLORS = ["#ff7d9c", "#ffd166", "#2a9d8f", "#5aa9e6", "#b388eb", "#ff9f5a"];
+  function burstSparks(cx, bottomPx, count, power){
+    if(reduce) return;
+    for(var i = 0; i < count; i++){
+      var s = document.createElement("span");
+      var ang = (i / count) * Math.PI * 2 + Math.random() * 0.35;
+      var dist = power * (0.55 + Math.random() * 0.6);
+      var size = 4 + Math.random() * 3.5;
+      s.className = "dog-spark";
+      s.style.left = cx + "px";
+      s.style.bottom = bottomPx + "px";
+      s.style.width = size + "px"; s.style.height = size + "px";
+      s.style.background = SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)];
+      s.style.setProperty("--dx", Math.round(Math.cos(ang) * dist) + "px");
+      s.style.setProperty("--dy", Math.round(Math.sin(ang) * dist + power * 0.22) + "px");
+      s.style.animationDuration = (0.7 + Math.random() * 0.45) + "s";
+      document.body.appendChild(s);
+      (function(el){ setTimeout(function(){
+        if(el.parentNode) el.parentNode.removeChild(el);
+      }, 1250); })(s);
+    }
+  }
+  // 放煙火：從狗狗座駕旁射一顆小火箭上去，在牠頭上炸開一朵小煙火
+  function launchFirework(d){
+    if(reduce || container.hidden) return;
+    var startX = d.x + 42, startBottom = bottomGap() + d.y + 66;
+    var cx = Math.max(56, Math.min(window.innerWidth - 56,
+      startX + (Math.random() * 130 - 65)));
+    var burstBottom = Math.min(window.innerHeight - 76,
+      startBottom + 120 + Math.random() * 90);
+    if(burstBottom - startBottom < 60) burstBottom = startBottom + 60;
+    var rocket = document.createElement("span");
+    rocket.className = "dog-rocket";
+    rocket.style.left = startX + "px";
+    rocket.style.bottom = startBottom + "px";
+    rocket.style.setProperty("--rise", Math.round(burstBottom - startBottom) + "px");
+    document.body.appendChild(rocket);
+    setTimeout(function(){
+      if(rocket.parentNode) rocket.parentNode.removeChild(rocket);
+      if(container.hidden) return;
+      burstSparks(cx, burstBottom, 24, 74);
+      burstSparks(cx, burstBottom, 10, 40);
+      boomSound();
+      doHop(d, "hopping");
+    }, 470);
+  }
+  // 放鞭炮：座駕旁掛一串小鞭炮，一顆一顆由下往上劈哩啪啦爆開，冒小煙
+  function lightCrackers(d){
+    if(reduce || container.hidden) return;
+    var left = d.x + (d.x < window.innerWidth / 2 ? 68 : 0);
+    var baseBottom = bottomGap() + d.y + 6;
+    var box = document.createElement("span");
+    box.className = "dog-crackers";
+    box.style.left = left + "px";
+    box.style.bottom = baseBottom + "px";
+    box.setAttribute("aria-hidden", "true");
+    var items = [];
+    for(var i = 0; i < 7; i++){
+      var c = document.createElement("span");
+      c.className = "dog-cracker";
+      box.appendChild(c); items.push(c);
+    }
+    document.body.appendChild(box);
+    items.forEach(function(c, i){
+      var idxFromBottom = items.length - 1 - i; // 由下往上爆
+      setTimeout(function(){
+        c.classList.add("pop");
+        burstSparks(left + 7, baseBottom + 12 + idxFromBottom * 10, 5, 26);
+        popSound(0, 0.045);
+      }, 260 + idxFromBottom * 165);
+    });
+    setTimeout(function(){
+      if(box.parentNode) box.parentNode.removeChild(box);
+      doHop(d, "trick-bounce");
+      burstHearts(d);
+    }, 260 + items.length * 165 + 320);
+  }
+  function fireworksShow(){
+    // 挑一隻沒在舉牌的狗狗來放，免得擋住特價牌；有時煙火、有時鞭炮、有時兩樣一起
+    var free = dogs.filter(function(d){ return !d.holdingSign && !d.quarrel; });
+    var d = (free.length ? free : dogs)[Math.floor(Math.random() *
+      (free.length ? free.length : dogs.length))];
+    var roll = Math.random();
+    if(roll < 0.45) launchFirework(d);
+    else if(roll < 0.85) lightCrackers(d);
+    else { launchFirework(d); setTimeout(function(){ lightCrackers(d); }, 650); }
+  }
+
+  // 小黃跟肉丸吵架：面對面跳、冒怒氣符號與火花、短暫追逐，SOSO 汪一聲勸架，
+  // 最後冒愛心和好。吵架中特價牌改由 SOSO 舉，推播不中斷。
+  var ANGER_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true">' +
+    '<path d="M20 3c3.2 5.4 3.2 9.6 0 14-3.2-4.4-3.2-8.6 0-14z' +
+    'M37 20c-5.4 3.2-9.6 3.2-14 0 4.4-3.2 8.6-3.2 14 0z' +
+    'M20 37c-3.2-5.4-3.2-9.6 0-14 3.2 4.4 3.2 8.6 0 14z' +
+    'M3 20c5.4-3.2 9.6-3.2 14 0-4.4 3.2-8.6 3.2-14 0z" ' +
+    'fill="#e63950" stroke="#ffffff" stroke-width="1.6"/></svg>';
+  function quarrelTimer(q, ms, fn){
+    q.timers.push(setTimeout(function(){
+      if(quarrel === q && !container.hidden) fn();
+    }, ms));
+  }
+  function cancelQuarrel(){
+    if(!quarrel) return;
+    quarrel.timers.forEach(clearTimeout);
+    quarrel.angerEls.forEach(function(el){
+      if(el.parentNode) el.parentNode.removeChild(el);
+    });
+    dogs[0].quarrel = false; dogs[1].quarrel = false;
+    dogs[0].chase = null; dogs[1].chase = null;
+    quarrel = null;
+  }
+  function startQuarrel(now){
+    var a = dogs[0], b = dogs[1]; // 肉丸與小黃
+    var q = { phase:"approach", timers:[], angerEls:[] };
+    quarrel = q;
+    a.quarrel = true; b.quarrel = true;
+    a.chase = null; b.chase = null;
+    // 就近站位：誰在左邊誰站左邊，面對面不交叉
+    var leftDog = a.x <= b.x ? a : b, rightDog = leftDog === a ? b : a;
+    var cx = Math.max(86, Math.min(maxX() - 86, (a.x + b.x) / 2));
+    var cy = Math.min(maxY() * 0.45, Math.max(a.y, b.y) * 0.6 + 30);
+    goTo(leftDog, cx - 58, false, cy);
+    goTo(rightDog, cx + 58, false, cy);
+    q.leftDog = leftDog; q.rightDog = rightDog;
+    // 走太久還沒到位就直接開吵，不讓家人等
+    quarrelTimer(q, 4200, function(){
+      if(q.phase === "approach") quarrelFaceoff(q);
+    });
+  }
+  function quarrelFaceoff(q){
+    q.phase = "faceoff";
+    var L = q.leftDog, R = q.rightDog;
+    [L, R].forEach(function(d){
+      startPause(d, performance.now(), 2600, false);
+      var anger = document.createElement("span");
+      anger.className = "dog-anger";
+      anger.innerHTML = ANGER_SVG;
+      anger.setAttribute("aria-hidden", "true");
+      d.wrap.appendChild(anger);
+      q.angerEls.push(anger);
+    });
+    L.dir = 1; R.dir = -1; // 面對面
+    // 輪流跳起來汪、冒火花，像真的在吵架
+    for(var i = 0; i < 5; i++){
+      (function(i){
+        quarrelTimer(q, i * 460, function(){
+          var d = i % 2 ? R : L;
+          doHop(d, i % 2 ? "trick-shake" : "hopping");
+          barkNote(d, i % 2 ? "嗚汪！" : "汪汪！");
+          barkSound(d.idx === 0 ? 0.82 : 0.95, 0.05, 0);
+          burstSparks((L.x + R.x) / 2 + 42,
+            bottomGap() + Math.max(L.y, R.y) + 84, 6, 30);
+        });
+      })(i);
+    }
+    quarrelTimer(q, 2450, function(){ quarrelChase(q); });
+  }
+  function quarrelChase(q){
+    q.phase = "chase";
+    var runner = Math.random() < 0.5 ? q.leftDog : q.rightDog;
+    var chaser = runner === q.leftDog ? q.rightDog : q.leftDog;
+    var away = runner === q.leftDog ? -190 : 190;
+    goTo(runner, runner.x + away, true,
+      Math.max(0, Math.min(maxY(), runner.y + (Math.random() * 160 - 60))));
+    chaser.chase = runner;
+    chaser.mode = "walk"; chaser.zooming = true;
+    chaser.wrap.classList.add("is-walking");
+    quarrelTimer(q, 2300, function(){ quarrelMakeUp(q); });
+  }
+  function quarrelMakeUp(q){
+    q.phase = "makeup";
+    var a = dogs[0], b = dogs[1];
+    a.chase = null; b.chase = null;
+    q.angerEls.forEach(function(el){
+      if(el.parentNode) el.parentNode.removeChild(el);
+    });
+    q.angerEls = [];
+    var leftDog = a.x <= b.x ? a : b, rightDog = leftDog === a ? b : a;
+    var cx = Math.max(86, Math.min(maxX() - 86, (a.x + b.x) / 2));
+    var cy = Math.max(0, Math.min(maxY() * 0.45, (a.y + b.y) / 2));
+    goTo(leftDog, cx - 52, false, cy);
+    goTo(rightDog, cx + 52, false, cy);
+    // SOSO 汪一聲勸架，兩隻冒愛心和好
+    quarrelTimer(q, 500, function(){ barkSoso(false); });
+    quarrelTimer(q, 1500, function(){
+      [a, b].forEach(function(d){
+        startPause(d, performance.now(), 1700, false);
+        doHop(d, "hopping");
+        burstHearts(d);
+      });
+      leftDog.dir = 1; rightDog.dir = -1;
+      a.quarrel = false; b.quarrel = false;
+      quarrel = null;
+      nextQuarrelAt = performance.now() + 75000 + Math.random() * 45000;
+    });
+  }
+
   // 三隻一起玩的花樣：追逐、排隊遊行、集合冒愛心、衝刺比賽，玩完各自繼續亂跑
   function groupPlay(now){
     var kind = ["chase","parade","gather","race"][Math.floor(Math.random() * 4)];
@@ -4884,9 +5315,17 @@ render();
     var now = performance.now();
     lastUserAt = now; idleSince = now;
     askedUntil = now + 8000; // 使用者主動點的，照常回答，不用讓路
+    cancelQuarrel(); // 家人點狗狗了，吵架立刻停，先挑店
     d.nextRecommendAt = now + 45000; d.nextTrickAt = now + 30000;
     doHop(d, Math.random() < 0.35 ? "trick-spin" : "hopping");
     burstHearts(d);
+    // 點 SOSO 牠會汪一聲打招呼；點另外兩隻，SOSO 有時在旁邊應一聲；
+    // 偶爾還會順手放一朵小煙火慶祝（都在泡泡後面，不擋挑店）
+    if(d.idx === 2) barkSoso(true);
+    else if(Math.random() < 0.3)
+      setTimeout(function(){ barkSoso(false); }, 420);
+    if(Math.random() < 0.18)
+      setTimeout(function(){ launchFirework(d); }, 350);
     var r = RESTAURANTS[Math.floor(Math.random() * RESTAURANTS.length)];
     var guard = 0;
     while(pick && r.name === pick.name && guard < 8){
@@ -4969,6 +5408,12 @@ render();
     promoIdx++;
     var d = dogs[promoDogIdx % dogs.length];
     promoDogIdx++;
+    // 小黃跟肉丸吵架中，特價牌改由沒吵架的狗狗舉，推播不中斷
+    var guardDog = 0;
+    while(d.quarrel && guardDog < dogs.length){
+      d = dogs[promoDogIdx % dogs.length];
+      promoDogIdx++; guardDog++;
+    }
     var r = null;
     RESTAURANTS.forEach(function(x){ if(!r && (x.name === p.shop || (p.shops && p.shops.indexOf(x.name) !== -1))) r = x; });
     var today = todayStr(), when;
@@ -5014,6 +5459,7 @@ render();
       wasYielding = y;
       container.classList.toggle("is-yielding", y);
       if(y){
+        cancelQuarrel(); // 家人開始操作，吵架立刻停，乖乖讓路
         // 讓路：衝到左右邊邊縮小安靜（正在回答家人點的挑店／好康不打斷）
         dogs.forEach(function(d){
           if(pickDog !== d){ d.chase = null; goTo(d, yieldX(d.idx), true, 0); }
@@ -5031,12 +5477,37 @@ render();
     }
     // 三隻一起玩：家人忙碌或正在挑店／舉牌時先延後
     if(!reduce && !y && now >= nextGroupAt){
-      if(pick || userBusy())
+      if(pick || userBusy() || quarrel)
         nextGroupAt = now + 9000;
       else {
         groupPlay(now);
         nextGroupAt = now + 48000 + Math.random() * 32000;
       }
+    }
+    // 花樣時間：放煙火／鞭炮、小黃跟肉丸吵架、SOSO 偶爾汪一聲。
+    // 家人剛操作過（2.5 秒內）或正在打字就延後，絕不擋操作、不嚇人；
+    // SOSO 的叫聲還要等家人互動過、聲音沒關才會出聲。
+    var idleEnough = !y && !isTyping() && now - lastUserAt > 2500;
+    if(!reduce && now >= nextFireworksAt){
+      if(idleEnough && !quarrel){
+        fireworksShow();
+        nextFireworksAt = now + 42000 + Math.random() * 28000;
+      } else nextFireworksAt = now + 5000;
+    }
+    if(!reduce && now >= nextQuarrelAt){
+      var signBusy = dogs[0].holdingSign || dogs[1].holdingSign ||
+                     pickDog === dogs[0] || pickDog === dogs[1];
+      if(idleEnough && !quarrel && !signBusy) startQuarrel(now);
+      else nextQuarrelAt = now + 6000; // 等特價牌換 SOSO 舉、家人安靜下來再吵
+    }
+    if(quarrel && quarrel.phase === "approach" &&
+       dogs[0].mode === "pause" && dogs[1].mode === "pause")
+      quarrelFaceoff(quarrel);
+    if(audioUnlocked && !soundMuted && nextBarkAt && now >= nextBarkAt){
+      if(idleEnough && !userBusy() && !quarrel &&
+         !dogs.some(function(d){ return d.bubble.classList.contains("show"); }))
+        barkSoso(false);
+      else nextBarkAt = now + 8000; // 家人忙或特價牌舉著，先不叫
     }
     dogs.forEach(function(d){
       if(d.bubbleUntil && now > d.bubbleUntil) hideBubble(d);
@@ -5050,7 +5521,8 @@ render();
         d.targetY = d.chase.y;
         if(Math.abs(d.target - d.x) > 4) d.dir = d.target >= d.x ? 1 : -1;
         if(Math.hypot(d.target - d.x, d.targetY - d.y) < 16){
-          startPause(d, now, 1600, false); burstHearts(d);
+          startPause(d, now, 1600, false);
+          if(!d.quarrel) burstHearts(d); // 吵架追逐追到不冒愛心，和好時才冒
         }
       }
       if(d.mode === "walk"){
@@ -5074,7 +5546,8 @@ render();
         }
       } else if(now >= d.pauseUntil && (pickDog !== d || d.holdingSign)){
         // 舉牌的狗狗不停下來，繼續邊跑邊舉牌
-        if(y){ // 還在讓路：待在下方邊邊，不亂跑
+        if(d.quarrel && !y) startPause(d, now, 700, false); // 吵架中原地待命，等劇情走
+        else if(y){ // 還在讓路：待在下方邊邊，不亂跑
           if(Math.abs(d.x - yieldX(d.idx)) > 4 || d.y > 4)
             goTo(d, yieldX(d.idx), true, 0);
           else startPause(d, now, 5000, false);
@@ -5083,7 +5556,7 @@ render();
       if(!y && now >= d.nextVehicleAt) swapVehicle(d, now);
       if(!y && !reduce && now >= d.nextTrickAt){
         d.nextTrickAt = now + 11000 + Math.random() * 10000;
-        if(!pick) doTrick(d, now);
+        if(!pick && !d.quarrel) doTrick(d, now);
       }
       if(!y && now >= d.nextRecommendAt){
         // 有特價活動時專門舉牌推活動，不閒聊、不推薦；完全沒活動、閒置一陣子才推薦店家
@@ -5110,6 +5583,7 @@ render();
     });
   });
   container.querySelector(".rouwan-close").addEventListener("click", function(){
+    cancelQuarrel();
     container.hidden = true;
     pawBtn.hidden = false;
     container.classList.remove("is-yielding");
@@ -5135,6 +5609,12 @@ render();
     });
     if(promoQueue.length) schedulePromo(700); // 叫回來就舉牌推特價
     else recommendShop(dogs[0], now); // 沒活動才推薦店家
+    // 叫回來慶祝一下：SOSO 汪一聲、放一朵小煙火（不擋特價牌）
+    setTimeout(function(){
+      if(container.hidden) return;
+      barkSoso(true);
+      launchFirework(dogs[2]);
+    }, 650);
   });
 })();
 </script>
