@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261213-375-standalone4">
+<meta name="page-version" content="20261213-375-standalone5">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -16,6 +16,14 @@
   var meta = document.querySelector('meta[name="page-version"]');
   var current = meta ? meta.getAttribute("content") : "";
   if(!current || !window.fetch) return;
+  // 在 iframe 裡絕不自己重新導向，否則整個頁面會消失跳登入；
+  // 自動更新只在家人直接開的網頁／PWA（最上層視窗）運作。
+  try{ if(window.self !== window.top) return; }catch(e){ return; }
+  var openedAt = Date.now(), userTouched = false;
+  ["pointerdown","touchstart","keydown","scroll"].forEach(function(ev){
+    window.addEventListener(ev, function(){ userTouched = true; },
+      { passive:true, once:true });
+  });
   var checking = false, lastCheck = 0, suppressUntil = 0;
 
   function cleanUrl(){
@@ -34,19 +42,22 @@
   cleanUrl();
 
   function alreadyTried(version){
+    // 用 localStorage 記住試過的版本：PWA 重開也不會對同一版反覆重載，
+    // 避免快取版本不一致時頁面一直閃退、看起來像整頁不見。
     try{
       var key = "page-autoupdate-tried";
-      var prev = window.sessionStorage.getItem(key);
+      var prev = window.localStorage.getItem(key);
       if(prev === version) return true;
-      window.sessionStorage.setItem(key, version);
-    }catch(e){}
+      window.localStorage.setItem(key, version);
+    }catch(e){ return true; /* 存不了就寧可不自動重載，頁面照常用 */ }
     return false;
   }
 
-  function showUpdating(){
+  function showUpdating(onTap){
     try{
-      var tip = document.createElement("div");
-      tip.textContent = "發現新版，正在自動更新…";
+      var tip = document.createElement(onTap ? "button" : "div");
+      tip.textContent = onTap ? "有新版，點我更新" : "發現新版，正在自動更新…";
+      if(onTap) tip.addEventListener("click", onTap);
       tip.setAttribute("role", "status");
       tip.style.cssText = "position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));" +
         "transform:translateX(-50%);z-index:9999;background:#0e6b5c;color:#fff;" +
@@ -75,13 +86,22 @@
         if(!m || !m[1] || m[1] === current) return; // 已是最新版
         if(Date.now() < suppressUntil) return; // 剛更新過，先不重複重載
         if(alreadyTried(m[1])) return; // 這版已試過自動更新，避免無限重載
-        showUpdating();
-        try{
-          var target = new URLSearchParams(window.location.search);
-          target.delete("_check");
-          target.set("_v", String(Date.now()));
-          window.location.search = "?" + target.toString(); // 帶新參數重新載入，繞過快取拿最新版
-        }catch(e){ window.location.reload(); }
+        function goUpdate(){
+          try{
+            var target = new URLSearchParams(window.location.search);
+            target.delete("_check");
+            target.set("_v", String(Date.now()));
+            window.location.search = "?" + target.toString(); // 帶新參數重新載入，繞過快取拿最新版
+          }catch(e){ window.location.reload(); }
+        }
+        // 剛開頁、還沒開始操作才自動更新；已經在看／在滑了就只跳提示，
+        // 不把人正在看的頁面抽走（看起來像網頁不見了）。
+        if(!userTouched && Date.now() - openedAt < 15000){
+          showUpdating();
+          goUpdate();
+        } else {
+          showUpdating(goUpdate);
+        }
       })
       .catch(function(){ checking = false; /* 離線或抓不到就照常用目前這版 */ });
   }
@@ -676,6 +696,7 @@
     overflow:hidden;box-shadow:var(--shadow);
   }
   .rouwan-paw-btn[hidden]{display:none}
+  .grid-loading{grid-column:1/-1;text-align:center;color:var(--ink-2);font-size:16px;padding:36px 12px}
   .rouwan-paw-btn img{
     display:block;width:26px;height:32px;object-fit:cover;object-position:50% 0%;
     pointer-events:none;user-select:none;-webkit-user-drag:none;
@@ -747,7 +768,7 @@
   </div>
 
   <div class="result-line" id="resultLine">
-    <span class="count" id="resultCount" aria-live="polite"></span>
+    <span class="count" id="resultCount" aria-live="polite">全部店家：<b>375</b> 家</span>
     <span class="result-actions">
       <button class="reset" id="copyFavBtn" type="button">複製愛店清單</button>
       <button class="reset" id="resetBtn" type="button">清除篩選</button>
@@ -755,7 +776,7 @@
   </div>
   <p class="fav-note" id="favNote" hidden>愛店會保存在這支手機／這台裝置上，關掉頁面再打開還在；家人各自在自己的手機上收藏、各自保存即可。想把清單傳給家人，可用上方「複製愛店清單」。</p>
 
-  <main class="grid" id="grid"></main>
+  <main class="grid" id="grid"><p class="grid-loading" role="status">店家載入中，請稍等一下…</p></main>
 
   <div class="empty" id="empty">
     <div class="big" aria-hidden="true">🍽️</div>
