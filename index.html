@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261213-398-standalone17">
+<meta name="page-version" content="20261213-398-standalone18">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -16,7 +16,7 @@
   var meta = document.querySelector('meta[name="page-version"]');
   var current = meta ? meta.getAttribute("content") : "";
   if(!current || !window.fetch) return;
-  // 在 iframe 裡絕不自己重新導向；
+  // 在 iframe 裡絕不自己重新導向，否則整個頁面會消失跳登入；
   // 自動更新只在家人直接開的網頁／PWA（最上層視窗）運作。
   try{ if(window.self !== window.top) return; }catch(e){ return; }
   var openedAt = Date.now(), userTouched = false;
@@ -256,7 +256,7 @@
   .fav-badge[hidden]{display:none}
   .fav-note{margin:-4px 2px 12px;font-size:13px;color:var(--ink-2)}
   .fav-note[hidden]{display:none}
-  .result-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .result-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
   .fav-btn{
     flex:0 0 auto;margin-left:auto;width:38px;height:38px;border-radius:50%;cursor:pointer;
     border:1.5px solid #f2a9c4;background:#ffe0ec;color:#8a2f52;
@@ -334,15 +334,17 @@
     display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;
     margin:16px 2px 12px;scroll-margin-top:12px;
   }
-  .result-line .count{font-size:15px;color:var(--ink-2)}
-  .result-line .count b{color:var(--ink);font-size:17px}
-  /* 今天日期時間（國曆＋農曆）：小字靠右兩行，不佔版面 */
-  .today{margin-left:auto;text-align:right;line-height:1.4;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .today-solar{display:block;font-size:13px;font-weight:600;color:var(--ink)}
-  .today-lunar{display:block;font-size:12.5px;color:var(--ink-2)}
-  @media(max-width:400px){
-    .today-solar{font-size:12.5px}
-    .today-lunar{font-size:12px}
+  /* 「全部店家」＋國曆農曆日期：永遠同一列同一行，不上下分兩列、不換行。
+     國曆與農曆併成一串（例：國曆2026/12/13(日)22:10｜農曆丙午馬年十一月(冬月)初五），
+     手機上字體依螢幕寬度等比縮小，確保整行放得下；篩選標籤太長時先縮店家數那邊。 */
+  .result-main{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;flex-wrap:nowrap}
+  .result-line .count{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;color:var(--ink-2)}
+  .result-line .count b{color:var(--ink);font-size:1.13em}
+  .today{flex:0 0 auto;margin-left:auto;text-align:right;white-space:nowrap;line-height:1.4;font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  @media(max-width:639px){
+    .result-main{flex:1 1 100%}
+    .result-line .count{font-size:clamp(9.5px,3.05vw,14px)}
+    .today{font-size:clamp(7.3px,2.35vw,11.5px);letter-spacing:-.01em}
   }
   .reset{
     min-height:40px;padding:8px 14px;border-radius:999px;cursor:pointer;
@@ -868,8 +870,7 @@
   </div>
 
   <div class="result-line" id="resultLine">
-    <span class="count" id="resultCount" aria-live="polite">全部店家：<b>398</b> 家</span>
-    <span class="today" id="todayLine"><span class="today-solar" id="todaySolar"></span><span class="today-lunar" id="todayLunar"></span></span>
+    <span class="result-main"><span class="count" id="resultCount" aria-live="polite">全部店家：<b>398</b> 家</span><span class="today" id="todayLine"></span></span>
     <span class="result-actions">
       <button class="reset" id="copyFavBtn" type="button">複製愛店清單</button>
       <button class="reset" id="resetBtn" type="button">清除篩選</button>
@@ -6330,71 +6331,122 @@ render();
 })();
 </script>
 <script>
-/* 「全部店家」那一列右邊的今天日期時間：國曆（含星期、時分秒）＋農曆年月日，
-   以 Asia/Taipei 為準，每秒即時更新。農曆用瀏覽器內建中文曆法換算。 */
+/* 「全部店家」同一列同一行的今天日期時間：國曆（含星期、時:分）｜農曆年月日
+   併成一串顯示，不分上下兩列；以 Asia/Taipei 為準，每秒檢查更新。
+   農曆不用 Intl 中文曆法：部分手機／APP 缺中文曆法資料時會回英文
+   （例如 Eleventh Month 5, 2026(bing-wu)），所以改用下面自寫的
+   農曆換算表（1900–2100）＋中文干支生肖月份，保證永遠顯示中文。 */
 (function(){
-  var solarEl = document.getElementById("todaySolar");
-  var lunarEl = document.getElementById("todayLunar");
-  if(!solarEl) return;
+  var todayEl = document.getElementById("todayLine");
+  if(!todayEl) return;
   var TZ = "Asia/Taipei";
-  var partsFmt = null, lunarFmt = null;
+  var partsFmt = null;
   try{
+    /* 只取數字欄位（年月日時分），不依賴任何語言的文字輸出 */
     partsFmt = new Intl.DateTimeFormat("en-CA", {
       timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
-      weekday: "short", hour: "2-digit", minute: "2-digit", second: "2-digit",
+      hour: "2-digit", minute: "2-digit",
       hourCycle: "h23"
     });
   }catch(e){}
-  try{
-    lunarFmt = new Intl.DateTimeFormat("zh-TW-u-ca-chinese", {
-      timeZone: TZ, year: "numeric", month: "long", day: "numeric"
-    });
-  }catch(e){}
-  var WEEK = {Sun:"日", Mon:"一", Tue:"二", Wed:"三", Thu:"四", Fri:"五", Sat:"六"};
   var LUNAR_DAY = ["", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
                    "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
                    "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
-  /* 農曆月份別名 → 數字月份（正月=一月、冬月=十一月、臘月=十二月） */
-  var LUNAR_MONTH_NUM = { "正月":"一月", "冬月":"十一月", "臘月":"十二月" };
-  /* 地支 → 生肖（丙午年地支為午，即馬年） */
-  var ZODIAC = { "子":"鼠", "丑":"牛", "寅":"虎", "卯":"兔", "辰":"龍", "巳":"蛇",
-                 "午":"馬", "未":"羊", "申":"猴", "酉":"雞", "戌":"狗", "亥":"豬" };
-  function lunarMonthText(month){
-    if(!month) return "";
-    var leap = month.charAt(0) === "閏";
-    var base = leap ? month.slice(1) : month;
-    var num = LUNAR_MONTH_NUM[base];
-    if(!num) return month;
-    return (leap ? "閏" : "") + num + "（" + month + "）";
+  var LUNAR_MONTH = ["", "一月", "二月", "三月", "四月", "五月", "六月",
+                     "七月", "八月", "九月", "十月", "十一月", "十二月"];
+  /* 月份別名註明：一月=正月、十一月=冬月、十二月=臘月 */
+  var LUNAR_MONTH_ALIAS = { 1:"正月", 11:"冬月", 12:"臘月" };
+  var STEMS = "甲乙丙丁戊己庚辛壬癸";
+  var BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
+  var ZODIAC = "鼠牛虎兔龍蛇馬羊猴雞狗豬"; /* 午=馬，丙午年即馬年 */
+  /* 農曆年資料表 1900–2100：低 4 位元=閏月月份，位元 16=閏月大小，
+     位元 15..4=正月..臘月大小（1=30 天、0=29 天） */
+  var LUNAR_INFO = [
+    0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+    0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+    0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+    0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+    0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+    0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+    0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+    0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+    0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+    0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+    0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+    0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+    0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+    0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+    0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+    0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+    0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+    0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+    0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+    0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+    0x0d520
+  ];
+  function leapMonth(y){ return LUNAR_INFO[y - 1900] & 0xf; }
+  function leapDays(y){
+    if(!leapMonth(y)) return 0;
+    return (LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29;
   }
-  function lunarYearText(yearName){
-    if(!yearName) return "";
-    var zodiac = ZODIAC[yearName.charAt(yearName.length - 1)] || "";
-    return yearName + zodiac + "年";
+  function monthDays(y, m){ return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
+  function yearDays(y){
+    var s = 348;
+    for(var i = 0x8000; i > 0x8; i >>= 1) s += (LUNAR_INFO[y - 1900] & i) ? 1 : 0;
+    return s + leapDays(y);
+  }
+  /* 國曆年月日 → 農曆 {year, month, day, leap}；基準日 1900/1/31 = 庚子年正月初一 */
+  function solarToLunar(Y, M, D){
+    if(Y < 1900 || Y > 2100) return null;
+    var offset = Math.floor((Date.UTC(Y, M - 1, D) - Date.UTC(1900, 0, 31)) / 86400000);
+    if(offset < 0) return null;
+    var y = 1900, temp = 0;
+    for(; y < 2101 && offset > 0; y++){ temp = yearDays(y); offset -= temp; }
+    if(offset < 0){ offset += temp; y--; }
+    var leap = leapMonth(y), isLeap = false, m = 1;
+    for(; m < 13 && offset > 0; m++){
+      if(leap > 0 && m === leap + 1 && !isLeap){ --m; isLeap = true; temp = leapDays(y); }
+      else temp = monthDays(y, m);
+      if(isLeap && m === leap + 1) isLeap = false;
+      offset -= temp;
+    }
+    if(offset === 0 && leap > 0 && m === leap + 1){
+      if(isLeap) isLeap = false; else { isLeap = true; --m; }
+    }
+    if(offset < 0){ offset += temp; --m; }
+    return { year:y, month:m, day:offset + 1, leap:isLeap };
+  }
+  function lunarText(Y, M, D){
+    var l = solarToLunar(Y, M, D);
+    if(!l) return "";
+    var stem = STEMS.charAt((l.year - 4) % 10);
+    var branchIdx = (l.year - 4) % 12;
+    var yearText = stem + BRANCHES.charAt(branchIdx) + ZODIAC.charAt(branchIdx) + "年";
+    var monthText = (l.leap ? "閏" : "") + LUNAR_MONTH[l.month];
+    if(!l.leap && LUNAR_MONTH_ALIAS[l.month])
+      monthText += "(" + LUNAR_MONTH_ALIAS[l.month] + ")";
+    return "農曆" + yearText + monthText + (LUNAR_DAY[l.day] || (l.day + "日"));
   }
   function pad(n){ return (n < 10 ? "0" : "") + n; }
+  var lastText = "";
   function tick(){
-    var now = new Date(), y, mo, d, wd, h, mi, s;
+    var now = new Date(), y, mo, d, h, mi;
     if(partsFmt){
       var p = {};
       partsFmt.formatToParts(now).forEach(function(x){ p[x.type] = x.value; });
-      y = p.year; mo = p.month; d = p.day; wd = WEEK[p.weekday] || "";
-      h = (p.hour === "24" ? "00" : p.hour); mi = p.minute; s = p.second;
+      y = p.year; mo = p.month; d = p.day;
+      h = (p.hour === "24" ? "00" : p.hour); mi = p.minute;
     }else{
       y = now.getFullYear(); mo = pad(now.getMonth() + 1); d = pad(now.getDate());
-      wd = "日一二三四五六".charAt(now.getDay());
-      h = pad(now.getHours()); mi = pad(now.getMinutes()); s = pad(now.getSeconds());
+      h = pad(now.getHours()); mi = pad(now.getMinutes());
     }
-    solarEl.textContent = "國曆 " + y + "/" + mo + "/" + d + "（" + wd + "）" + h + ":" + mi + ":" + s;
-    if(lunarFmt && lunarEl){
-      try{
-        var lp = {};
-        lunarFmt.formatToParts(now).forEach(function(x){ lp[x.type] = x.value; });
-        var dayNum = parseInt(lp.day, 10);
-        var dayText = LUNAR_DAY[dayNum] || (lp.day + "日");
-        lunarEl.textContent = "農曆 " + lunarYearText(lp.yearName) + lunarMonthText(lp.month) + dayText;
-      }catch(e){ lunarEl.textContent = ""; }
-    }
+    /* 星期由年月日直接算，不依賴 Intl 的語言文字 */
+    var wd = "日一二三四五六".charAt(
+      new Date(Date.UTC(parseInt(y, 10), parseInt(mo, 10) - 1, parseInt(d, 10))).getUTCDay());
+    /* 國曆＋農曆同一行一串，中間用｜分隔，時間只到時:分，手機一行放得下 */
+    var text = "國曆" + y + "/" + mo + "/" + d + "(" + wd + ")" + h + ":" + mi +
+               "｜" + lunarText(parseInt(y, 10), parseInt(mo, 10), parseInt(d, 10));
+    if(text !== lastText){ lastText = text; todayEl.textContent = text; }
   }
   tick();
   setInterval(tick, 1000);
