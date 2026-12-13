@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261213-398-standalone18">
+<meta name="page-version" content="20261213-398-standalone19">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -115,8 +115,6 @@
   });
 })();
 </script>
-<!-- 安靜的空間：本頁不宣告 manifest、不要求安裝、不跳任何登入。
-     家人直接開連結看就好，想加捷徑用瀏覽器自己的選單即可。 -->
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e6b5c">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1714">
 <meta name="apple-mobile-web-app-title" content="宜蘭吃飯訂位">
@@ -346,6 +344,29 @@
     .result-line .count{font-size:clamp(9.5px,3.05vw,14px)}
     .today{font-size:clamp(7.3px,2.35vw,11.5px);letter-spacing:-.01em}
   }
+  /* 日期列下方小字：最近節日／節氣倒數，點開看接下來的節日曆 */
+  .festival-line{
+    flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    min-height:34px;padding:5px 12px;border-radius:999px;cursor:pointer;text-align:left;
+    border:1.5px solid var(--line);background:var(--accent-soft);color:var(--ink);
+    font-size:13.5px;font-weight:600;font-family:inherit;line-height:1.45;
+  }
+  .festival-line b{color:var(--accent);font-weight:800}
+  .festival-line .festival-more{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+  .festival-panel{
+    flex:1 1 100%;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:8px 14px;box-shadow:var(--shadow);
+  }
+  .festival-panel ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:0 22px}
+  @media(min-width:640px){.festival-panel ul{grid-template-columns:1fr 1fr}}
+  .festival-panel li{
+    display:flex;align-items:baseline;gap:8px;padding:6px 0;
+    border-bottom:1px dashed var(--line);font-size:13.5px;color:var(--ink);
+  }
+  .festival-panel li .fname{font-weight:700;white-space:nowrap}
+  .festival-panel li .fdate{color:var(--ink-2);font-size:12.5px;white-space:nowrap}
+  .festival-panel li .fdays{margin-left:auto;font-weight:800;color:var(--accent);white-space:nowrap}
+  .festival-panel .fnote{margin:7px 0 3px;font-size:12px;color:var(--ink-2)}
   .reset{
     min-height:40px;padding:8px 14px;border-radius:999px;cursor:pointer;
     border:1.5px solid var(--line);background:var(--surface);color:var(--brand);
@@ -875,6 +896,10 @@
       <button class="reset" id="copyFavBtn" type="button">複製愛店清單</button>
       <button class="reset" id="resetBtn" type="button">清除篩選</button>
     </span>
+    <button class="festival-line" id="festivalLine" type="button" aria-expanded="false" aria-controls="festivalPanel">
+      <span id="festivalText">節日倒數載入中…</span><span class="festival-more" id="festivalMore">節日曆 ▾</span>
+    </button>
+    <div class="festival-panel" id="festivalPanel" hidden></div>
   </div>
   <p class="fav-note" id="favNote" hidden>愛店會保存在這支手機／這台裝置上，關掉頁面再打開還在；家人各自在自己的手機上收藏、各自保存即可。想把清單傳給家人，可用上方「複製愛店清單」。</p>
 
@@ -6428,6 +6453,126 @@ render();
     return "農曆" + yearText + monthText + (LUNAR_DAY[l.day] || (l.day + "日"));
   }
   function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+  /* ===== 節日曆：最近節日／節氣倒數 =====
+     農曆節日用上面的換算表反推國曆日期（自寫換算，不靠 Intl）；
+     節氣（清明、驚蟄、夏至、大暑、立冬、冬至）用壽星公式近似，
+     可能差一天，顯示時註明「約」。 */
+  var festBtn = document.getElementById("festivalLine");
+  var festText = document.getElementById("festivalText");
+  var festMore = document.getElementById("festivalMore");
+  var festPanel = document.getElementById("festivalPanel");
+  /* 農曆年月日 → 國曆日序號（Date.UTC/86400000）；基準 1900/1/31 = 庚子年正月初一 */
+  function lunarToDayNum(ly, lm, ld){
+    if(ly < 1900 || ly > 2100) return null;
+    var offset = 0, y, m;
+    for(y = 1900; y < ly; y++) offset += yearDays(y);
+    var leap = leapMonth(ly);
+    for(m = 1; m < lm; m++){
+      offset += monthDays(ly, m);
+      if(m === leap) offset += leapDays(ly);
+    }
+    offset += ld - 1;
+    return Date.UTC(1900, 0, 31) / 86400000 + offset;
+  }
+  function solarDayNum(y, m, d){ return Date.UTC(y, m - 1, d) / 86400000; }
+  /* 節氣近似日：[年份後兩碼*0.2422 + C] 取整 - 閏年數 */
+  function termDay(y, month, C){
+    var yy = y % 100;
+    return solarDayNum(y, month, Math.floor(yy * 0.2422 + C) - Math.floor(yy / 4));
+  }
+  function upcomingFestivals(Y, M, D){
+    var today = solarDayNum(Y, M, D), list = [];
+    function add(name, dayNum, note){
+      if(dayNum != null && dayNum >= today)
+        list.push({ name:name, day:dayNum, note:note || "" });
+    }
+    var y;
+    /* 農曆節日（農曆年約等於國曆年，前後各算一年保險） */
+    for(y = Y - 1; y <= Y + 1; y++){
+      add("除夕", lunarToDayNum(y + 1, 1, 1) - 1, "農曆十二月最後一天");
+      add("春節", lunarToDayNum(y, 1, 1), "農曆正月初一");
+      add("元宵節", lunarToDayNum(y, 1, 15), "農曆正月十五");
+      add("頭牙", lunarToDayNum(y, 2, 2), "農曆二月初二");
+      add("端午節", lunarToDayNum(y, 5, 5), "農曆五月初五");
+      add("七夕", lunarToDayNum(y, 7, 7), "農曆七月初七");
+      add("中元節", lunarToDayNum(y, 7, 15), "農曆七月十五");
+      add("中秋節", lunarToDayNum(y, 8, 15), "農曆八月十五");
+      add("重陽節", lunarToDayNum(y, 9, 9), "農曆九月初九");
+      add("尾牙", lunarToDayNum(y, 12, 16), "農曆十二月十六");
+    }
+    /* 國曆節日＋節氣 */
+    for(y = Y; y <= Y + 1; y++){
+      add("元旦", solarDayNum(y, 1, 1), "國曆 1/1");
+      add("情人節", solarDayNum(y, 2, 14), "國曆 2/14");
+      add("驚蟄", termDay(y, 3, 5.63), "節氣・約 3/5–6");
+      add("白色情人節", solarDayNum(y, 3, 14), "國曆 3/14");
+      add("婦幼節・兒童節", solarDayNum(y, 4, 4), "國曆 4/4");
+      add("清明節", termDay(y, 4, 4.81), "節氣・約 4/4–5");
+      add("勞動節", solarDayNum(y, 5, 1), "國曆 5/1");
+      var firstSun = (7 - new Date(Date.UTC(y, 4, 1)).getUTCDay()) % 7;
+      add("母親節", solarDayNum(y, 5, 1 + firstSun + 7), "5 月第二個星期日");
+      add("夏至", termDay(y, 6, 21.37), "節氣・約 6/21–22");
+      add("大暑", termDay(y, 7, 22.83), "節氣・約 7/22–23");
+      add("父親節", solarDayNum(y, 8, 8), "國曆 8/8");
+      add("教師節", solarDayNum(y, 9, 28), "國曆 9/28");
+      add("國慶日", solarDayNum(y, 10, 10), "國曆 10/10");
+      add("立冬", termDay(y, 11, 7.438), "節氣・約 11/7–8");
+      add("冬至", termDay(y, 12, 21.6), "節氣・約 12/21–22");
+      add("聖誕節", solarDayNum(y, 12, 25), "國曆 12/25");
+      add("跨年", solarDayNum(y, 12, 31), "國曆 12/31");
+    }
+    list.sort(function(a, b){ return a.day - b.day; });
+    /* 同名同日去重（跨年計算重疊時） */
+    var seen = {}, out = [];
+    list.forEach(function(f){
+      var k = f.name + "@" + f.day;
+      if(!seen[k]){ seen[k] = 1; out.push(f); }
+    });
+    return { today:today, list:out.slice(0, 10) };
+  }
+  function festDateText(dayNum){
+    var dt = new Date(dayNum * 86400000);
+    return (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate() +
+           "（週" + "日一二三四五六".charAt(dt.getUTCDay()) + "）";
+  }
+  function daysText(n){
+    if(n === 0) return "就是今天";
+    if(n === 1) return "再過 1 天（明天）";
+    return "再過 " + n + " 天";
+  }
+  var lastFestKey = "";
+  function updateFestival(Y, M, D){
+    if(!festBtn || !festText || !festPanel) return;
+    var key = Y + "-" + M + "-" + D;
+    if(key === lastFestKey) return;
+    lastFestKey = key;
+    var r = upcomingFestivals(Y, M, D);
+    if(!r.list.length){ festBtn.hidden = true; return; }
+    festBtn.hidden = false;
+    var next = r.list[0], n = next.day - r.today;
+    festText.innerHTML = "🎉 " + (n === 0
+      ? "今天就是<b>" + next.name + "</b>"
+      : daysText(n) + "就是<b>" + next.name + "</b>") +
+      "（" + festDateText(next.day) + "）";
+    var html = "<ul>";
+    r.list.forEach(function(f){
+      html += "<li><span class=\"fname\">" + f.name + "</span>" +
+        "<span class=\"fdate\">" + festDateText(f.day) + "・" + f.note + "</span>" +
+        "<span class=\"fdays\">" + daysText(f.day - r.today) + "</span></li>";
+    });
+    html += "</ul><p class=\"fnote\">農曆節日依農曆換算；節氣日期為近似，可能差一天。</p>";
+    festPanel.innerHTML = html;
+  }
+  if(festBtn && festPanel){
+    festBtn.addEventListener("click", function(){
+      var open = festPanel.hidden;
+      festPanel.hidden = !open;
+      festBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if(festMore) festMore.textContent = open ? "收起 ▴" : "節日曆 ▾";
+    });
+  }
+
   var lastText = "";
   function tick(){
     var now = new Date(), y, mo, d, h, mi;
@@ -6447,6 +6592,7 @@ render();
     var text = "國曆" + y + "/" + mo + "/" + d + "(" + wd + ")" + h + ":" + mi +
                "｜" + lunarText(parseInt(y, 10), parseInt(mo, 10), parseInt(d, 10));
     if(text !== lastText){ lastText = text; todayEl.textContent = text; }
+    updateFestival(parseInt(y, 10), parseInt(mo, 10), parseInt(d, 10));
   }
   tick();
   setInterval(tick, 1000);
