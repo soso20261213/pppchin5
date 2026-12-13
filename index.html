@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261213-350-standalone2">
+<meta name="page-version" content="20261213-375-standalone3">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -227,7 +227,7 @@
   .result-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
   .fav-btn{
     flex:0 0 auto;margin-left:auto;width:38px;height:38px;border-radius:50%;cursor:pointer;
-    border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);
+    border:1.5px solid #f2a9c4;background:#ffe0ec;color:#8a2f52;
     display:grid;place-items:center;padding:0;
     transition:background .15s ease,color .15s ease,border-color .15s ease,transform .1s ease;
   }
@@ -393,7 +393,7 @@
   .social-tag{
     display:inline-flex;align-items:center;vertical-align:2px;
     margin-left:7px;padding:2px 8px;border-radius:999px;
-    background:var(--brand-soft);color:var(--brand);
+    background:rgba(255,255,255,.65);color:#0a5c4d;
     font-size:12px;font-weight:800;line-height:1.5;white-space:nowrap;
   }
   .social-tag.search{background:var(--surface-2);color:var(--ink-2)}
@@ -442,36 +442,18 @@
     .book-btn{min-height:36px;font-size:13px;padding:3px 5px}
     .sub-btn{min-height:36px;font-size:12px;padding:3px 3px}
   }
-  /* 肉丸、小黃、SOSO：自家三隻狗真實照片（去背）乘著座駕（飛碟／雲／魔毯／月亮船）。
-     平常躲起來，只在右下角留一顆小小的頭像鈕，不講話、不擋版面；
-     有好康提醒、或家人點頭像叫牠們，才在角落小小地出來，講完自己躲回去 */
+  /* 肉丸、小黃、SOSO：自家三隻狗真實照片（去背）乘著座駕（飛碟／雲／魔毯／月亮船）
+     在畫面上下左右亂跑穿梭玩耍；家人捲動／搜尋／打字時牠們縮小退到下方邊邊讓路、閉嘴，
+     停下來才又跑出來玩。提示泡泡不用白色，三隻固定各一色：肉丸粉紅、小黃粉綠、SOSO 粉藍。 */
   .rouwan{
     position:fixed;left:0;z-index:80;width:84px;height:118px;pointer-events:none;
     bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     will-change:transform;transform-origin:50% 100%;
+    transition:opacity .3s ease;
   }
-  /* 睡覺時：身體微微歪著慢慢呼吸，座駕浮沉變慢，名字牌小一點 */
-  .rouwan.is-sleeping .rouwan-photo{
-    transform-origin:50% 92%;
-    animation:rouwan-sleep-breathe 3.8s ease-in-out infinite alternate;
-  }
-  .dog-xiaohuang.is-sleeping .rouwan-photo{animation-name:rouwan-sleep-breathe-l}
-  @keyframes rouwan-sleep-breathe{
-    from{transform:rotate(3.5deg) translateY(1px)}
-    to{transform:rotate(5deg) translateY(-1.2px)}
-  }
-  @keyframes rouwan-sleep-breathe-l{
-    from{transform:rotate(-3.5deg) translateY(1px)}
-    to{transform:rotate(-5deg) translateY(-1.2px)}
-  }
-  .rouwan.is-sleeping .rouwan-vehicle{animation-duration:5.2s;opacity:.96}
-  /* 睡覺縮小後名字牌和 × 放大回來才看得清、按得到；可點範圍撐滿整隻，縮小後還有約 44px */
-  .rouwan.is-sleeping .dog-name{
-    font-size:10px;padding:0 6px;opacity:.92;
-    transform:translateX(-50%) scale(1.6);transform-origin:50% 100%;
-  }
-  .rouwan.is-sleeping .rouwan-close{transform:scale(1.9);transform-origin:top left}
-  .rouwan.is-sleeping .rouwan-dog{left:0;width:84px;height:112px}
+  /* 家人操作中：狗狗縮小退到邊邊（縮放由 JS 控制），點擊穿透不擋店家按鈕 */
+  #dogs.is-yielding .rouwan{opacity:.88}
+  #dogs.is-yielding .rouwan-dog{pointer-events:none}
   .rouwan[hidden]{display:none}
   .rouwan-shadow{
     position:absolute;left:18px;right:18px;bottom:0;height:8px;border-radius:50%;
@@ -543,6 +525,10 @@
     background:var(--surface);border:1.5px solid var(--line);border-radius:999px;
     padding:0 8px;pointer-events:none;white-space:nowrap;
   }
+  /* 名字牌也用粉彩色，不用白色：肉丸粉紅、小黃粉綠、SOSO 粉藍 */
+  .dog-rouwan .dog-name{background:#ffe0ec;border-color:#f2a9c4;color:#8a2f52}
+  .dog-xiaohuang .dog-name{background:#d9f4e2;border-color:#8fd3a8;color:#1d5c38}
+  .dog-soso .dog-name{background:#d9ebff;border-color:#93c2f2;color:#24507e}
   @keyframes rouwan-breathe{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
   .rouwan.is-walking .rouwan-photo{animation:rouwan-float 1.05s ease-in-out infinite alternate}
   @keyframes rouwan-float{
@@ -592,7 +578,8 @@
     position:absolute;bottom:122px;left:50%;width:max-content;max-width:min(214px,64vw);
     transform:translate(-50%,6px) scale(.94);opacity:0;visibility:hidden;
     transition:opacity .22s ease,transform .22s ease,visibility 0s linear .22s;
-    background:var(--surface);color:var(--ink);border:1.5px solid var(--line);
+    --bubble-bg:#ffe0ec;--bubble-line:#f2a9c4;
+    background:var(--bubble-bg);color:#17332c;border:1.5px solid var(--bubble-line);
     border-radius:16px;padding:9px 13px;box-shadow:var(--shadow);
     font-size:14px;line-height:1.45;text-align:left;font-family:inherit;pointer-events:none;
   }
@@ -601,11 +588,15 @@
     opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);
     transition:opacity .22s ease,transform .22s ease;
   }
+  /* 三隻固定各一色，不變色：肉丸粉紅（預設）、小黃粉綠、SOSO 粉藍 */
+  .rouwan-bubble.bubble-pink{--bubble-bg:#ffe0ec;--bubble-line:#f2a9c4}
+  .rouwan-bubble.bubble-green{--bubble-bg:#d9f4e2;--bubble-line:#8fd3a8}
+  .rouwan-bubble.bubble-blue{--bubble-bg:#d9ebff;--bubble-line:#93c2f2}
   /* 只有挑店泡泡需要點；一般台詞泡泡點擊穿透，不擋住下面的店名連結與按鈕 */
   .rouwan-bubble.show.pick{pointer-events:auto;cursor:pointer}
   .rouwan-bubble::after{
     content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;
-    background:var(--surface);border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);
+    background:var(--bubble-bg);border-right:1.5px solid var(--bubble-line);border-bottom:1.5px solid var(--bubble-line);
     transform:translateX(-50%) rotate(45deg);border-bottom-right-radius:3px;
   }
   .rouwan-bubble.bubble-start{left:2px;transform:translate(0,6px) scale(.94)}
@@ -614,19 +605,31 @@
   .rouwan-bubble.bubble-end{left:auto;right:2px;transform:translate(0,6px) scale(.94)}
   .rouwan-bubble.bubble-end.show{transform:translate(0,0) scale(1)}
   .rouwan-bubble.bubble-end::after{left:auto;right:36px;transform:rotate(45deg)}
-  .rouwan-bubble b{color:var(--brand)}
-  .rouwan-bubble .pick-hint{display:block;margin-top:2px;font-size:12.5px;color:var(--accent);font-weight:700}
+  /* 狗狗飛到畫面上方時，泡泡改掛在下方，才不會被畫面頂端切掉 */
+  .rouwan-bubble.bubble-below{bottom:auto;top:122px;transform:translate(-50%,-6px) scale(.94)}
+  .rouwan-bubble.bubble-below.show{transform:translate(-50%,0) scale(1)}
+  .rouwan-bubble.bubble-below::after{
+    bottom:auto;top:-7px;border-right:0;border-bottom:0;
+    border-left:1.5px solid var(--bubble-line);border-top:1.5px solid var(--bubble-line);
+    border-bottom-right-radius:0;border-top-left-radius:3px;
+  }
+  .rouwan-bubble.bubble-below.bubble-start{transform:translate(0,-6px) scale(.94)}
+  .rouwan-bubble.bubble-below.bubble-start.show{transform:translate(0,0) scale(1)}
+  .rouwan-bubble.bubble-below.bubble-end{transform:translate(0,-6px) scale(.94)}
+  .rouwan-bubble.bubble-below.bubble-end.show{transform:translate(0,0) scale(1)}
+  .rouwan-bubble b{color:#0a5c4d}
+  .rouwan-bubble .pick-hint{display:block;margin-top:2px;font-size:12.5px;color:#b34a12;font-weight:700}
   /* 狗狗好康播報：商家特價／週年慶等排定活動出現在對話框內 */
-  .rouwan-bubble.promo{max-width:min(224px,68vw);border-color:var(--accent)}
+  .rouwan-bubble.promo{max-width:min(224px,68vw);border-width:2px;box-shadow:0 0 0 2px #f0c35c,var(--shadow)}
   .promo-tag{
     display:inline-block;margin-bottom:4px;padding:1px 8px;border-radius:999px;
-    background:var(--accent-soft);color:var(--accent);
+    background:#ffe9a8;color:#7a4d00;
     font-size:12px;font-weight:800;line-height:1.6;letter-spacing:.02em;
   }
-  .promo-when{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-2);font-weight:700}
-  .promo-link{color:var(--accent);font-weight:800;text-decoration:underline;text-underline-offset:2px}
+  .promo-when{display:block;margin-top:3px;font-size:12.5px;color:#40584f;font-weight:700}
+  .promo-link{color:#b34a12;font-weight:800;text-decoration:underline;text-underline-offset:2px}
   /* 狗狗無聊講笑話：泡泡稍微寬一點，笑點那句加粗，比較好讀 */
-  .rouwan-bubble.joke{max-width:min(224px,68vw);border-color:var(--brand)}
+  .rouwan-bubble.joke{max-width:min(224px,68vw)}
   .joke-tag{
     display:inline-block;margin-bottom:4px;padding:1px 8px;border-radius:999px;
     background:var(--brand-soft);color:var(--brand);
@@ -646,15 +649,6 @@
     0%{opacity:0;transform:translateY(4px) scale(.6)}
     25%{opacity:1}
     100%{opacity:0;transform:translateY(-30px) scale(1.15) rotate(10deg)}
-  }
-  .rouwan-zzz{
-    position:absolute;bottom:98px;font-size:15px;font-weight:800;color:var(--brand);
-    pointer-events:none;animation:rouwan-zzz 2.2s ease-out forwards;
-  }
-  @keyframes rouwan-zzz{
-    0%{opacity:0;transform:translate(0,4px) scale(.7) rotate(-6deg)}
-    25%{opacity:.9}
-    100%{opacity:0;transform:translate(14px,-34px) scale(1.25) rotate(8deg)}
   }
   /* 飄移時座駕尾巴留下的小雲絮，還有加速衝刺時的風線 */
   .rouwan-puff{
@@ -679,7 +673,8 @@
     position:fixed;right:10px;z-index:80;height:40px;border-radius:999px;opacity:.94;
     display:flex;align-items:center;gap:1px;padding:0 6px;
     bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    border:2.5px solid var(--brand);background:#ffffff;cursor:pointer;
+    border:2.5px solid var(--brand);cursor:pointer;
+    background:linear-gradient(120deg,#ffe0ec,#d9f4e2,#d9ebff);
     overflow:hidden;box-shadow:var(--shadow);
   }
   .rouwan-paw-btn[hidden]{display:none}
@@ -691,14 +686,12 @@
     html{scroll-behavior:auto}
     *{transition:none !important}
     .rouwan-photo,.rouwan-vehicle,.vehicle-decor .decor-light,.rouwan-hop.hopping,.rouwan-hop[class*="trick-"],
-    .rouwan-heart,.rouwan-zzz,.rouwan-puff,.rouwan-wind{animation:none !important}
+    .rouwan-heart,.rouwan-puff,.rouwan-wind,.rouwan-bubble.show,.rouwan-bubble.show::after{animation:none !important}
   }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="宜蘭餐廳">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </head>
@@ -748,7 +741,7 @@
         </div>
         <div class="filter-actions">
           <button class="filter-clear" id="filterClear" type="button">清除地區／類型</button>
-          <button class="filter-done" id="filterDone" type="button">看 <span id="filterDoneCount">350</span> 家結果</button>
+          <button class="filter-done" id="filterDone" type="button">看 <span id="filterDoneCount">375</span> 家結果</button>
         </div>
       </div>
     </div>
@@ -768,7 +761,7 @@
   <div class="empty" id="empty">
     <div class="big" aria-hidden="true">🍽️</div>
     <p id="emptyText">這個組合目前沒有符合的店家，換個地區或類型試試。</p>
-    <button type="button" id="emptyReset">看全部 350 家</button>
+    <button type="button" id="emptyReset">看全部 375 家</button>
   </div>
 
   <footer>
@@ -823,6 +816,12 @@ var RESTAURANTS = [
     addr:"羅東鎮倉前路 14 號", phone:"03-955-1959", platform:"inline 訂位",
     url:"https://inline.app/booking/-O4oSW5c5GI-Uw8F0Gz8:inline-live-3",
     kw:"燒肉 吃到飽 和牛 櫻桃鴨 烤肉" },
+  { name:"燒肉老大（燒肉Aniki）・宜蘭羅東店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"牛排／燒肉", icon:"steak",
+    desc:"小蒙牛集團個人燒肉，羅東夜市旁、郵局正對面；無煙烤爐加雙層軌道送餐，套餐附生菜與飲料自助吧無限享用，營業到深夜，假日先電話訂位。",
+    addr:"羅東鎮興東路 8-1 號 2 樓", phone:"03-954-1989", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E7%87%92%E8%82%89%E8%80%81%E5%A4%A7%20%E7%87%92%E8%82%89Aniki%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E7%BE%85%E6%9D%B1%E9%8E%AE%E8%88%88%E6%9D%B1%E8%B7%AF8-1%E8%99%9F2%E6%A8%93",
+    btn:"Google 商家・電話訂位",
+    kw:"燒肉 老大 aniki アニキ 個人燒肉 和牛 牛小排 海陸盛合 無煙燒烤 軌道送餐 生菜自助吧 飲料自助吧 宵夜 小蒙牛 興東路 夜市" },
   { name:"山喜和食", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"定食", icon:"teishoku",
     desc:"鐵軌旁的日式定食、丼飯專賣，每日漁港野生鮮魚定食最受歡迎，附寬敞停車位、週三公休。",
     addr:"羅東鎮民生東路 12 號", phone:"03-955-6066", platform:"Google 商家・電話訂位",
@@ -1346,6 +1345,42 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E4%B9%9D%E6%B9%AF%E5%B1%8B%E6%97%A5%E5%BC%8F%E6%8B%89%E9%BA%B5%20%E7%BE%85%E6%9D%B1%E5%BA%97%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E5%BF%A0%E5%AD%9D%E8%B7%AF117%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"拉麵 日式拉麵 白湯 親子 忠孝路 九湯屋" },
+  { name:"好運牛湯麵", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"招牌清燉鳳梨琥珀黃金牛肉麵，湯頭清甜帶果香，羅東人氣牛肉麵；11:30–15:00、17:00–20:00。",
+    addr:"羅東鎮和平路 152 號", phone:"03-955-7500", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%A5%BD%E9%81%8B%E7%89%9B%E6%B9%AF%E9%BA%B5%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E5%92%8C%E5%B9%B3%E8%B7%AF%20152%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 清燉 鳳梨 琥珀黃金 和平路 好運" },
+  { name:"吾春牛肉麵 WuChun", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"羅東高評價牛肉麵，湯頭濃郁、肉大塊，無訂位服務、現場候位；多為週一、週四至週日 11:00–14:30，週二、週三公休，出發前先確認。",
+    addr:"羅東鎮光榮路 165 號", phone:"03-955-1157", platform:"Google 商家・現場候位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%90%BE%E6%98%A5%E7%89%9B%E8%82%89%E9%BA%B5%20WuChun%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E5%85%89%E6%A6%AE%E8%B7%AF%20165%20%E8%99%9F",
+    btn:"Google 商家・現場候位",
+    kw:"麵店 牛肉麵 吾春 wuchun 光榮路 現場候位" },
+  { name:"上福伯牛肉麵", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"只開週末的隱藏版牛肉麵，煎餃與隱藏版大骨湯也受歡迎；週五、週六 11:00–13:00、17:00–19:00，週日 11:00–13:00，週一至週四公休。",
+    addr:"羅東鎮復興路二段 279 號", phone:"03-957-3200", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E4%B8%8A%E7%A6%8F%E4%BC%AF%E7%89%9B%E8%82%89%E9%BA%B5%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E5%BE%A9%E8%88%88%E8%B7%AF%E4%BA%8C%E6%AE%B5%20279%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 上福伯 煎餃 大骨湯 復興路 週末限定" },
+  { name:"上品牛肉麵", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"清淡路線的紅燒牛肉麵，山苦瓜小菜是特色；11:00–13:50、17:00–19:50，週日公休，偶有不定休。",
+    addr:"羅東鎮興東南路 301 號之 1", phone:"03-955-0291", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E4%B8%8A%E5%93%81%E7%89%9B%E8%82%89%E9%BA%B5%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E8%88%88%E6%9D%B1%E5%8D%97%E8%B7%AF%20301%20%E8%99%9F%E4%B9%8B%201",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 上品 紅燒 山苦瓜 興東南路" },
+  { name:"口吅品精緻牛肉麵館", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"台灣牛大骨加蔬果熬 8 小時的湯頭，紅燒、蕃茄、半筋半肉，刀削麵細麵任選；11:00–14:00、17:00–20:00，週三公休。",
+    addr:"羅東鎮天津路 51 號", phone:"03-957-6577", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%8F%A3%E5%90%85%E5%93%81%E7%B2%BE%E7%B7%BB%E7%89%9B%E8%82%89%E9%BA%B5%E9%A4%A8%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E5%A4%A9%E6%B4%A5%E8%B7%AF%2051%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 口吅品 紅燒 蕃茄 半筋半肉 刀削麵 天津路" },
+  { name:"燾麘食館", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"一人經營的限量牛肉麵小館，紅燒、清燉、半筋半肉與紅酒燉牛肉拌麵，僅現場候位不開放訂位，賣完就收。",
+    addr:"羅東鎮和平路 76 號", phone:"03-955-8577", platform:"Google 商家・現場候位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E7%87%BE%E9%BA%98%E9%A3%9F%E9%A4%A8%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E5%92%8C%E5%B9%B3%E8%B7%AF%2076%20%E8%99%9F",
+    btn:"Google 商家・現場候位",
+    kw:"麵店 牛肉麵 燾麘 紅燒 清燉 半筋半肉 紅酒燉牛肉拌麵 和平路 限量" },
   { name:"冬山93麵食館", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
     desc:"冬山老街早餐麵店，餛飩麵、乾麵配餛飩貢丸湯與平價小菜；05:30–13:30，週日公休。",
     addr:"冬山鄉冬山路 93 號", phone:"03-959-2091", platform:"Google 商家・電話預訂",
@@ -1370,6 +1405,18 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E9%AC%BC%E5%8C%A0%E6%8B%89%E9%BA%B5%20%E5%86%AC%E5%B1%B1%E5%BA%97%20%E5%86%AC%E5%B1%B1%E9%84%89%E5%86%AC%E5%B1%B1%E8%B7%AF3%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"拉麵 豚骨拉麵 地獄拉麵 蒜香 叉燒 鬼爪 冬山路" },
+  { name:"春不老驛站牛肉麵", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"川味半筋半肉與清燉牛肉麵，有免費停車場、附迷你海事博物館；週二、週三公休，平日多為午間營業，出發前先電話確認。",
+    addr:"冬山鄉丸山路 259 號", phone:"03-959-0599", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E6%98%A5%E4%B8%8D%E8%80%81%E9%A9%9B%E7%AB%99%E7%89%9B%E8%82%89%E9%BA%B5%20%E5%86%AC%E5%B1%B1%E9%84%89%E4%B8%B8%E5%B1%B1%E8%B7%AF%20259%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 春不老 川味 半筋半肉 清燉 丸山路 停車場" },
+  { name:"桃花源牛肉麵館", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"紅燒牛肉拉麵配牛肉捲餅，還有窯烤披薩與咖啡的鄉間小館；營業時間不固定，出發前先電話確認。",
+    addr:"冬山鄉梅林路 1042 號", phone:"03-961-2686", platform:"Google 商家・電話確認",
+    url:"https://www.google.com/maps/search/?api=1&query=%E6%A1%83%E8%8A%B1%E6%BA%90%E7%89%9B%E8%82%89%E9%BA%B5%E9%A4%A8%20%E5%86%AC%E5%B1%B1%E9%84%89%E6%A2%85%E6%9E%97%E8%B7%AF%201042%20%E8%99%9F",
+    btn:"Google 商家・電話確認",
+    kw:"麵店 牛肉麵 桃花源 紅燒拉麵 牛肉捲餅 窯烤披薩 梅林路" },
   { name:"牛麵", town:"五結鄉", townLabel:"五結鄉", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
     desc:"客製化牛肉麵，湯頭、牛肉部位與粗細麵自己配，從平價到 A5 和牛都有，附停車場、現場候位；11:30–15:00、17:00–20:30，週一公休。",
     addr:"五結鄉中正路一段 107 號", phone:"0900-108-061", platform:"Google 商家・現場候位",
@@ -1382,6 +1429,24 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E4%BA%94%E5%90%89%E5%B0%8F%E9%A4%A8%20%E4%BA%94%E7%B5%90%E9%84%89%E4%BA%94%E7%B5%90%E8%B7%AF%E4%BA%8C%E6%AE%B5382%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"麵店 抄手 紅油抄手 餛飩 餛蛋湯 燃麵 牛肉麵 香蔥乾麵 五結路" },
+  { name:"黃金牛牛肉麵", town:"五結鄉", townLabel:"五結鄉", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"清燉、紅燒牛肉麵配黃金泡菜，水餃也人氣；週日、週一公休，出發前先電話確認。",
+    addr:"五結鄉中興路三段 58 號", phone:"03-956-6185", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E9%BB%83%E9%87%91%E7%89%9B%E7%89%9B%E8%82%89%E9%BA%B5%20%E4%BA%94%E7%B5%90%E9%84%89%E4%B8%AD%E8%88%88%E8%B7%AF%E4%B8%89%E6%AE%B5%2058%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 黃金牛 清燉 紅燒 黃金泡菜 水餃 中興路" },
+  { name:"鐵人三星蔥牛肉麵館・五結總店", town:"五結鄉", townLabel:"五結鄉", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"三星蔥牛肉麵總店，蔥香滿滿，有免費飲料與停車場；約 11:00–20:30。",
+    addr:"五結鄉五結路三段 549 號", phone:"03-950-0049", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E9%90%B5%E4%BA%BA%E4%B8%89%E6%98%9F%E8%94%A5%E7%89%9B%E8%82%89%E9%BA%B5%E9%A4%A8%E3%83%BB%E4%BA%94%E7%B5%90%E7%B8%BD%E5%BA%97%20%E4%BA%94%E7%B5%90%E9%84%89%E4%BA%94%E7%B5%90%E8%B7%AF%E4%B8%89%E6%AE%B5%20549%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 鐵人 三星蔥 總店 五結路 停車場" },
+  { name:"吃香茄汁牛肉麵", town:"五結鄉", townLabel:"五結鄉", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"原羅東老店搬到五結，招牌茄汁牛肉麵酸甜夠味，還有炸豬排麵、水餃與飯類；11:00–14:30、16:00–19:30，週日公休，只收現金。",
+    addr:"五結鄉五結路二段 362 號", phone:"03-957-6810", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%90%83%E9%A6%99%E8%8C%84%E6%B1%81%E7%89%9B%E8%82%89%E9%BA%B5%20%E4%BA%94%E7%B5%90%E9%84%89%E4%BA%94%E7%B5%90%E8%B7%AF%E4%BA%8C%E6%AE%B5%20362%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 吃香 茄汁 炸豬排麵 水餃 五結路 老店" },
   { name:"火生餛飩麵店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
     desc:"神農路無招牌 50 年老麵店，麻醬乾麵配豬骨餛飩湯，再切幾樣黑白切小菜；10:00–21:00，週二、週三公休。",
     addr:"宜蘭市神農路二段 3 號", phone:"03-935-8140", platform:"Google 商家・電話預訂",
@@ -1406,6 +1471,60 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E8%B1%AC%E8%B1%AC%E7%9A%84%E6%8B%89%E9%BA%B5%E5%B1%8B%20%E5%AE%9C%E8%98%AD%E5%BA%97%20%E5%AE%9C%E8%98%AD%E5%B8%82%E5%BE%A9%E8%88%88%E8%B7%AF%E4%B8%80%E6%AE%B5116%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"拉麵 日式拉麵 復興路 豬豬" },
+  { name:"寓見私廚職人牛肉麵", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"職人牛肉麵，一品三寶麵與紅燒乾拌麵是招牌，原汁湯頭每日限量 60 碗；週二、週三公休，售完為止。",
+    addr:"宜蘭市民族路 252 號", phone:"03-932-9293", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%AF%93%E8%A6%8B%E7%A7%81%E5%BB%9A%E8%81%B7%E4%BA%BA%E7%89%9B%E8%82%89%E9%BA%B5%20%E5%AE%9C%E8%98%AD%E5%B8%82%E6%B0%91%E6%97%8F%E8%B7%AF%20252%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 寓見私廚 三寶麵 乾拌麵 民族路 限量" },
+  { name:"真正香牛肉麵", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"三寶與半筋半肉牛肉麵的在地老店；週日、週一公休。",
+    addr:"宜蘭市民族路 416 號", phone:"03-936-8981", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E7%9C%9F%E6%AD%A3%E9%A6%99%E7%89%9B%E8%82%89%E9%BA%B5%20%E5%AE%9C%E8%98%AD%E5%B8%82%E6%B0%91%E6%97%8F%E8%B7%AF%20416%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 真正香 三寶 半筋半肉 民族路" },
+  { name:"一品香牛肉拌麵", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"50 年老店，牛肉拌麵創始店，乾拌香氣足；11:00–14:00、16:00–19:20。",
+    addr:"宜蘭市中山路三段 235 號", phone:"03-935-3370", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E4%B8%80%E5%93%81%E9%A6%99%E7%89%9B%E8%82%89%E6%8B%8C%E9%BA%B5%20%E5%AE%9C%E8%98%AD%E5%B8%82%E4%B8%AD%E5%B1%B1%E8%B7%AF%E4%B8%89%E6%AE%B5%20235%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 一品香 牛肉拌麵 拌麵 中山路 老店" },
+  { name:"老豫仔牛肉麵", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"紅燒與滿漢牛三寶牛肉麵，還能加鮮蝦餛飩；11:00–20:30，週三公休。",
+    addr:"宜蘭市復興路一段 48 號", phone:"03-936-9259", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E8%80%81%E8%B1%AB%E4%BB%94%E7%89%9B%E8%82%89%E9%BA%B5%20%E5%AE%9C%E8%98%AD%E5%B8%82%E5%BE%A9%E8%88%88%E8%B7%AF%E4%B8%80%E6%AE%B5%2048%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 老豫仔 紅燒 滿漢牛三寶 鮮蝦餛飩 復興路" },
+  { name:"老眷村川味牛肉麵", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"川味牛肉麵配刀削麵、二兩麵，眷村味十足；週四、週日公休。",
+    addr:"宜蘭市民權新路 473 號", phone:"03-936-2700", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E8%80%81%E7%9C%B7%E6%9D%91%E5%B7%9D%E5%91%B3%E7%89%9B%E8%82%89%E9%BA%B5%20%E5%AE%9C%E8%98%AD%E5%B8%82%E6%B0%91%E6%AC%8A%E6%96%B0%E8%B7%AF%20473%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 老眷村 川味 刀削麵 二兩麵 民權新路" },
+  { name:"御村牛肉麵", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"紅燒、清燉牛肉麵都受歡迎的在地小店；週三、週四公休。",
+    addr:"宜蘭市和睦路 1 之 22 號", phone:"03-933-0535", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%BE%A1%E6%9D%91%E7%89%9B%E8%82%89%E9%BA%B5%20%E5%AE%9C%E8%98%AD%E5%B8%82%E5%92%8C%E7%9D%A6%E8%B7%AF%201%20%E4%B9%8B%2022%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 御村 紅燒 清燉 和睦路" },
+  { name:"九條牛牛肉麵・宜蘭總店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"筋肉麵、A5 和牛麵與蔥燒牛肉麵選擇多；週三公休。",
+    addr:"宜蘭市光復路 34 號", phone:"03-931-5666", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E4%B9%9D%E6%A2%9D%E7%89%9B%E7%89%9B%E8%82%89%E9%BA%B5%E3%83%BB%E5%AE%9C%E8%98%AD%E7%B8%BD%E5%BA%97%20%E5%AE%9C%E8%98%AD%E5%B8%82%E5%85%89%E5%BE%A9%E8%B7%AF%2034%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 九條牛 筋肉麵 和牛麵 蔥燒 光復路 總店" },
+  { name:"六眷村麻辣鴛鴦鍋刀削牛肉麵", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"麻辣刀削牛肉麵與牛肉燴飯，另有麻辣鴛鴦鍋與川菜，單人聚餐都適合；午、晚兩段營業，週三公休。",
+    addr:"宜蘭市女中路三段 396 號", phone:"03-933-2982", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%85%AD%E7%9C%B7%E6%9D%91%E9%BA%BB%E8%BE%A3%E9%B4%9B%E9%B4%A6%E9%8D%8B%E5%88%80%E5%89%8A%E7%89%9B%E8%82%89%E9%BA%B5%20%E5%AE%9C%E8%98%AD%E5%B8%82%E5%A5%B3%E4%B8%AD%E8%B7%AF%E4%B8%89%E6%AE%B5%20396%20%E8%99%9F",
+    btn:"Google 商家・電話訂位",
+    kw:"麵店 牛肉麵 六眷村 麻辣 刀削麵 鴛鴦鍋 川菜 女中路" },
+  { name:"好食糆舖", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"宜蘭大學旁麵館，椒麻牛肉麵選麻度不選辣度，鮮蝦餛飩乾麵包整隻蝦；平日午、晚兩段，週末傍晚起營業。",
+    addr:"宜蘭市神農路一段 158 號", phone:"03-936-5789", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%A5%BD%E9%A3%9F%E7%B3%86%E8%88%96%20%E5%AE%9C%E8%98%AD%E5%B8%82%E7%A5%9E%E8%BE%B2%E8%B7%AF%E4%B8%80%E6%AE%B5%20158%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 好食糆舖 椒麻牛肉麵 鮮蝦餛飩 神農路 宜蘭大學" },
   { name:"手捍麵（冷泉手捍麵）", town:"蘇澳鎮", townLabel:"蘇澳鎮", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
     desc:"蘇澳冷泉旁在地人必吃的手工麵，現桿麵條 Q 彈，乾麵配餛飩湯最對味，也能買生餛飩回家；07:00–13:00，週日、週一公休，賣完提早收。",
     addr:"蘇澳鎮新生路 9 之 1 號", phone:"03-996-6563", platform:"Google 商家・電話預訂",
@@ -1418,6 +1537,12 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E8%98%87%E6%BE%B3%E7%8E%89%E9%87%8C%E9%BA%B5%20%E8%98%87%E6%BE%B3%E9%8E%AE%E6%B3%89%E8%88%88%E5%B7%B72%E8%99%9F",
     btn:"Google 商家・電話確認",
     kw:"麵店 玉里麵 乾麵 餛飩湯 宵夜 冷泉 泉興巷" },
+  { name:"小黃牛肉麵", town:"蘇澳鎮", townLabel:"蘇澳鎮", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"蘇澳在地 50 年老店，三寶牛肉麵配寬麵，沙茶羊肉麵也人氣，寵物友善；10:00–14:30、17:00–20:00，週三公休，臨時公休見粉專。",
+    addr:"蘇澳鎮中山路一段 263 號", phone:"03-995-1825", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%B0%8F%E9%BB%83%E7%89%9B%E8%82%89%E9%BA%B5%20%E8%98%87%E6%BE%B3%E9%8E%AE%E4%B8%AD%E5%B1%B1%E8%B7%AF%E4%B8%80%E6%AE%B5%20263%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 小黃 三寶 沙茶羊肉麵 中山路 老店 寵物友善" },
   { name:"山友拉麵", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
     desc:"山形閣飯店一樓的台日風拉麵，三星蔥韭香豚骨拉麵把宜蘭味入麵，泡湯順路吃；11:30–21:00。",
     addr:"礁溪鄉中山路二段 187 號", phone:"03-988-3251", platform:"Google 商家・電話預訂",
@@ -1436,6 +1561,24 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E6%9C%89%E9%BA%B5%E7%85%AE%E7%A7%81%E6%88%BF%E5%B0%8F%E5%90%83%20%E7%A4%81%E6%BA%AA%E5%BA%97%20%E7%A4%81%E6%BA%AA%E9%84%89%E7%A4%81%E6%BA%AA%E8%B7%AF%E4%BA%94%E6%AE%B533%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"麵店 餛飩 鮮蝦餛飩 抄手麵 乾麵 炸醬麵 牛肉麵 礁溪路" },
+  { name:"阿鳳牛肉麵", town:"三星鄉", townLabel:"三星鄉", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"三星鄉間平價大份量牛肉麵，滷菜小菜也便宜，有免費停車場；10:00–19:00，週一公休。",
+    addr:"三星鄉中興路二段 426 號", phone:"03-989-2986", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E9%98%BF%E9%B3%B3%E7%89%9B%E8%82%89%E9%BA%B5%20%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%AD%E8%88%88%E8%B7%AF%E4%BA%8C%E6%AE%B5%20426%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 阿鳳 三星 滷菜 鹹蜆仔 中興路 停車場" },
+  { name:"鐵人三星蔥牛肉麵館・礁溪中山店", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"三星蔥牛肉麵礁溪分店，泡湯順路來一碗蔥香牛肉麵。",
+    addr:"礁溪鄉中山路二段 162 號", phone:"03-987-2766", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E9%90%B5%E4%BA%BA%E4%B8%89%E6%98%9F%E8%94%A5%E7%89%9B%E8%82%89%E9%BA%B5%E9%A4%A8%E3%83%BB%E7%A4%81%E6%BA%AA%E4%B8%AD%E5%B1%B1%E5%BA%97%20%E7%A4%81%E6%BA%AA%E9%84%89%E4%B8%AD%E5%B1%B1%E8%B7%AF%E4%BA%8C%E6%AE%B5%20162%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 牛肉麵 鐵人 三星蔥 中山路 礁溪" },
+  { name:"吸貓咖啡館", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"寵物友善田園咖啡館，銷魂三寶牛肉麵是隱藏招牌，還有早午餐與甜點；週五至週一 11:00–17:00，週二至週四公休，假日先訂位。",
+    addr:"礁溪鄉玉田村茅埔三路 113 號", phone:"0956-333-742", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%90%B8%E8%B2%93%E5%92%96%E5%95%A1%E9%A4%A8%20%E7%A4%81%E6%BA%AA%E9%84%89%E7%8E%89%E7%94%B0%E6%9D%91%E8%8C%85%E5%9F%94%E4%B8%89%E8%B7%AF%20113%20%E8%99%9F",
+    btn:"Google 商家・電話訂位",
+    kw:"麵店 牛肉麵 吸貓咖啡館 銷魂三寶 寵物友善 早午餐 甜點 茅埔三路" },
   { name:"比比炸雞 BiBiCHICKEN・羅東店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"炸雞／炸物", icon:"chicken",
     desc:"宜蘭在地韓式炸雞品牌，已搬到中山路二段新址，外酥內軟的韓式炸雞配道地小菜；午、晚兩段營業，週一公休，以店家公告為準。",
     addr:"羅東鎮中山路二段 287 號", phone:"03-950-6123", platform:"Google 商家・電話預訂",
@@ -2791,6 +2934,54 @@ var RESTAURANTS = [
 
 // 商家 FB／官網／IG／Threads：有查證到的直接連商家頁；沒查到的卡片改放搜尋按鈕，不冒充商家頁
 var SHOP_SOCIAL = {
+ "好運牛湯麵|羅東鎮和平路 152 號": [
+  "IG",
+  "https://www.instagram.com/goodluckbeefnoodles/"
+ ],
+ "吾春牛肉麵 WuChun|羅東鎮光榮路 165 號": [
+  "FB",
+  "https://www.facebook.com/wuchungnet"
+ ],
+ "上福伯牛肉麵|羅東鎮復興路二段 279 號": [
+  "FB",
+  "https://www.facebook.com/%E4%B8%8A%E7%A6%8F%E4%BC%AF%E7%89%9B%E8%82%89%E9%BA%B5-135570396995514/"
+ ],
+ "口吅品精緻牛肉麵館|羅東鎮天津路 51 號": [
+  "FB",
+  "https://www.facebook.com/profile.php?id=100089954026418&mibextid=ZbWKwL"
+ ],
+ "燾麘食館|羅東鎮和平路 76 號": [
+  "FB",
+  "https://www.facebook.com/TaoXiangRestaurant"
+ ],
+ "春不老驛站牛肉麵|冬山鄉丸山路 259 號": [
+  "FB",
+  "https://www.facebook.com/chunbulaoBN/"
+ ],
+ "寓見私廚職人牛肉麵|宜蘭市民族路 252 號": [
+  "IG",
+  "https://www.instagram.com/solo._.1129"
+ ],
+ "老眷村川味牛肉麵|宜蘭市民權新路 473 號": [
+  "FB",
+  "https://www.facebook.com/Yilanbeefnoodles"
+ ],
+ "九條牛牛肉麵・宜蘭總店|宜蘭市光復路 34 號": [
+  "FB",
+  "https://www.facebook.com/share/1AAmHa2rSn/?mibextid=wwXIfr"
+ ],
+ "六眷村麻辣鴛鴦鍋刀削牛肉麵|宜蘭市女中路三段 396 號": [
+  "FB",
+  "https://zh-tw.facebook.com/%E5%85%AD%E7%9C%B7%E6%9D%91%E9%BA%BB%E8%BE%A3%E9%B4%9B%E9%B4%A6%E9%8D%8B-683159811801738/"
+ ],
+ "好食糆舖|宜蘭市神農路一段 158 號": [
+  "FB",
+  "https://facebook.com/108395277461215"
+ ],
+ "小黃牛肉麵|蘇澳鎮中山路一段 263 號": [
+  "FB",
+  "https://www.facebook.com/suaoxh263/"
+ ],
  "勁滾鍋物|羅東鎮羅莊街 399 號": [
   "FB",
   "https://www.facebook.com/jinkun20260210"
@@ -2806,6 +2997,10 @@ var SHOP_SOCIAL = {
  "糧2燒肉・羅東店|羅東鎮倉前路 14 號": [
   "FB",
   "https://www.facebook.com/no2bran"
+ ],
+ "燒肉老大（燒肉Aniki）・宜蘭羅東店|羅東鎮興東路 8-1 號 2 樓": [
+  "FB",
+  "https://www.facebook.com/profile.php?id=100089653260740&mibextid=ZbWKwL"
  ],
  "山喜和食|羅東鎮民生東路 12 號": [
   "FB",
@@ -3692,8 +3887,8 @@ function promoLabel(p){
   return "🎉 " + p.tag + "・活動中";
 }
 
-var TOWNS = ["全部","羅東鎮","冬山鄉","五結鄉","宜蘭市","員山鄉","蘇澳鎮","壯圍鄉","礁溪鄉"];
-var TOWN_PRIORITY = { "羅東鎮":0, "冬山鄉":1, "五結鄉":2, "宜蘭市":3, "員山鄉":4, "蘇澳鎮":5, "壯圍鄉":6, "礁溪鄉":7 };
+var TOWNS = ["全部","羅東鎮","冬山鄉","五結鄉","宜蘭市","員山鄉","蘇澳鎮","壯圍鄉","三星鄉","礁溪鄉"];
+var TOWN_PRIORITY = { "羅東鎮":0, "冬山鄉":1, "五結鄉":2, "宜蘭市":3, "員山鄉":4, "蘇澳鎮":5, "壯圍鄉":6, "三星鄉":7, "礁溪鄉":8 };
 var CUISINES = ["全部","火鍋","牛排／燒肉","鐵板燒","吃到飽","特色台菜／合菜","無菜單料理","定食","早午餐","壽司／日本料理","便當店","小籠包／小吃","水餃／餃子","麵店／拉麵／餛飩","炸雞／炸物","漢堡／速食","PIZZA／披薩","燒餅店","燒烤／串燒","肉焿／大腸麵線／米粉焿","黑白切小吃","清粥店","甜品／冰店","咖啡甜點","飲料店"];
 // 每個料理／飲料分類一張代表圖：只用在篩選分類按鈕上，不出現在店家卡片
 var CUISINE_IMAGES = {
@@ -4035,10 +4230,11 @@ setPanel(false);
 render();
 </script>
 
-<!-- 肉丸、小黃、SOSO：自家三隻狗的真實去背全身照，各乘一台座駕（飛碟／雲／魔毯／月亮船循環）；
-     平常躲起來，只留右下角小頭像鈕，有好康提醒或家人點牠們才出來 -->
-<div id="dogs" hidden></div>
-<button type="button" class="rouwan-paw-btn" id="dogsPawBtn"
+<!-- 肉丸、小黃、SOSO：自家三隻狗的真實去背全身照，各乘一台座駕（飛碟／雲／魔毯／月亮船循環）
+     在畫面上下左右亂跑穿梭玩耍；家人捲動／搜尋／打字時縮小退到下方邊邊讓路。點 × 可讓牠們休息，
+     右下角小頭像鈕再叫回來。提示泡泡不用白色，三隻固定各一色：肉丸粉紅、小黃粉綠、SOSO 粉藍，不變色。 -->
+<div id="dogs"></div>
+<button type="button" class="rouwan-paw-btn" id="dogsPawBtn" hidden
         aria-label="叫肉丸、小黃、SOSO 出來幫忙挑店" title="點我叫三隻出來挑店">
   <img src="data:image/webp;base64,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" alt="" draggable="false">
   <img src="data:image/webp;base64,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" alt="" draggable="false">
@@ -4046,9 +4242,10 @@ render();
 </button>
 
 <script>
-// 三隻狗乘著座駕（飛碟／雲／魔毯／月亮船循環換）：平常躲起來不講話、不擋版面，
-  // 只有好康提醒到、或家人點右下角頭像叫牠們，才在角落出來一下，講完自己躲回去；
-  // 出來時點任何一隻隨機挑一家店，點泡泡直接看那家
+// 三隻狗乘著座駕（飛碟／雲／魔毯／月亮船循環換）在畫面上下左右亂跑穿梭：追逐、排隊、
+  // 集合、衝刺、換座駕、偶爾講話或講笑話，點任何一隻隨機挑一家店，點泡泡直接看那家。
+  // 家人捲動／搜尋／打字時，牠們立刻閉嘴、縮小退到邊邊讓路，停下來才又跑出來玩。
+  // 提示泡泡不用白色：三隻固定各一色，肉丸粉紅、小黃粉綠、SOSO 粉藍，不變色。
 (function(){
   // 三隻狗的座駕：飛碟、雲、魔毯、月亮船四種造型輪流換（幾張圖循環），
   // 造型都壓低在腳邊，不擋身體；節日裝飾只掛在座駕上，狗狗本身不穿不戴。
@@ -4268,7 +4465,7 @@ render();
                "小黃又衝太快了啦"] }
   ];
   if(HOLIDAY) DOGS.forEach(function(cfg){ cfg.phrases.push(HOLIDAY.phrase); });
-  // 狗狗很無聊時講的笑話：一隻出題、另一隻接笑點，都是吃的和狗狗的冷笑話，宜蘭味的也有
+  // 狗狗講的笑話：一隻出題、另一隻接笑點，食物、狗狗、宜蘭梗都有
   var JOKES = [
     ["狗狗為什麼不吃辣？", "怕自己變成熱狗啦！"],
     ["什麼狗最有錢？", "金毛，因為全身都是金！"],
@@ -4293,7 +4490,11 @@ render();
     ["什麼魚最不會游泳？", "木魚，只能敲不能游！"],
     ["便當為什麼最守時？", "因為它每天準時「盒」你見面！"],
     ["火鍋為什麼這麼受歡迎？", "因為大家都想跟它「涮」在一起！"],
-    ["冰淇淋為什麼怕太陽？", "一曬就融化成一灘眼淚！"]
+    ["冰淇淋為什麼怕太陽？", "一曬就融化成一灘眼淚！"],
+    ["牛肉麵為什麼最有禮貌？", "因為它一上桌就先「湯」好啦！"],
+    ["麵條為什麼不吵架？", "因為它們都「麵麵」俱到，和和氣氣！"],
+    ["狗狗為什麼愛去牛肉麵店？", "聞到牛味就忍不住搖尾巴啦！"],
+    ["羅東夜市為什麼最熱鬧？", "因為好吃的都「夜」來「夜」多！"]
   ];
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var container = document.getElementById("dogs");
@@ -4302,8 +4503,14 @@ render();
   var TRICKS = ["trick-spin","trick-bow","trick-shake","trick-wiggle","trick-bounce"];
 
   function maxX(){ return Math.max(6, window.innerWidth - 90); }
-  // 睡覺的位置：右下角旁邊擠成一小團，肉丸在最右邊前面，小黃、SOSO 往左靠
-  function sleepX(idx){ return Math.max(6, window.innerWidth - 68 - idx * 27); }
+  // 上下穿梭的高度：最高飛到畫面上半部，泡泡還放得下、不擋最上面的搜尋列
+  function maxY(){
+    return Math.max(0, Math.min(window.innerHeight * 0.62, window.innerHeight - 240));
+  }
+  // 開場三隻散開在下方：小黃左邊、SOSO 中間、肉丸右邊，一下就開始亂跑
+  function startX(idx){ return Math.round(maxX() * [0.72, 0.1, 0.42][idx]); }
+  // 家人操作中讓路的位置：退到左右邊邊縮小，不擋中間的店家按鈕
+  function yieldX(idx){ return [maxX(), 6, Math.max(6, maxX() - 46)][idx]; }
   function bottomGap(){
     return 8 + Math.max(parseFloat(getComputedStyle(document.documentElement)
       .getPropertyValue("--bottom-padding")) || 0, 0);
@@ -4311,12 +4518,12 @@ render();
 
   var dogs = DOGS.map(function(cfg, idx){
     var wrap = document.createElement("div");
-    wrap.className = "rouwan dog-" + cfg.id + " is-sleeping";
+    wrap.className = "rouwan dog-" + cfg.id;
     wrap.innerHTML =
       '<div class="rouwan-bubble" aria-live="polite"></div>' +
       '<span class="rouwan-shadow" aria-hidden="true"></span>' +
       '<button type="button" class="rouwan-dog" aria-label="' + cfg.name +
-        '在旁邊睡覺，點我幫你挑一家店" title="' + cfg.name + '在睡覺，點牠幫你挑一家店">' +
+        '，點我幫你挑一家店" title="點' + cfg.name + '幫你挑一家店">' +
         '<span class="rouwan-flip"><span class="rouwan-hop">' +
           '<img class="rouwan-photo" src="' + cfg.img + '" alt="" draggable="false">' +
           '<span class="rouwan-vehicle">' + vehicleHTML(idx % VEHICLES.length) + '</span>' +
@@ -4325,20 +4532,18 @@ render();
       '</button>' +
       (idx === 0 ? '<button type="button" class="rouwan-close" aria-label="讓三隻狗休息，暫時藏起來" title="讓三隻休息">✕</button>' : '');
     container.appendChild(wrap);
-    var startX = sleepX(idx);
-    wrap.style.zIndex = 82 - idx; // 肉丸在最前面，睡覺擠在一起也看得到 ×
+    var sx = startX(idx);
+    wrap.style.zIndex = 82 - idx; // 肉丸在最前面，擠在一起也看得到 ×
     var d = { cfg:cfg, idx:idx, wrap:wrap,
       flip:wrap.querySelector(".rouwan-flip"), hop:wrap.querySelector(".rouwan-hop"),
       bubble:wrap.querySelector(".rouwan-bubble"),
       vehicleEl:wrap.querySelector(".rouwan-vehicle"),
       vehicleIdx:idx % VEHICLES.length,
-      nextVehicleAt:performance.now() + 60000,
-      x:startX, dir:1, target:startX, mode:"sleep", zooming:false,
-      asleep:true, returning:false, scale:0.52, wakeUntil:0,
-      nextZzzAt:performance.now() + 2000 + idx * 3000,
-      pauseUntil:0, bubbleUntil:0,
-      nextPhraseAt:performance.now() + 60000,
-      nextTrickAt:performance.now() + 60000,
+      nextVehicleAt:performance.now() + 15000 + idx * 8000,
+      x:sx, y:0, dir:idx === 0 ? -1 : 1, target:sx, targetY:0, mode:"pause", zooming:false,
+      scale:1, pauseUntil:performance.now() + 4200 + idx * 900, bubbleUntil:0,
+      nextPhraseAt:performance.now() + 9000 + idx * 11000,
+      nextTrickAt:performance.now() + 6000 + idx * 4500,
       lastPuffAt:0, lastWindAt:0, chase:null };
     d.hop.addEventListener("animationend", function(){
       d.hop.classList.remove("hopping");
@@ -4356,22 +4561,32 @@ render();
     return d;
   });
 
-  // 使用者正在使用網頁時，狗狗閉嘴：捲動、點按、打字、按鍵期間不講話，
-  // 正在講的泡泡立刻收起來；停下來安靜滿 QUIET_MS 後才繼續講。
-  // 點狗狗挑店、點泡泡、按肉球叫牠們回來，是使用者主動找狗狗說話，照常回答（askedUntil 內不被收掉）。
+  // 使用者正在使用網頁時，狗狗閉嘴讓路：捲動、點按、搜尋、打字期間不講話，
+  // 正在講的泡泡立刻收起來，三隻縮小退到邊邊；停下來約兩秒後又跑出來亂跑，
+  // 安靜滿 QUIET_MS 後才繼續講話。點狗狗挑店、點泡泡、按肉球叫牠們回來，
+  // 是使用者主動找狗狗說話，照常回答（askedUntil 內不被收掉、也不用讓路）。
   var QUIET_MS = 10000;
-  var lastUserAt = -QUIET_MS; // 開場不招呼、不講話，狗狗躲著
+  var YIELD_MS = 2200; // 操作後讓路多久，停下來就回來玩
+  var lastUserAt = -QUIET_MS;
   var askedUntil = 0;
-  // 狗狗無聊講笑話：使用者連續 BORED_MS 沒操作，狗狗覺得無聊，偶爾講個笑話解悶；
+  var wasYielding = false;
+  function isTyping(){
+    var ae = document.activeElement;
+    return !!(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT"));
+  }
+  function yielding(now){
+    if(now < askedUntil) return false; // 使用者剛點狗狗，回答完再讓路
+    if(isTyping()) return true;        // 搜尋框打字中，一直退到邊邊
+    return now - lastUserAt < YIELD_MS;
+  }
+  // 狗狗講笑話：使用者連續 BORED_MS 沒操作，狗狗就講個笑話逗家人；
   // 使用者一操作就取消還沒講完的笑話，照舊閉嘴
-  var BORED_MS = 90000; // 使用者九十秒沒操作，狗狗才覺得無聊
+  var BORED_MS = 30000; // 使用者三十秒沒操作，狗狗就開始講笑話逗家人
   var idleSince = performance.now();
-  var hideAt = 0; // 狗狗出來後，時間到又沒事就自己躲回去（只留小頭像鈕）
+  var nextGroupAt = performance.now() + 30000; // 三隻一起玩的花樣，約半分鐘後第一次
   var jokeToken = 0, jokeUntil = 0, lastJokeAt = -60000, jokeBag = [];
   function userBusy(){
-    var ae = document.activeElement;
-    if(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT"))
-      return true; // 正在搜尋框打字
+    if(isTyping()) return true; // 正在搜尋框打字
     return performance.now() - lastUserAt < QUIET_MS;
   }
   function userActive(e){
@@ -4386,6 +4601,12 @@ render();
     document.addEventListener(type, userActive, { passive:true });
   });
   window.addEventListener("scroll", userActive, { passive:true });
+  // 點進搜尋框就讓路，離開搜尋框後約兩秒狗狗才回來玩
+  document.addEventListener("focusin", userActive);
+  document.addEventListener("focusout", function(e){
+    if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA"))
+      lastUserAt = performance.now();
+  });
 
   // 座駕循環：飛碟 -> 雲 -> 魔毯 -> 月亮船 -> 飛碟……三隻錯開時間換，不會同時變
   function swapVehicle(d, now){
@@ -4394,18 +4615,23 @@ render();
     d.vehicleEl.classList.remove("vehicle-swap");
     void d.vehicleEl.offsetWidth;
     d.vehicleEl.classList.add("vehicle-swap");
-    d.nextVehicleAt = now + 45000 + Math.random() * 30000;
-    if(!pick && d.mode === "pause" && now > d.bubbleUntil && now >= jokeUntil && Math.random() < 0.25)
+    d.nextVehicleAt = now + 20000 + Math.random() * 16000;
+    if(!pick && d.mode === "pause" && now > d.bubbleUntil && now >= jokeUntil && Math.random() < 0.2)
       showBubble(d, "換坐" + VEHICLES[d.vehicleIdx].name + "啦" +
         (HOLIDAY ? "，" + HOLIDAY.name + "裝飾也跟著換過去" : "") + "，汪！", 2600);
   }
   function place(d){
-    d.wrap.style.transform = "translate3d(" + d.x + "px,0,0) scale(" + d.scale + ")";
+    d.wrap.style.transform =
+      "translate3d(" + d.x + "px," + (-d.y) + "px,0) scale(" + d.scale + ")";
     d.flip.style.transform = "scaleX(" + d.dir + ")";
     d.wrap.classList.toggle("is-flipped", d.dir < 0);
     d.bubble.classList.toggle("bubble-start", d.x < 110);
     d.bubble.classList.toggle("bubble-end", d.x > maxX() - 110);
+    // 飛太高時泡泡改掛下方，不被畫面頂端切掉
+    d.bubble.classList.toggle("bubble-below",
+      window.innerHeight - d.y - 240 * d.scale < 60);
   }
+  var BUBBLE_COLORS = ["bubble-pink", "bubble-green", "bubble-blue"]; // 肉丸、小黃、SOSO 固定色
   function showBubble(d, html, ms, isPick, isPromo, isJoke){
     var asked = performance.now() < askedUntil;
     if(!asked && userBusy()) return false; // 使用者忙碌中，閉嘴
@@ -4413,6 +4639,11 @@ render();
     if(!asked && dogs.some(function(o){ return o !== d && o.bubble.classList.contains("show"); }))
       return false;
     d.bubble.innerHTML = html;
+    // 提示背景不用白色，三隻固定各一色不變色：肉丸粉紅、小黃粉綠、SOSO 粉藍
+    BUBBLE_COLORS.forEach(function(c){ d.bubble.classList.remove(c); });
+    d.bubble.classList.add(BUBBLE_COLORS[d.idx]);
+    dogs.forEach(function(o){ o.wrap.style.zIndex = 82 - o.idx; });
+    d.wrap.style.zIndex = 90; // 講話的這隻在最前面，泡泡不被另外兩隻擋住
     d.bubble.classList.add("show");
     d.bubble.classList.toggle("pick", !!isPick);
     d.bubble.classList.toggle("promo", !!isPromo);
@@ -4450,64 +4681,40 @@ render();
     void d.hop.offsetWidth;
     d.hop.classList.add(trick || "hopping");
   }
-  function spawnZzz(d){
-    var z = document.createElement("span");
-    z.className = "rouwan-zzz"; z.textContent = "Z";
-    z.style.left = "52px";
-    d.wrap.appendChild(z);
-    setTimeout(function(){ if(z.parentNode) z.parentNode.removeChild(z); }, 3600);
-  }
-  // 回到右下角旁邊睡覺：慢慢飄回去，到了縮小、歪著身子睡
-  function startSleep(d, now){
-    d.mode = "sleep"; d.asleep = true; d.returning = false;
-    d.zooming = false; d.chase = null; d.wakeUntil = 0;
-    d.x = sleepX(d.idx); d.target = d.x; d.dir = 1;
-    d.wrap.classList.add("is-sleeping");
-    d.wrap.classList.remove("is-walking");
-    d.wrap.classList.remove("is-sniffing");
-    d.wrap.style.zIndex = 82 - d.idx;
-    d.nextZzzAt = now + 2500 + Math.random() * 4000;
-    place(d);
-  }
-  function goSleep(d, now){
-    if(d.asleep || d.returning) return;
-    if(Math.abs(d.x - sleepX(d.idx)) < 10){ startSleep(d, now); return; }
-    d.returning = true;
-    goTo(d, sleepX(d.idx), false);
-  }
-  // 醒來晃一下：ms 後自己回去睡；醒著時才講話、做花樣、換座駕
-  function wakeDog(d, now, ms){
-    d.asleep = false; d.returning = false;
-    d.wrap.classList.remove("is-sleeping");
-    d.wrap.style.zIndex = 90;
-    d.wakeUntil = Math.max(d.wakeUntil, now + ms);
-    d.nextPhraseAt = now + 2800 + Math.random() * 3200;
-    d.nextTrickAt = now + 3600 + Math.random() * 3600;
-    d.nextVehicleAt = now + 26000 + Math.random() * 20000;
-    if(d.mode === "sleep") startPause(d, now, 900 + Math.random() * 700, false);
-  }
   function startPause(d, now, ms, sniff){
-    d.mode = "pause"; d.zooming = false; d.chase = null; d.returning = false;
+    d.mode = "pause"; d.zooming = false; d.chase = null;
     d.pauseUntil = now + ms;
     d.wrap.classList.remove("is-walking");
     d.wrap.classList.toggle("is-sniffing", !!sniff);
   }
-  function goTo(d, target, zoom){
-    d.target = Math.max(6, Math.min(maxX() + 24, target));
-    d.dir = d.target >= d.x ? 1 : -1;
+  function goTo(d, target, zoom, targetY){
+    d.target = Math.max(6, Math.min(maxX(), target));
+    d.targetY = Math.max(0, Math.min(maxY(), targetY == null ? d.y : targetY));
+    if(Math.abs(d.target - d.x) > 4) d.dir = d.target >= d.x ? 1 : -1;
     d.mode = "walk"; d.zooming = !!zoom && !reduce;
     d.wrap.classList.remove("is-sniffing");
     d.wrap.classList.add("is-walking");
   }
   function chooseTarget(d){
-    // 醒來也只待在右下角附近一小段，不橫越版面、不佔滿畫面
-    var lo = Math.max(6, window.innerWidth - 240);
-    var dist = 45 + Math.random() * 75;
-    var t = d.x + (Math.random() < 0.72 ? -dist : dist);
-    t = Math.max(lo, Math.min(maxX(), t));
-    if(Math.abs(t - d.x) < 32) t = Math.max(lo, Math.min(maxX(), d.x - dist));
-    goTo(d, t, Math.random() < 0.06);
-    if(d.zooming && !pick && Math.random() < 0.3) showBubble(d, "咻——出發啦！", 2000);
+    // 上下左右亂跑：整個畫面都可以去，有時在下方小跑、有時飛到上半部穿梭衝刺
+    var hi = maxX(), hiY = maxY(), t, ty, roll = Math.random();
+    if(roll < 0.3){          // 下方小跑一段
+      var dist = 70 + Math.random() * 170;
+      t = d.x + (Math.random() < 0.5 ? -dist : dist);
+      ty = Math.random() * hiY * 0.22;
+    } else if(roll < 0.72){   // 飛到中上部，橫越畫面
+      t = 6 + Math.random() * Math.max(40, hi - 6);
+      ty = hiY * (0.42 + Math.random() * 0.58);
+    } else {                  // 上下穿梭：高度大起大落
+      t = 6 + Math.random() * Math.max(40, hi - 6);
+      ty = d.y > hiY * 0.45 ? Math.random() * hiY * 0.18
+                             : hiY * (0.55 + Math.random() * 0.45);
+    }
+    t = Math.max(6, Math.min(hi, t));
+    if(Math.hypot(t - d.x, ty - d.y) < 90)
+      ty = d.y > hiY / 2 ? 0 : hiY;
+    goTo(d, t, Math.random() < 0.2, ty);
+    if(d.zooming && !pick && Math.random() < 0.22) showBubble(d, "咻——出發啦！", 2000);
   }
   function dropPuff(d, now){
     if(reduce || now - d.lastPuffAt < 420) return;
@@ -4515,7 +4722,7 @@ render();
     var p = document.createElement("span");
     p.className = "rouwan-puff";
     p.style.left = (d.x + (d.dir > 0 ? 0 : 66)) + "px";
-    p.style.bottom = (bottomGap() + 4 + Math.random() * 9) + "px";
+    p.style.bottom = (bottomGap() + d.y + 4 + Math.random() * 9) + "px";
     p.style.setProperty("--dx", (d.dir > 0 ? -28 : 28) + "px");
     document.body.appendChild(p);
     setTimeout(function(){ if(p.parentNode) p.parentNode.removeChild(p); }, 1750);
@@ -4527,23 +4734,18 @@ render();
     w.className = "rouwan-wind";
     w.style.width = (20 + Math.random() * 22) + "px";
     w.style.left = (d.x + (d.dir > 0 ? -4 : 64)) + "px";
-    w.style.bottom = (bottomGap() + 14 + Math.random() * 34) + "px";
+    w.style.bottom = (bottomGap() + d.y + 14 + Math.random() * 34) + "px";
     w.style.setProperty("--dx", (d.dir > 0 ? -52 : 52) + "px");
     document.body.appendChild(w);
     setTimeout(function(){ if(w.parentNode) w.parentNode.removeChild(w); }, 600);
   }
   function doTrick(d, now){
-    var roll = Math.random();
-    if(roll < 0.2){                        // 想睡了，提早回去旁邊睡
-      goSleep(d, now);
-      return;
-    }
-    if(roll < 0.30){ burstHearts(d); return; }
+    if(Math.random() < 0.25){ burstHearts(d); return; }
     doHop(d, TRICKS[Math.floor(Math.random() * TRICKS.length)]);
   }
 
-  // 狗狗很無聊時講笑話：一隻出題，另一隻接笑點，講完三隻一起開心跳；
-  // 笑話洗牌輪流講不重複，兩則之間至少隔一分鐘，不會一直吵
+  // 狗狗亂跑時講笑話：一隻出題，另一隻接笑點，講完開心跳；
+  // 笑話洗牌輪流講不重複，與活動播報、推薦店家輪流，操作時讓開安靜
   function nextJoke(){
     if(!jokeBag.length){
       jokeBag = JOKES.slice();
@@ -4555,25 +4757,23 @@ render();
     return jokeBag.pop();
   }
   function tellJoke(d, now){
-    if(now - lastJokeAt < 180000) return false; // 剛講過，先安靜三分鐘
+    if(now - lastJokeAt < 90000) return false; // 剛講過，先安靜一分半，跟活動播報、推薦店家輪流
     var joke = nextJoke();
     if(!showBubble(d,
-        '<span class="joke-tag">好無聊，笑話時間</span><br>' + joke[0],
+        '<span class="joke-tag">笑話時間</span><br>' + joke[0],
         4600, false, false, true))
       return false;
     lastJokeAt = now;
     jokeUntil = now + 9200;
-    d.wakeUntil = Math.max(d.wakeUntil, now + 10500); // 笑話講完才回去睡
     var token = ++jokeToken;
     startPause(d, now, 9200, false); // 出題的停下來講，講完再繼續飄
     setTimeout(function(){
       // 使用者開始用網頁、狗狗休息、正在挑店或分頁不在前景：笑點就不講了
       if(token !== jokeToken || container.hidden || pick || userBusy() || document.hidden) return;
-      // 笑點由醒著的另一隻接，沒有就自己講完，不吵醒睡著的
-      var others = dogs.filter(function(o){ return o !== d && !o.asleep; });
-      var teller = others.length ? others[Math.floor(Math.random() * others.length)] : d;
+      // 笑點由另一隻接，講完繼續亂跑
+      var others = dogs.filter(function(o){ return o !== d; });
+      var teller = others[Math.floor(Math.random() * others.length)];
       hideBubble(d);
-      teller.wakeUntil = Math.max(teller.wakeUntil, performance.now() + 6000);
       startPause(teller, performance.now(), 4600, false);
       if(showBubble(teller, "<b>" + joke[1] + "</b> 汪哈哈！", 4400, false, false, true)){
         doHop(teller); burstHearts(teller);
@@ -4582,10 +4782,8 @@ render();
     return true;
   }
 
-  // 三隻一起玩的花樣：追逐、排隊遊行、集合冒愛心、衝刺比賽。
-  // 這是難得的特別活動（幾分鐘才一次），平常三隻都在旁邊睡覺
+  // 三隻一起玩的花樣：追逐、排隊遊行、集合冒愛心、衝刺比賽，玩完各自繼續亂跑
   function groupPlay(now){
-    dogs.forEach(function(d){ wakeDog(d, now, 15000); });
     var kind = ["chase","parade","gather","race"][Math.floor(Math.random() * 4)];
     var hi = maxX();
     if(kind === "chase"){
@@ -4594,23 +4792,32 @@ render();
       b.chase = a; b.zooming = true; b.mode = "walk";
       b.wrap.classList.add("is-walking");
       if(!pick) showBubble(b, a.cfg.name + "，我追到你啦，汪！", 2600);
-      goTo(a, a.x < hi / 2 ? hi - 10 : 10, true);
+      goTo(a, a.x < hi / 2 ? hi - 10 : 10, true,
+           a.y > maxY() / 2 ? maxY() * 0.12 : maxY() * 0.85);
     } else if(kind === "parade"){
       var dir = Math.random() < 0.5 ? 1 : -1;
       var head = dir > 0 ? Math.max(10, hi - 220) : Math.min(hi - 10, 220);
-      dogs.forEach(function(d, i){ goTo(d, head - dir * i * 76, false); });
+      var baseY = maxY() * (0.35 + Math.random() * 0.4);
+      // 排隊斜斜飛：三隻高度錯開，像車隊爬坡
+      dogs.forEach(function(d, i){
+        goTo(d, head - dir * i * 76, false, baseY + (1 - i) * 42);
+      });
       if(!pick) showBubble(dogs[0], "車隊排排站，出發找吃的！", 3000);
     } else if(kind === "gather"){
       var cx = 60 + Math.random() * Math.max(60, hi - 200);
-      dogs.forEach(function(d, i){ goTo(d, cx + (i - 1) * 72, false); });
+      var cy = maxY() * (0.4 + Math.random() * 0.35);
+      dogs.forEach(function(d, i){ goTo(d, cx + (i - 1) * 72, false, cy); });
       setTimeout(function(){
-        dogs.forEach(function(d){ if(!container.hidden && !d.asleep){ doHop(d); burstHearts(d); } });
+        dogs.forEach(function(d){ if(!container.hidden){ doHop(d); burstHearts(d); } });
         if(!pick && !container.hidden)
           showBubble(dogs[1], "三隻集合！今天吃什麼好呢？", 3400);
       }, 2600);
     } else {                                // race：一起衝向另一邊
       var toRight = dogs[0].x < hi / 2;
-      dogs.forEach(function(d, i){ goTo(d, toRight ? hi - i * 30 : 10 + i * 30, true); });
+      var raceY = maxY() * (0.25 + Math.random() * 0.55);
+      dogs.forEach(function(d, i){
+        goTo(d, toRight ? hi - i * 30 : 10 + i * 30, true, raceY + i * 30);
+      });
       if(!pick) showBubble(dogs[2], "預備——衝呀！", 2200);
     }
   }
@@ -4618,10 +4825,8 @@ render();
   function pickShop(d){
     var now = performance.now();
     lastUserAt = now; idleSince = now; jokeToken++; jokeUntil = 0;
-    askedUntil = now + 8000; // 使用者主動點的，照常回答
-    wakeDog(d, now, 11000); // 只吵醒被點的這隻，另外兩隻繼續睡
-    d.nextPhraseAt = now + 60000; d.nextTrickAt = now + 60000;
-    hideAt = now + 30000; // 挑完店、講完話就自己躲回去
+    askedUntil = now + 8000; // 使用者主動點的，照常回答，不用讓路
+    d.nextPhraseAt = now + 45000; d.nextTrickAt = now + 30000;
     doHop(d, Math.random() < 0.35 ? "trick-spin" : "hopping");
     burstHearts(d);
     var r = RESTAURANTS[Math.floor(Math.random() * RESTAURANTS.length)];
@@ -4644,10 +4849,9 @@ render();
     document.getElementById("searchBox").classList.add("has-text");
     render();
     lastUserAt = performance.now(); askedUntil = lastUserAt + 3000; // 回答使用者點的泡泡，捲動不收掉
-    hideAt = lastUserAt + 20000;
     showBubble(d, "就是這家，汪！祝用餐愉快", 3000);
     pick = null; pickDog = null;
-    d.wakeUntil = performance.now() + 4200; // 講完就回去旁邊睡
+    startPause(d, performance.now(), 3200, false); // 講完繼續亂跑
     burstHearts(d);
     document.getElementById("resultLine").scrollIntoView({
       behavior: reduce ? "auto" : "smooth", block:"start" });
@@ -4685,11 +4889,11 @@ render();
   }
   function announcePromo(){
     promoTimer = null;
-    // 有提醒才出來：使用者正在看店、剛操作過、正在挑店、或分頁不在前景，就先不吵，等真的安靜了再播報
+    // 好康播報不打擾操作：使用者正在看店、剛操作過、正在挑店、或分頁不在前景，
+    // 就先不吵，等真的安靜滿二十秒再播報（狗狗照常亂跑，只是先不講）
     if(pick || userBusy() || document.hidden ||
-       performance.now() - idleSince < 45000 ||
-       dogs.some(function(o){ return !o.asleep; }) ||
-       performance.now() < jokeUntil){ schedulePromo(30000); return; }
+       performance.now() - idleSince < 20000 ||
+       performance.now() < jokeUntil){ schedulePromo(20000); return; }
     var p = promoQueue[promoIdx % promoQueue.length];
     promoIdx++;
     var d = dogs[promoDogIdx % dogs.length];
@@ -4708,10 +4912,8 @@ render();
     }
     dogs.forEach(function(o){ if(o !== d) hideBubble(o); });
     pick = r; pickDog = d; // 點泡泡直接看這家店，和挑店泡泡同一套
-    container.hidden = false; pawBtn.hidden = true; // 有提醒才從躲的地方出來
-    hideAt = performance.now() + 20000; // 講完自己躲回去
-    wakeDog(d, performance.now(), 12500); // 播報才吵醒這隻，講完回去睡
-    d.nextPhraseAt = performance.now() + 60000; d.nextTrickAt = performance.now() + 60000;
+    container.hidden = false; pawBtn.hidden = true; // 狗狗被家人藏起來時，播報才叫出來
+    d.nextPhraseAt = performance.now() + 45000; d.nextTrickAt = performance.now() + 30000;
     startPause(d, performance.now(), 9800, false);
     doHop(d, "hopping"); burstHearts(d);
     showBubble(d,
@@ -4724,101 +4926,126 @@ render();
     schedulePromo(300000 + Math.random() * 60000); // 下一檔好康至少五分鐘後再提醒，不一直跳出來擋版面
   }
 
-  // 沒有自動醒來排程：狗狗不會自己跳出來講話，只有提醒或家人點牠們才出來
+  // 主迴圈：三隻上下左右亂跑穿梭；家人捲動／搜尋／打字時縮小退到下方邊邊讓路，
+  // 停下來約兩秒後又跑出來玩。減少動態時不亂跑，只縮小讓路、照常回答點按。
   var lastT = performance.now();
   function frame(now){
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
     if(container.hidden) return;
+    var y = yielding(now);
+    if(y !== wasYielding){
+      wasYielding = y;
+      container.classList.toggle("is-yielding", y);
+      if(y){
+        // 讓路：衝到左右邊邊縮小安靜（正在回答家人點的挑店／好康不打斷）
+        dogs.forEach(function(d){
+          if(pickDog !== d){ d.chase = null; goTo(d, yieldX(d.idx), true, 0); }
+        });
+      } else {
+        // 回來玩：錯開時間再講話、做花樣、換座駕，不會三隻同時吵
+        dogs.forEach(function(d){
+          d.nextPhraseAt = Math.max(d.nextPhraseAt, now + 7000 + d.idx * 6000);
+          d.nextTrickAt = Math.max(d.nextTrickAt, now + 4500 + d.idx * 3500);
+          d.nextVehicleAt = Math.max(d.nextVehicleAt, now + 14000 + d.idx * 7000);
+          if(pickDog !== d) startPause(d, now, 350 + d.idx * 400, false);
+        });
+        nextGroupAt = Math.max(nextGroupAt, now + 22000);
+      }
+    }
+    // 三隻一起玩：家人忙碌、正在挑店或講笑話時先延後
+    if(!reduce && !y && now >= nextGroupAt){
+      if(pick || userBusy() || document.hidden || now < jokeUntil)
+        nextGroupAt = now + 9000;
+      else {
+        groupPlay(now);
+        nextGroupAt = now + 48000 + Math.random() * 32000;
+      }
+    }
     dogs.forEach(function(d){
       if(d.bubbleUntil && now > d.bubbleUntil) hideBubble(d);
-      // 睡覺縮小、醒來放大，慢慢變不跳
-      var targetScale = d.asleep ? 0.52 : 1;
-      d.scale = reduce ? targetScale
-        : d.scale + (targetScale - d.scale) * Math.min(1, dt * 3.5);
-      if(d.asleep){
-        d.x = sleepX(d.idx); d.dir = 1; // 待在右下角旁邊睡，不移動
-        if(!reduce && !document.hidden && now >= d.nextZzzAt){
-          spawnZzz(d);
-          d.nextZzzAt = now + 8000 + Math.random() * 7000; // Z 偶爾冒一個就好
-        }
-        place(d); return;
-      }
-      if(reduce){ // 減少動態：不飄移，提醒/挑店講完一樣自己回去睡、躲起來
-        if(pickDog !== d && d.wakeUntil && now >= d.wakeUntil) startSleep(d, now);
-        place(d); return;
-      }
-      // 醒來晃夠了就回去睡（正在挑店、講笑話時不打斷）
-      if(!d.returning && pickDog !== d && now >= jokeUntil &&
-         d.wakeUntil && now >= d.wakeUntil && d.mode === "pause")
-        goSleep(d, now);
-      if(d.asleep){ place(d); return; } // 剛躺下睡，這一幀就到這裡
-      if(d.chase){
+      // 讓路縮小、回來玩放大，慢慢變不跳
+      var targetScale = y ? 0.55 : (reduce ? 0.85 : 1);
+      d.scale = d.scale + (targetScale - d.scale) * Math.min(1, dt * 4);
+      if(Math.abs(targetScale - d.scale) < 0.01) d.scale = targetScale;
+      if(reduce){ place(d); return; } // 減少動態：不亂跑，縮小讓路即可
+      if(d.chase && !y){
         d.target = Math.max(6, Math.min(maxX(), d.chase.x + (d.chase.dir > 0 ? -70 : 70)));
-        d.dir = d.target >= d.x ? 1 : -1;
-        if(Math.abs(d.target - d.x) < 14){ startPause(d, now, 1600, false); burstHearts(d); }
+        d.targetY = d.chase.y;
+        if(Math.abs(d.target - d.x) > 4) d.dir = d.target >= d.x ? 1 : -1;
+        if(Math.hypot(d.target - d.x, d.targetY - d.y) < 16){
+          startPause(d, now, 1600, false); burstHearts(d);
+        }
       }
       if(d.mode === "walk"){
-        var speed = d.cfg.speed * (window.innerWidth < 640 ? 0.85 : 1) * (d.zooming ? 2.2 : 1);
+        // 上下穿梭距離長，跑快一點才可愛；讓路時衝更快回下方邊邊
+        var speed = d.cfg.speed * 1.45 * (window.innerWidth < 640 ? 0.9 : 1) *
+                    (d.zooming ? 2.1 : 1) * (y ? 1.6 : 1);
         var step = speed * dt;
-        if(Math.abs(d.target - d.x) <= step){
-          d.x = d.target;
-          if(d.returning) startSleep(d, now); // 回到旁邊，躺下睡
-          else if(pickDog !== d && d.wakeUntil && now >= d.wakeUntil) goSleep(d, now);
-          else startPause(d, now, 1700 + Math.random() * 2400, Math.random() < 0.4);
+        var dx = d.target - d.x, dy = d.targetY - d.y;
+        var dist = Math.hypot(dx, dy);
+        if(dist <= step){
+          d.x = d.target; d.y = d.targetY;
+          startPause(d, now, y ? 60000 : 1300 + Math.random() * 2200,
+                     !y && Math.random() < 0.35);
         } else {
-          d.x += (d.target > d.x ? step : -step);
+          d.x += dx / dist * step;
+          d.y += dy / dist * step;
+          if(Math.abs(dx) > 4) d.dir = dx > 0 ? 1 : -1;
           dropPuff(d, now);
           if(d.zooming) dropWind(d, now);
         }
       } else if(now >= d.pauseUntil && pickDog !== d){
-        chooseTarget(d);
+        if(y){ // 還在讓路：待在下方邊邊，不亂跑
+          if(Math.abs(d.x - yieldX(d.idx)) > 4 || d.y > 4)
+            goTo(d, yieldX(d.idx), true, 0);
+          else startPause(d, now, 5000, false);
+        } else chooseTarget(d);
       }
-      if(d.asleep){ place(d); return; } // 走回旁邊躺下了，不再換座駕/講話
-      if(!d.returning && now >= d.nextVehicleAt) swapVehicle(d, now);
-      if(now >= d.nextTrickAt){
-        d.nextTrickAt = now + 20000 + Math.random() * 15000;
-        if(!pick && !d.returning) doTrick(d, now);
+      if(!y && now >= d.nextVehicleAt) swapVehicle(d, now);
+      if(!y && now >= d.nextTrickAt){
+        d.nextTrickAt = now + 11000 + Math.random() * 10000;
+        if(!pick) doTrick(d, now);
       }
-      if(now >= d.nextPhraseAt){
-        // 使用者好久沒操作，狗狗很無聊：有時改講笑話，不一直講一般台詞
+      if(!y && now >= d.nextPhraseAt){
+        // 使用者一陣子沒操作：狗狗改講笑話，跟一般台詞、活動播報輪流
         var bored = now - idleSince >= BORED_MS && !document.hidden;
         if(!pick && d.mode === "pause" && now >= jokeUntil && bored &&
-           Math.random() < 0.35 && tellJoke(d, now))
-          d.nextPhraseAt = now + 60000 + Math.random() * 30000;
+           Math.random() < 0.5 && tellJoke(d, now))
+          d.nextPhraseAt = now + 45000 + Math.random() * 25000;
         else if(!pick && d.mode === "pause" && now >= jokeUntil &&
            showBubble(d, d.cfg.phrases[Math.floor(Math.random() * d.cfg.phrases.length)], 3600))
-          d.nextPhraseAt = now + 60000 + Math.random() * 30000; // 一次醒來最多講一句
+          d.nextPhraseAt = now + 28000 + Math.random() * 24000;
         else
-          d.nextPhraseAt = now + 5000; // 使用者忙碌或別隻正在講，等一下再試
+          d.nextPhraseAt = now + 6000; // 使用者忙碌或別隻正在講，等一下再試
       }
       place(d);
     });
-    // 出來之後沒事了：三隻都睡回去、沒有泡泡，就自己躲起來，只留右下角小頭像鈕
-    if(hideAt && now >= hideAt && !pick &&
-       dogs.every(function(d){ return d.asleep; }) &&
-       !dogs.some(function(d){ return d.bubble.classList.contains("show"); })){
-      container.hidden = true;
-      pawBtn.hidden = false;
-      hideAt = 0;
-    }
   }
   dogs.forEach(place);
   requestAnimationFrame(frame);
-  // 開場三隻躲著，只留右下角小頭像鈕，不講話、不跳泡泡、不擋版面
-  schedulePromo(180000); // 第一檔好康提醒三分鐘後才可能出來，且要使用者安靜滿 45 秒
+  // 開場打個招呼（粉紅泡泡），家人一操作就收起來讓路
+  setTimeout(function(){
+    if(!container.hidden && !pick)
+      showBubble(dogs[0], "我們回來亂跑啦，汪！點我們幫你挑店喔", 3800);
+  }, 1800);
+  schedulePromo(75000); // 第一檔好康提醒約一分多鐘後，且要使用者安靜滿二十秒才播報
 
   window.addEventListener("resize", function(){
     dogs.forEach(function(d){
-      if(d.asleep) d.x = d.target = sleepX(d.idx);
-      else { d.x = Math.min(d.x, maxX()); d.target = Math.min(d.target, maxX()); }
+      d.x = Math.min(d.x, maxX());
+      d.target = Math.min(d.target, maxX());
+      d.y = Math.min(d.y, maxY());
+      d.targetY = Math.min(d.targetY, maxY());
       place(d);
     });
   });
   container.querySelector(".rouwan-close").addEventListener("click", function(){
     container.hidden = true;
     pawBtn.hidden = false;
+    container.classList.remove("is-yielding");
+    wasYielding = false;
     dogs.forEach(hideBubble);
   });
   pawBtn.addEventListener("click", function(){
@@ -4826,9 +5053,19 @@ render();
     container.hidden = false;
     var now = performance.now();
     lastUserAt = now; idleSince = now;
-    // 被叫出來就待在角落睡覺，不跳泡泡講話；點任何一隻才幫忙挑店，沒事就自己躲回去
-    dogs.forEach(function(d){ hideBubble(d); startSleep(d, now); });
-    hideAt = now + 45000;
+    askedUntil = now + 4500; // 家人主動叫回來，招呼完再讓路
+    // 三隻散開回來亂跑玩耍，肉丸先打招呼
+    dogs.forEach(function(d){
+      hideBubble(d);
+      d.chase = null;
+      d.x = startX(d.idx); d.target = d.x;
+      d.y = 0; d.targetY = 0;
+      d.dir = d.idx === 0 ? -1 : 1;
+      startPause(d, now, 500 + d.idx * 450, false);
+      doHop(d, "hopping"); burstHearts(d);
+      place(d);
+    });
+    showBubble(dogs[0], "我們出來玩啦，汪！點我們幫你挑店", 3800);
   });
 })();
 </script>
