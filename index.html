@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261213-398-standalone19">
+<meta name="page-version" content="20261213-398-standalone20">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -332,17 +332,18 @@
     display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;
     margin:16px 2px 12px;scroll-margin-top:12px;
   }
-  /* 「全部店家」＋國曆農曆日期：永遠同一列同一行，不上下分兩列、不換行。
+  /* 店家數（全部店家／目前篩選結果）放在篩選展開介面裡，篩選展開時才顯示；
+     主畫面該列只留國曆農曆日期＋節日倒數 */
+  .filter-count{margin:12px 2px 0;font-size:15px;color:var(--ink-2)}
+  .filter-count b{color:var(--ink);font-size:1.2em}
+  /* 國曆農曆日期：永遠同一列同一行，不上下分兩列、不換行，字體放大一點。
      國曆與農曆併成一串（例：國曆2026/12/13(日)22:10｜農曆丙午馬年十一月(冬月)初五），
-     手機上字體依螢幕寬度等比縮小，確保整行放得下；篩選標籤太長時先縮店家數那邊。 */
+     手機上字體依螢幕寬度等比縮放，確保整行放得下。 */
   .result-main{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;flex-wrap:nowrap}
-  .result-line .count{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;color:var(--ink-2)}
-  .result-line .count b{color:var(--ink);font-size:1.13em}
-  .today{flex:0 0 auto;margin-left:auto;text-align:right;white-space:nowrap;line-height:1.4;font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .today{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;font-size:15.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
   @media(max-width:639px){
     .result-main{flex:1 1 100%}
-    .result-line .count{font-size:clamp(9.5px,3.05vw,14px)}
-    .today{font-size:clamp(7.3px,2.35vw,11.5px);letter-spacing:-.01em}
+    .today{font-size:clamp(10.5px,3.3vw,14px);letter-spacing:-.02em}
   }
   /* 日期列下方小字：最近節日／節氣倒數，點開看接下來的節日曆 */
   .festival-line{
@@ -515,6 +516,29 @@
   /* 家人操作中：狗狗縮小退到邊邊（縮放由 JS 控制），點擊穿透不擋店家按鈕 */
   #dogs.is-yielding .rouwan{opacity:.88}
   #dogs.is-yielding .rouwan-dog{pointer-events:none}
+  /* 按肉丸的 ×：三隻縮小擠到左下角邊邊睡三分鐘，不遮擋畫面；冒 Zzz、身體微微傾斜
+     慢慢呼吸，× 先藏起來，點任何一隻就提早叫醒 */
+  #dogs.is-sleeping .rouwan{opacity:.94}
+  #dogs.is-sleeping .rouwan-close{opacity:0;pointer-events:none}
+  #dogs.is-sleeping .rouwan-photo{animation:dog-sleep-breathe 3.4s ease-in-out infinite alternate}
+  @keyframes dog-sleep-breathe{
+    from{transform:rotate(-5deg) translateY(2.5px)}
+    to{transform:rotate(-2deg) translateY(.5px)}
+  }
+  .dog-zzz{
+    position:absolute;top:2px;right:-4px;z-index:4;pointer-events:none;
+    font-size:23px;font-weight:900;font-style:italic;line-height:1;color:#8a2f52;
+    text-shadow:0 1px 0 rgba(255,255,255,.85);opacity:0;visibility:hidden;
+  }
+  .dog-xiaohuang .dog-zzz{color:#1d5c38}
+  .dog-soso .dog-zzz{color:#24507e}
+  #dogs.is-sleeping .dog-zzz{visibility:visible;animation:dog-zzz-float 2.7s ease-in-out infinite}
+  @keyframes dog-zzz-float{
+    0%{opacity:0;transform:translateY(7px) scale(.72) rotate(-5deg)}
+    30%{opacity:.95}
+    70%{opacity:.85}
+    100%{opacity:0;transform:translateY(-17px) scale(1.18) rotate(5deg)}
+  }
   .rouwan[hidden]{display:none}
   .rouwan-shadow{
     position:absolute;left:18px;right:18px;bottom:0;height:8px;border-radius:50%;
@@ -822,7 +846,8 @@
     *{transition:none !important}
     .rouwan-photo,.rouwan-vehicle,.vehicle-decor .decor-light,.rouwan-hop.hopping,.rouwan-hop[class*="trick-"],
     .rouwan-heart,.rouwan-puff,.rouwan-wind,.rouwan-bubble.show,.rouwan-bubble.show::after,
-    .dog-spark,.dog-rocket,.dog-cracker.pop,.dog-bark-note,.dog-anger{animation:none !important}
+    .dog-spark,.dog-rocket,.dog-cracker.pop,.dog-bark-note,.dog-anger,.dog-zzz,#dogs.is-sleeping .rouwan-photo{animation:none !important}
+    #dogs.is-sleeping .dog-zzz{opacity:.95}
   }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -874,6 +899,7 @@
     </div>
     <div class="filter-panel" id="filterPanel">
       <div class="filter-panel-inner">
+        <p class="filter-count"><span class="count" id="resultCount" aria-live="polite">全部店家：<b>398</b> 家</span></p>
         <div class="filter-group">
           <p class="filter-label">鄉鎮地區</p>
           <div class="chips" id="townChips" role="group" aria-label="鄉鎮地區篩選"></div>
@@ -891,7 +917,7 @@
   </div>
 
   <div class="result-line" id="resultLine">
-    <span class="result-main"><span class="count" id="resultCount" aria-live="polite">全部店家：<b>398</b> 家</span><span class="today" id="todayLine"></span></span>
+    <span class="result-main"><span class="today" id="todayLine"></span></span>
     <span class="result-actions">
       <button class="reset" id="copyFavBtn" type="button">複製愛店清單</button>
       <button class="reset" id="resetBtn" type="button">清除篩選</button>
@@ -4506,8 +4532,9 @@ render();
 </script>
 
 <!-- 肉丸、小黃、SOSO：自家三隻狗的真實去背全身照，各乘一台座駕（飛碟／雲／魔毯／月亮船循環）
-     在畫面上下左右亂跑穿梭玩耍；家人捲動／搜尋／打字時縮小退到下方邊邊讓路。點 × 可讓牠們休息，
-     右下角小頭像鈕再叫回來。提示泡泡不用白色，三隻固定各一色：肉丸粉紅、小黃粉綠、SOSO 粉藍，不變色。 -->
+     在畫面上下左右亂跑穿梭玩耍；家人捲動／搜尋／打字時縮小退到下方邊邊讓路。點肉丸的 ×
+     三隻縮小擠到左下角邊邊睡三分鐘（冒 Zzz、不遮擋畫面），睡滿自動醒來亂跑舉特價牌，
+     睡覺時點任何一隻可提早叫醒。提示泡泡不用白色，三隻固定各一色：肉丸粉紅、小黃粉綠、SOSO 粉藍，不變色。 -->
 <div id="dogs"></div>
 <button type="button" class="rouwan-paw-btn" id="dogsPawBtn" hidden
         aria-label="叫肉丸、小黃、SOSO 出來幫忙挑店" title="點我叫三隻出來挑店">
@@ -4750,6 +4777,12 @@ render();
     return 8 + Math.max(parseFloat(getComputedStyle(document.documentElement)
       .getPropertyValue("--bottom-padding")) || 0, 0);
   }
+  // 睡覺：按肉丸的 × 三隻縮小擠到左下角邊邊睡三分鐘（冒 Zzz），不遮擋畫面；
+  // 睡滿自動醒來亂跑舉特價牌，睡覺時點任何一隻可提早叫醒。
+  // 睡覺期間不舉牌、不放炮竹／煙火、不吵架、不叫，安安靜靜睡。
+  var SLEEP_MS = 180000; // 三分鐘
+  var sleeping = false, sleepUntil = 0, sleepTimer = null;
+  function sleepX(idx){ return Math.min(maxX(), [72, 6, 39][idx]); } // 左下角擠在一起：小黃最左、SOSO 中間、肉丸右邊
 
   var dogs = DOGS.map(function(cfg, idx){
     var wrap = document.createElement("div");
@@ -4765,11 +4798,12 @@ render();
         '</span></span>' +
         '<span class="dog-name">' + cfg.name + '</span>' +
       '</button>' +
-      (idx === 0 ? '<button type="button" class="rouwan-close" aria-label="讓三隻狗休息，暫時藏起來" title="讓三隻休息">✕</button>' : '');
+      '<span class="dog-zzz" aria-hidden="true" style="animation-delay:' + (idx * 0.9) + 's">Zzz</span>' +
+      (idx === 0 ? '<button type="button" class="rouwan-close" aria-label="讓三隻狗到邊邊睡覺三分鐘" title="讓三隻到邊邊睡三分鐘">✕</button>' : '');
     container.appendChild(wrap);
     var sx = startX(idx);
     wrap.style.zIndex = 82 - idx; // 肉丸在最前面，擠在一起也看得到 ×
-    var d = { cfg:cfg, idx:idx, wrap:wrap,
+    var d = { cfg:cfg, idx:idx, wrap:wrap, dogBtn:wrap.querySelector(".rouwan-dog"),
       flip:wrap.querySelector(".rouwan-flip"), hop:wrap.querySelector(".rouwan-hop"),
       bubble:wrap.querySelector(".rouwan-bubble"),
       vehicleEl:wrap.querySelector(".rouwan-vehicle"),
@@ -4865,6 +4899,7 @@ render();
   }
   var BUBBLE_COLORS = ["bubble-pink", "bubble-green", "bubble-blue"]; // 肉丸、小黃、SOSO 固定色
   function showBubble(d, html, ms, isPick, isPromo){
+    if(sleeping) return false; // 睡覺中不講話、不舉牌
     var asked = performance.now() < askedUntil;
     if(!asked && userBusy()) return false; // 使用者忙碌中，閉嘴
     // 一次只准一隻講話，免得三隻同時吵
@@ -5789,7 +5824,7 @@ render();
   // 平常只在互動後偶爾叫
   function barkSoso(asked){
     var soso = dogs[2];
-    if(container.hidden) return;
+    if(container.hidden || sleeping) return; // 睡覺中不叫
     doHop(soso, "hopping");
     barkNote(soso, "汪汪！");
     barkSound(2, 0.95, 0); // SOSO 專用錄音，連續兩聲一次播完
@@ -5825,7 +5860,7 @@ render();
   }
   // 放煙火：從狗狗座駕旁射一顆火箭上去，在牠頭上炸開一朵大煙火
   function launchFirework(d){
-    if(reduce || container.hidden) return;
+    if(reduce || container.hidden || sleeping) return; // 睡覺中不放煙火
     var startX = d.x + 42, startBottom = bottomGap() + d.y + 66;
     var cx = Math.max(72, Math.min(window.innerWidth - 72,
       startX + (Math.random() * 150 - 75)));
@@ -5850,7 +5885,7 @@ render();
   }
   // 放鞭炮：座駕旁掛一串小鞭炮，一顆一顆由下往上劈哩啪啦爆開，冒小煙
   function lightCrackers(d){
-    if(reduce || container.hidden) return;
+    if(reduce || container.hidden || sleeping) return; // 睡覺中不放炮竹
     var left = d.x + (d.x < window.innerWidth / 2 ? 68 : 0);
     var baseBottom = bottomGap() + d.y + 6;
     var box = document.createElement("span");
@@ -5889,7 +5924,7 @@ render();
   // 加入愛店慶祝：這時才放一朵大煙火（真爆炸聲＋劈啪尾巴），
   // 狗狗被收起來時不硬放；放過後自動鞭炮推遠，整體次數維持少。
   window.__celebrateFavorite = function(){
-    if(reduce || container.hidden) return;
+    if(reduce || container.hidden || sleeping) return; // 狗狗睡覺中不吵醒牠們放煙火
     unlockAudio(); // 在點愛心的手勢裡喚醒音訊，煙火炮聲才播得出來
     var free = dogs.filter(function(d){ return !d.holdingSign && !d.quarrel; });
     var pool = free.length ? free : dogs;
@@ -6047,6 +6082,7 @@ render();
 
   function pickShop(d){
     unlockAudio(); // 在點按手勢裡就喚醒音訊，緊接著的鞭炮聲才播得出來
+    if(sleeping){ wakeUp(true); return; } // 睡覺時點狗狗：提早叫醒三隻，這一下不挑店
     var now = performance.now();
     nextCrackersAt = now + 50000 + Math.random() * 30000; // 點狗放過了，自動場次推遠，次數維持少
     lastUserAt = now; idleSince = now;
@@ -6134,6 +6170,7 @@ render();
     nextPromoAt = performance.now() + ms; // 主迴圈到了時間就播報
   }
   function announcePromo(){
+    if(sleeping){ schedulePromo(5000); return; } // 睡覺中不舉牌，醒來再推特價
     // 舉牌不打擾操作：使用者正在看店、剛操作過或正在挑店，就先收牌讓路，
     // 四秒後再試（狗狗照常亂跑）；安靜下來特價牌很快就回來
     var now = performance.now();
@@ -6187,6 +6224,34 @@ render();
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
+    if(sleeping){
+      if(now >= sleepUntil){ wakeUp(false); } // 睡滿三分鐘，自動醒來
+      else {
+        // 睡覺中：只做跑到左下角邊邊、縮小、安靜睡這件事，
+        // 不舉牌、不放炮、不吵架、不叫，也不因家人操作被叫去讓路
+        dogs.forEach(function(d){
+          d.scale = d.scale + (0.48 - d.scale) * Math.min(1, dt * 4);
+          if(Math.abs(0.48 - d.scale) < 0.01) d.scale = 0.48;
+          if(d.mode === "walk"){
+            var step = d.cfg.speed * 1.45 * 2.1 * (reduce ? 0.45 : 1) * dt;
+            var dx = d.target - d.x, dy = d.targetY - d.y;
+            var dist = Math.hypot(dx, dy);
+            if(dist <= step){
+              d.x = d.target; d.y = d.targetY; d.dir = 1; // 面向畫面裡面睡
+              startPause(d, now, 60000, false);
+            } else {
+              d.x += dx / dist * step;
+              d.y += dy / dist * step;
+              if(Math.abs(dx) > 4) d.dir = dx > 0 ? 1 : -1;
+            }
+          } else if(Math.abs(d.x - sleepX(d.idx)) > 4 || d.y > 4){
+            goTo(d, sleepX(d.idx), true, 0); // 還沒到邊邊（或畫面尺寸變了），跑過去睡
+          }
+          place(d);
+        });
+        return;
+      }
+    }
     if(now >= nextPromoAt) announcePromo(); // 活動播報跟狗狗一起由主迴圈觸發
     if(container.hidden) return;
     var y = yielding(now);
@@ -6311,6 +6376,7 @@ render();
   schedulePromo(1600); // 開頁約一秒半就舉起第一張特價牌（操作中會延後，家人等得到）
 
   window.addEventListener("resize", function(){
+    if(sleeping) dogs.forEach(function(d){ goTo(d, sleepX(d.idx), true, 0); });
     dogs.forEach(function(d){
       d.x = Math.min(d.x, maxX());
       d.target = Math.min(d.target, maxX());
@@ -6319,15 +6385,66 @@ render();
       place(d);
     });
   });
-  container.querySelector(".rouwan-close").addEventListener("click", function(){
+  // 按肉丸的 ×：三隻縮小跑到左下角邊邊睡三分鐘（冒 Zzz、不遮擋畫面），
+  // 睡滿自動醒來亂跑舉特價牌；睡覺時點任何一隻可提早叫醒。
+  function goSleep(){
+    if(sleeping) return;
     cancelQuarrel();
-    container.hidden = true;
-    pawBtn.hidden = false;
+    var now = performance.now();
+    sleeping = true;
+    sleepUntil = now + SLEEP_MS;
+    container.hidden = false;
+    pawBtn.hidden = true; // 狗狗就在邊邊睡，點牠們就能叫醒，不用小頭像鈕
     container.classList.remove("is-yielding");
+    container.classList.add("is-sleeping");
     wasYielding = false;
-    dogs.forEach(hideBubble);
-  });
+    pick = null; pickDog = null;
+    dogs.forEach(function(d){
+      hideBubble(d);
+      d.chase = null; d.holdingSign = false;
+      d.dogBtn.setAttribute("aria-label", d.cfg.name + "睡覺中，點我叫醒三隻狗");
+      d.dogBtn.title = "點我叫醒三隻";
+      goTo(d, sleepX(d.idx), true, 0); // 跑到左下角邊邊擠在一起睡
+      place(d);
+    });
+    if(sleepTimer) clearTimeout(sleepTimer);
+    sleepTimer = setTimeout(function(){ wakeUp(false); }, SLEEP_MS); // 三分鐘後自動醒
+  }
+  function wakeUp(early){
+    if(!sleeping) return;
+    sleeping = false;
+    sleepUntil = 0;
+    if(sleepTimer){ clearTimeout(sleepTimer); sleepTimer = null; }
+    container.classList.remove("is-sleeping");
+    container.hidden = false;
+    pawBtn.hidden = true;
+    var now = performance.now();
+    if(early){ lastUserAt = now; idleSince = now; } // 家人點醒的
+    askedUntil = now + 4500; // 醒來先伸懶腰打招呼，不馬上被操作叫去讓路
+    dogs.forEach(function(d){
+      hideBubble(d);
+      d.chase = null;
+      d.dogBtn.setAttribute("aria-label", d.cfg.name + "，點我幫你挑一家店");
+      d.dogBtn.title = "點" + d.cfg.name + "幫你挑一家店";
+      d.dir = 1;
+      d.nextRecommendAt = now + 9000 + d.idx * 8000;
+      d.nextTrickAt = now + 6000 + d.idx * 4000;
+      d.nextVehicleAt = Math.max(d.nextVehicleAt, now + 14000 + d.idx * 7000);
+      startPause(d, now, 450 + d.idx * 400, false); // 伸個懶腰，錯開時間再跑出去亂跑
+      doHop(d, "hopping"); burstHearts(d);
+      place(d);
+    });
+    // 醒來就舉特價牌（家人正在操作會自動延後）；炮竹、吵架、集合都推遠一點，
+    // 剛睡醒先亂跑舉牌，不要馬上吵
+    if(promoQueue.length) schedulePromo(900);
+    nextCrackersAt = Math.max(nextCrackersAt, now + 25000);
+    nextQuarrelAt = Math.max(nextQuarrelAt, now + 40000);
+    nextGroupAt = Math.max(nextGroupAt, now + 30000);
+    if(early) setTimeout(function(){ if(!sleeping) barkSoso(true); }, 500); // 點醒的，SOSO 汪一聲打招呼
+  }
+  container.querySelector(".rouwan-close").addEventListener("click", goSleep);
   pawBtn.addEventListener("click", function(){
+    if(sleeping){ wakeUp(true); return; }
     pawBtn.hidden = true;
     container.hidden = false;
     var now = performance.now();
@@ -6356,7 +6473,7 @@ render();
 })();
 </script>
 <script>
-/* 「全部店家」同一列同一行的今天日期時間：國曆（含星期、時:分）｜農曆年月日
+/* 同一列同一行的今天日期時間：國曆（含星期、時:分）｜農曆年月日
    併成一串顯示，不分上下兩列；以 Asia/Taipei 為準，每秒檢查更新。
    農曆不用 Intl 中文曆法：部分手機／APP 缺中文曆法資料時會回英文
    （例如 Eleventh Month 5, 2026(bing-wu)），所以改用下面自寫的
