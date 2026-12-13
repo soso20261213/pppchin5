@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261213-398-standalone15">
+<meta name="page-version" content="20261213-398-standalone16">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -115,6 +115,8 @@
   });
 })();
 </script>
+<!-- 安靜的空間：本頁不宣告 manifest、不要求安裝、不跳任何登入。
+     家人直接開連結看就好，想加捷徑用瀏覽器自己的選單即可。 -->
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e6b5c">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1714">
 <meta name="apple-mobile-web-app-title" content="宜蘭吃飯訂位">
@@ -329,11 +331,19 @@
   .chip[aria-pressed="true"] .n{opacity:.85}
 
   .result-line{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;
     margin:16px 2px 12px;scroll-margin-top:12px;
   }
   .result-line .count{font-size:15px;color:var(--ink-2)}
   .result-line .count b{color:var(--ink);font-size:17px}
+  /* 今天日期時間（國曆＋農曆）：小字靠右兩行，不佔版面 */
+  .today{margin-left:auto;text-align:right;line-height:1.4;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .today-solar{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+  .today-lunar{display:block;font-size:12.5px;color:var(--ink-2)}
+  @media(max-width:400px){
+    .today-solar{font-size:12.5px}
+    .today-lunar{font-size:12px}
+  }
   .reset{
     min-height:40px;padding:8px 14px;border-radius:999px;cursor:pointer;
     border:1.5px solid var(--line);background:var(--surface);color:var(--brand);
@@ -859,6 +869,7 @@
 
   <div class="result-line" id="resultLine">
     <span class="count" id="resultCount" aria-live="polite">全部店家：<b>398</b> 家</span>
+    <span class="today" id="todayLine"><span class="today-solar" id="todaySolar"></span><span class="today-lunar" id="todayLunar"></span></span>
     <span class="result-actions">
       <button class="reset" id="copyFavBtn" type="button">複製愛店清單</button>
       <button class="reset" id="resetBtn" type="button">清除篩選</button>
@@ -6316,6 +6327,59 @@ render();
       lightCrackers(dogs[2]);
     }, 650);
   });
+})();
+</script>
+<script>
+/* 「全部店家」那一列右邊的今天日期時間：國曆（含星期、時分秒）＋農曆年月日，
+   以 Asia/Taipei 為準，每秒即時更新。農曆用瀏覽器內建中文曆法換算。 */
+(function(){
+  var solarEl = document.getElementById("todaySolar");
+  var lunarEl = document.getElementById("todayLunar");
+  if(!solarEl) return;
+  var TZ = "Asia/Taipei";
+  var partsFmt = null, lunarFmt = null;
+  try{
+    partsFmt = new Intl.DateTimeFormat("en-CA", {
+      timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
+      weekday: "short", hour: "2-digit", minute: "2-digit", second: "2-digit",
+      hourCycle: "h23"
+    });
+  }catch(e){}
+  try{
+    lunarFmt = new Intl.DateTimeFormat("zh-TW-u-ca-chinese", {
+      timeZone: TZ, year: "numeric", month: "long", day: "numeric"
+    });
+  }catch(e){}
+  var WEEK = {Sun:"日", Mon:"一", Tue:"二", Wed:"三", Thu:"四", Fri:"五", Sat:"六"};
+  var LUNAR_DAY = ["", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+                   "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+                   "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function tick(){
+    var now = new Date(), y, mo, d, wd, h, mi, s;
+    if(partsFmt){
+      var p = {};
+      partsFmt.formatToParts(now).forEach(function(x){ p[x.type] = x.value; });
+      y = p.year; mo = p.month; d = p.day; wd = WEEK[p.weekday] || "";
+      h = (p.hour === "24" ? "00" : p.hour); mi = p.minute; s = p.second;
+    }else{
+      y = now.getFullYear(); mo = pad(now.getMonth() + 1); d = pad(now.getDate());
+      wd = "日一二三四五六".charAt(now.getDay());
+      h = pad(now.getHours()); mi = pad(now.getMinutes()); s = pad(now.getSeconds());
+    }
+    solarEl.textContent = "國曆 " + y + "/" + mo + "/" + d + "（" + wd + "）" + h + ":" + mi + ":" + s;
+    if(lunarFmt && lunarEl){
+      try{
+        var lp = {};
+        lunarFmt.formatToParts(now).forEach(function(x){ lp[x.type] = x.value; });
+        var dayNum = parseInt(lp.day, 10);
+        var dayText = LUNAR_DAY[dayNum] || (lp.day + "日");
+        lunarEl.textContent = "農曆 " + (lp.yearName ? lp.yearName + "年" : "") + (lp.month || "") + dayText;
+      }catch(e){ lunarEl.textContent = ""; }
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
 })();
 </script>
 
