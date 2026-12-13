@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261213-375-standalone5">
+<meta name="page-version" content="20261213-396-standalone6">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -16,7 +16,6 @@
   var meta = document.querySelector('meta[name="page-version"]');
   var current = meta ? meta.getAttribute("content") : "";
   if(!current || !window.fetch) return;
-  // 在 iframe 裡絕不自己重新導向，否則整個頁面會消失跳登入；
   // 自動更新只在家人直接開的網頁／PWA（最上層視窗）運作。
   try{ if(window.self !== window.top) return; }catch(e){ return; }
   var openedAt = Date.now(), userTouched = false;
@@ -115,6 +114,8 @@
   });
 })();
 </script>
+<!-- 安靜的空間：本頁不宣告 manifest、不要求安裝、不跳任何登入。
+     家人直接開連結看就好，想加捷徑用瀏覽器自己的選單即可。 -->
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e6b5c">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1714">
 <meta name="apple-mobile-web-app-title" content="宜蘭吃飯訂位">
@@ -479,7 +480,7 @@
   }
   /* 可點範圍只包住狗狗身體附近，不用整塊 84×116，飄過店家卡片時少擋一點連結 */
   .rouwan-dog{
-    position:absolute;left:8px;bottom:4px;width:68px;height:100px;padding:0;border:0;
+    position:absolute;left:15px;bottom:4px;width:54px;height:76px;padding:0;border:0;
     background:transparent;cursor:pointer;pointer-events:auto;font-family:inherit;
   }
   .rouwan-dog:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:18px}
@@ -761,14 +762,14 @@
         </div>
         <div class="filter-actions">
           <button class="filter-clear" id="filterClear" type="button">清除地區／類型</button>
-          <button class="filter-done" id="filterDone" type="button">看 <span id="filterDoneCount">375</span> 家結果</button>
+          <button class="filter-done" id="filterDone" type="button">看 <span id="filterDoneCount">396</span> 家結果</button>
         </div>
       </div>
     </div>
   </div>
 
   <div class="result-line" id="resultLine">
-    <span class="count" id="resultCount" aria-live="polite">全部店家：<b>375</b> 家</span>
+    <span class="count" id="resultCount" aria-live="polite">全部店家：<b>396</b> 家</span>
     <span class="result-actions">
       <button class="reset" id="copyFavBtn" type="button">複製愛店清單</button>
       <button class="reset" id="resetBtn" type="button">清除篩選</button>
@@ -781,7 +782,7 @@
   <div class="empty" id="empty">
     <div class="big" aria-hidden="true">🍽️</div>
     <p id="emptyText">這個組合目前沒有符合的店家，換個地區或類型試試。</p>
-    <button type="button" id="emptyReset">看全部 375 家</button>
+    <button type="button" id="emptyReset">看全部 396 家</button>
   </div>
 
   <footer>
@@ -1190,12 +1191,12 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E6%AD%A3%E5%B8%B8%E9%AE%AE%E8%82%89%E5%B0%8F%E7%B1%A0%E6%B9%AF%E5%8C%85%20%E5%AE%9C%E8%98%AD%E5%B8%82%E5%AE%9C%E8%88%88%E8%B7%AF%E4%B8%80%E6%AE%B5102%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"小籠包 小籠湯包 湯包 三星蔥 酸辣湯 宜興路 車站 幾米廣場 早餐 排隊" },
-  { name:"美公子湯包", town:"員山鄉", townLabel:"員山鄉", cuisine:"小籠包／小吃", icon:"xiaochi",
-    desc:"員山在地人私房湯包，皮薄 Q 彈、滿滿三星蔥，配店家特製辣醬更夠味；10:00–18:00，週一公休。",
+  { name:"美公子湯包（美人湯包）", town:"員山鄉", townLabel:"員山鄉", cuisine:"小籠包／小吃", icon:"xiaochi",
+    desc:"員山在地人私房湯包，也就是家人說的美人湯包，皮薄 Q 彈、滿滿三星蔥，配店家特製辣醬更夠味；10:00–18:00，週一公休。",
     addr:"員山鄉永同路一段 170 號", phone:"0911-209-150", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E7%BE%8E%E5%85%AC%E5%AD%90%E6%B9%AF%E5%8C%85%20%E5%93%A1%E5%B1%B1%E9%84%89%E6%B0%B8%E5%90%8C%E8%B7%AF%E4%B8%80%E6%AE%B5170%E8%99%9F",
     btn:"Google 商家・電話預訂",
-    kw:"小籠包 小籠湯包 湯包 三星蔥湯包 辣醬 永同路 員山" },
+    kw:"小籠包 小籠湯包 湯包 美人湯包 三星蔥湯包 辣醬 永同路 員山" },
   { name:"正好鮮肉小籠包・蘇澳店", town:"蘇澳鎮", townLabel:"蘇澳鎮", cuisine:"小籠包／小吃", icon:"xiaochi",
     desc:"蘇澳火車站正前方的正好分店，下車走幾步就到，手工現包皮薄餡多，加特製辣油最過癮；08:00–15:30，週二公休。",
     addr:"蘇澳鎮太平路 21 號", phone:"0976-813-866", platform:"Google 商家・電話預訂",
@@ -2950,10 +2951,140 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E8%80%81%E5%B0%87%E8%87%AA%E5%8A%A9%E9%A4%90%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E7%A4%81%E6%BA%AA%E9%84%89%E7%A4%81%E6%BA%AA%E8%B7%AF%E4%BA%8C%E6%AE%B5%20128%20%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"清粥 清粥小菜 自助餐 宵夜 礁溪路 滷肉飯 焢肉飯 停車場 深夜" },
+  { name:"味珍香卜肉店", town:"三星鄉", townLabel:"三星鄉", cuisine:"特色台菜／合菜", icon:"taiwan",
+    desc:"三星天送埤八十年卜肉老店，豬里肌裹天婦羅麵糊炸得外酥內軟，沾胡椒鹽最對味，酸辣湯與炒麵也必點；10:00–17:30，週二、週五公休。",
+    addr:"三星鄉三星路七段 305 號", phone:"03-989-2960", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%91%B3%E7%8F%8D%E9%A6%99%E5%8D%9C%E8%82%89%E5%BA%97%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E4%B8%83%E6%AE%B5%20305%20%E8%99%9F",
+    btn:"Google 商家・電話訂位",
+    kw:"卜肉 味珍香 天送埤 酸辣湯 炒麵 三星蔥 合菜 熱炒 三星路" },
+  { name:"福美卜肉（福美田園餐廳）", town:"三星鄉", townLabel:"三星鄉", cuisine:"特色台菜／合菜", icon:"taiwan",
+    desc:"天送埤田園餐廳，招牌卜肉外酥裡嫩，整把三星蔥入菜是別處吃不到的特色，紅色大圓桌適合全家聚餐合菜；11:00–14:00、17:00–19:00。",
+    addr:"三星鄉三星路七段 258 號", phone:"03-989-2522", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E7%A6%8F%E7%BE%8E%E5%8D%9C%E8%82%89%EF%BC%88%E7%A6%8F%E7%BE%8E%E7%94%B0%E5%9C%92%E9%A4%90%E5%BB%B3%EF%BC%89%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E4%B8%83%E6%AE%B5%20258%20%E8%99%9F",
+    btn:"Google 商家・電話訂位",
+    kw:"卜肉 福美 田園餐廳 天送埤 三星蔥 合菜 聚餐 糕渣 鴨賞 三星路" },
+  { name:"尚獎料理", town:"三星鄉", townLabel:"三星鄉", cuisine:"特色台菜／合菜", icon:"taiwan",
+    desc:"三星市區三星蔥特色料理專門店，蔥燒醉豆腐、蔥蒜鑲中卷、卜肉與西魯肉都是招牌，不知點什麼可請店家依預算搭配；11:00–14:00、17:00–20:00。",
+    addr:"三星鄉三星路四段 372 號", phone:"03-989-1500", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%B0%9A%E7%8D%8E%E6%96%99%E7%90%86%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E5%9B%9B%E6%AE%B5%20372%20%E8%99%9F",
+    btn:"Google 商家・電話訂位",
+    kw:"三星蔥料理 尚獎 蔥燒醉豆腐 蔥蒜鑲中卷 卜肉 西魯肉 合菜 桌菜 三星路" },
+  { name:"大洲魚寮", town:"三星鄉", townLabel:"三星鄉", cuisine:"無菜單料理", icon:"omakase",
+    desc:"綠意庭園小橋流水的景觀餐廳，精緻個人套餐與無菜單料理以宜蘭食材為靈魂，套餐 1080 元起（+10%）；週二、週三只有午餐，其餘午晚餐都有，先電話訂位。",
+    addr:"三星鄉上將路二段 888 號", phone:"03-955-9110", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E6%B4%B2%E9%AD%9A%E5%AF%AE%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%8A%E5%B0%87%E8%B7%AF%E4%BA%8C%E6%AE%B5%20888%20%E8%99%9F",
+    btn:"Google 商家・電話訂位",
+    kw:"無菜單 套餐 大洲魚寮 景觀餐廳 生魚片 庭園 上將路 約會 聚餐" },
+  { name:"樂田蔬食（石頭厝）", town:"三星鄉", townLabel:"三星鄉", cuisine:"無菜單料理", icon:"omakase",
+    desc:"百年石頭厝裡的預約制農村合菜，每人約 400–600 元，菜色隨產季變動，也可做素食，招待小菜與茶飲白飯免費續；09:00–15:00，週一、週二公休，需前一天電話預約。",
+    addr:"三星鄉中山路三段 370 號", phone:"0988-756-809", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E6%A8%82%E7%94%B0%E8%94%AC%E9%A3%9F%EF%BC%88%E7%9F%B3%E9%A0%AD%E5%8E%9D%EF%BC%89%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%AD%E5%B1%B1%E8%B7%AF%E4%B8%89%E6%AE%B5%20370%20%E8%99%9F",
+    btn:"Google 商家・電話訂位",
+    kw:"無菜單 樂田蔬食 石頭厝 農村合菜 素食 預約制 中山路" },
+  { name:"鬥伙駅-大洲車站", town:"三星鄉", townLabel:"三星鄉", cuisine:"定食", icon:"teishoku",
+    desc:"百年日式木造老車站改建的懷舊空間，精緻定食與手作甜點，招牌烏龍茶泡飯與司康下午茶必吃；11:00–17:50（週六到 18:50），週四公休。",
+    addr:"三星鄉大洲村五分路二段 192 號", phone:"0965-283-340", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E9%AC%A5%E4%BC%99%E9%A7%85-%E5%A4%A7%E6%B4%B2%E8%BB%8A%E7%AB%99%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E5%A4%A7%E6%B4%B2%E6%9D%91%E4%BA%94%E5%88%86%E8%B7%AF%E4%BA%8C%E6%AE%B5%20192%20%E8%99%9F",
+    btn:"Google 商家・電話訂位",
+    kw:"定食 鬥伙駅 大洲車站 老車站 烏龍茶泡飯 司康 甜點 五分路" },
+  { name:"紅樓夢創意鐵板燒・三星店", town:"三星鄉", townLabel:"三星鄉", cuisine:"鐵板燒", icon:"teppanyaki",
+    desc:"平價創意鐵板燒，現撈海鮮與無菜單套餐選擇多，師傅手藝扎實；11:00–14:00、17:00–21:00，週二公休，假日先電話訂位。",
+    addr:"三星鄉三星路四段 351 號", phone:"03-989-2558", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E7%B4%85%E6%A8%93%E5%A4%A2%E5%89%B5%E6%84%8F%E9%90%B5%E6%9D%BF%E7%87%92%E3%83%BB%E4%B8%89%E6%98%9F%E5%BA%97%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E5%9B%9B%E6%AE%B5%20351%20%E8%99%9F",
+    btn:"Google 商家・電話訂位",
+    kw:"鐵板燒 紅樓夢 無菜單 海鮮 套餐 三星路" },
+  { name:"546大洲老宅", town:"三星鄉", townLabel:"三星鄉", cuisine:"早午餐", icon:"brunch",
+    desc:"大洲國小附近老宅早午餐，豐盛早午餐、輕食、小火鍋與咖啡甜點都有，懷舊老屋氛圍放鬆；11:00–17:00，公休公告見粉專。",
+    addr:"三星鄉上將路二段 546 號", phone:"0963-454-857", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=546%E5%A4%A7%E6%B4%B2%E8%80%81%E5%AE%85%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%8A%E5%B0%87%E8%B7%AF%E4%BA%8C%E6%AE%B5%20546%20%E8%99%9F",
+    btn:"Google 商家・電話訂位",
+    kw:"早午餐 546大洲老宅 老宅 輕食 小火鍋 咖啡 甜點 上將路" },
+  { name:"MASLOW CAFE", town:"三星鄉", townLabel:"三星鄉", cuisine:"咖啡甜點", icon:"cafe",
+    desc:"百年紅磚老厝改造的咖啡館，自家烘焙手沖咖啡、天然酵母麵包，流心巴斯克與千層蛋糕被推爆；10:30–17:50，現場候位。",
+    addr:"三星鄉上將路二段 433 巷 17 弄 12 號", phone:"03-953-4160", platform:"Google 商家・現場候位",
+    url:"https://www.google.com/maps/search/?api=1&query=MASLOW%20CAFE%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%8A%E5%B0%87%E8%B7%AF%E4%BA%8C%E6%AE%B5%20433%20%E5%B7%B7%2017%20%E5%BC%84%2012%20%E8%99%9F",
+    btn:"Google 商家・現場候位",
+    kw:"咖啡甜點 MASLOW 手沖咖啡 巴斯克 千層蛋糕 麵包 老厝 上將路 下午茶" },
+  { name:"露露咖啡 Lulu Coffee", town:"三星鄉", townLabel:"三星鄉", cuisine:"咖啡甜點", icon:"cafe",
+    desc:"三星路旁質感咖啡館，簡餐、甜點與下午茶都有，招牌蝦蝦飯團與小魚乾拌麵受歡迎，停車方便；10:00–17:00，週二公休，週末連假不接受訂位。",
+    addr:"三星鄉三星路四段 369 號", phone:"03-989-3088", platform:"Google 商家・現場候位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E9%9C%B2%E9%9C%B2%E5%92%96%E5%95%A1%20Lulu%20Coffee%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E5%9B%9B%E6%AE%B5%20369%20%E8%99%9F",
+    btn:"Google 商家・現場候位",
+    kw:"咖啡甜點 露露咖啡 Lulu 簡餐 下午茶 蝦蝦飯團 三星路" },
+  { name:"三星阿婆蔥油餅", town:"三星鄉", townLabel:"三星鄉", cuisine:"小籠包／小吃", icon:"xiaochi",
+    desc:"天送埤排隊小吃攤，蔥油餅塞滿三星蔥現煎現吃，鮮肉餅與冠軍小珊餅也熱賣；08:00–18:30，週二公休。",
+    addr:"三星鄉三星路七段 318 號", phone:"03-989-2203", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E6%98%9F%E9%98%BF%E5%A9%86%E8%94%A5%E6%B2%B9%E9%A4%85%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E4%B8%83%E6%AE%B5%20318%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"蔥油餅 阿婆蔥油餅 三星蔥 鮮肉餅 天送埤 小吃 三星路" },
+  { name:"羅家蔥捲餅", town:"三星鄉", townLabel:"三星鄉", cuisine:"小籠包／小吃", icon:"xiaochi",
+    desc:"鐵板下壓煎熱的蔥捲餅不油膩，更能吃出三星蔥原味，食尚玩家推薦的三星獨特小吃；09:00–18:00。",
+    addr:"三星鄉三星路八段 5 號", phone:"03-989-5839", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E7%BE%85%E5%AE%B6%E8%94%A5%E6%8D%B2%E9%A4%85%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E5%85%AB%E6%AE%B5%205%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"蔥捲餅 羅家 三星蔥 蔥油餅 小吃 三星路" },
+  { name:"何家三星蔥餡餅", town:"三星鄉", townLabel:"三星鄉", cuisine:"小籠包／小吃", icon:"xiaochi",
+    desc:"現點現包的蔥餡餅塞爆三星蔥，半煎炸到金黃酥脆，一口咬下蔥汁飽滿鮮甜；平日 11:00–17:00、假日 10:00–17:00，賣完為止。",
+    addr:"三星鄉三星路八段 2 號", phone:"0932-292-584", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E4%BD%95%E5%AE%B6%E4%B8%89%E6%98%9F%E8%94%A5%E9%A4%A1%E9%A4%85%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E5%85%AB%E6%AE%B5%202%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"蔥餡餅 何家 三星蔥 小吃 三星路 排隊" },
+  { name:"白雪懷念清冰", town:"三星鄉", townLabel:"三星鄉", cuisine:"甜品／冰店", icon:"ice",
+    desc:"三星市場旁傳承三代的八十五年老冰店，古早味清冰帶淡淡香蕉油香，紅豆煉奶、花豆冰便宜又懷念，冬天也滿是吃冰人潮；08:30–20:00。",
+    addr:"三星鄉中山路一段 272 號", phone:"03-989-3530", platform:"Google 商家・現場候位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E7%99%BD%E9%9B%AA%E6%87%B7%E5%BF%B5%E6%B8%85%E5%86%B0%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%AD%E5%B1%B1%E8%B7%AF%E4%B8%80%E6%AE%B5%20272%20%E8%99%9F",
+    btn:"Google 商家・現場候位",
+    kw:"清冰 白雪懷念清冰 冰店 古早味 花豆冰 紅豆煉奶 市場 中山路" },
+  { name:"蘭陽冰棒（台電蘭陽冰棒）", town:"三星鄉", townLabel:"三星鄉", cuisine:"甜品／冰店", icon:"ice",
+    desc:"台電蘭陽電廠冰棒，花生口味院長冰甜中帶鹹最出名，還有金棗、芒果等季節水果冰，銅板價消暑；09:00–17:30。",
+    addr:"三星鄉三星路八段 55 巷 7 號", phone:"03-989-1523", platform:"Google 商家・現場候位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E8%98%AD%E9%99%BD%E5%86%B0%E6%A3%92%EF%BC%88%E5%8F%B0%E9%9B%BB%E8%98%AD%E9%99%BD%E5%86%B0%E6%A3%92%EF%BC%89%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E5%85%AB%E6%AE%B5%2055%20%E5%B7%B7%207%20%E8%99%9F",
+    btn:"Google 商家・現場候位",
+    kw:"冰棒 蘭陽冰棒 台電冰棒 院長冰 花生冰 枝仔冰 三星路" },
+  { name:"墨圓豆花", town:"三星鄉", townLabel:"三星鄉", cuisine:"甜品／冰店", icon:"ice",
+    desc:"天送埤豆花小店，桂圓焦糖水清淡不甜膩，配墨圓、芋圓、糯米圓與紅豆綠豆；週五至週日 13:30–20:00，出發前先確認營業。",
+    addr:"三星鄉三星路七段 243 號", phone:"03-989-2198", platform:"Google 商家・現場候位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%A2%A8%E5%9C%93%E8%B1%86%E8%8A%B1%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E4%B8%83%E6%AE%B5%20243%20%E8%99%9F",
+    btn:"Google 商家・現場候位",
+    kw:"豆花 墨圓豆花 桂圓 芋圓 天送埤 甜品 三星路" },
+  { name:"大洲肉羹", town:"三星鄉", townLabel:"三星鄉", cuisine:"肉焿／大腸麵線／米粉焿", icon:"geng",
+    desc:"大洲國小對面的在地早午餐小吃，清晨五點就開，肉羹平價實在，是在地人一早的活力來源；05:00–15:00，週三公休。",
+    addr:"三星鄉上將路二段 475 號", phone:"03-956-4569", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E6%B4%B2%E8%82%89%E7%BE%B9%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%8A%E5%B0%87%E8%B7%AF%E4%BA%8C%E6%AE%B5%20475%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"肉羹 肉焿 大洲肉羹 早餐 上將路 大洲國小 小吃" },
+  { name:"阿川米糕魚丸米粉", town:"三星鄉", townLabel:"三星鄉", cuisine:"肉焿／大腸麵線／米粉焿", icon:"geng",
+    desc:"三星市區經營多年的在地美食，米糕、乾麵、魚丸米粉簡單好吃，用餐時間人潮多要併桌，附近有免費公有停車場；06:00–12:30。",
+    addr:"三星鄉中山路 2-2 號", phone:"03-989-4204", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E9%98%BF%E5%B7%9D%E7%B1%B3%E7%B3%95%E9%AD%9A%E4%B8%B8%E7%B1%B3%E7%B2%89%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%AD%E5%B1%B1%E8%B7%AF%202-2%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"米糕 阿川 魚丸米粉 米粉焿 乾麵 早餐 中山路 小吃 地獄辣醬" },
+  { name:"三星極品水餃店", town:"三星鄉", townLabel:"三星鄉", cuisine:"水餃／餃子", icon:"dumpling",
+    desc:"三星在地水餃店，胛心肉配當季高麗菜、韭菜與三星蔥，餡料新鮮扎實，電話預訂免久等。",
+    addr:"三星鄉三星路四段 316 號", phone:"03-989-5218", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E6%98%9F%E6%A5%B5%E5%93%81%E6%B0%B4%E9%A4%83%E5%BA%97%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E5%9B%9B%E6%AE%B5%20316%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"水餃 極品水餃 三星蔥水餃 韭菜水餃 高麗菜水餃 三星路" },
+  { name:"悟饕池上飯包・宜蘭三星店", town:"三星鄉", townLabel:"三星鄉", cuisine:"便當店", icon:"bento",
+    desc:"三星市區的悟饕池上飯包，招牌排骨、雞腿飯包配池上米，午晚餐外帶方便，電話先訂免等。",
+    addr:"三星鄉三星路四段 438 號", phone:"03-989-5795", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E6%82%9F%E9%A5%95%E6%B1%A0%E4%B8%8A%E9%A3%AF%E5%8C%85%E3%83%BB%E5%AE%9C%E8%98%AD%E4%B8%89%E6%98%9F%E5%BA%97%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E5%9B%9B%E6%AE%B5%20438%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"便當 悟饕 池上飯包 排骨飯包 雞腿飯包 三星路 外帶" },
+  { name:"三星麵店", town:"三星鄉", townLabel:"三星鄉", cuisine:"麵店／拉麵／餛飩", icon:"noodle",
+    desc:"三星在地老麵店，牛肉麵、炸醬麵與水餃都是招牌，銅板價吃飽；約 10:30 起營業至下午，售完為止，出發前先電話確認。",
+    addr:"三星鄉月眉街 1-9 號", phone:"03-989-2628", platform:"Google 商家・電話預訂",
+    url:"https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E6%98%9F%E9%BA%B5%E5%BA%97%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E6%9C%88%E7%9C%89%E8%A1%97%201-9%20%E8%99%9F",
+    btn:"Google 商家・電話預訂",
+    kw:"麵店 三星麵店 牛肉麵 炸醬麵 水餃 月眉街" },
 ];
 
 // 商家 FB／官網／IG／Threads：有查證到的直接連商家頁；沒查到的卡片改放搜尋按鈕，不冒充商家頁
 var SHOP_SOCIAL = {
+ "美公子湯包（美人湯包）|員山鄉永同路一段 170 號": [
+  "FB",
+  "https://www.facebook.com/%E7%BE%8E%E5%85%AC%E5%AD%90%E6%B9%AF%E5%8C%85-540058026486752/"
+ ],
  "好運牛湯麵|羅東鎮和平路 152 號": [
   "IG",
   "https://www.instagram.com/goodluckbeefnoodles/"
@@ -3927,7 +4058,7 @@ function loadFavorites(){
     var valid = {};
     RESTAURANTS.forEach(function(r){ valid[favKey(r)] = true; });
     // 北海肉羹改名標明冬山順安，舊收藏自動對應到新名稱，不會遺失
-    var renamed = { "北海肉羹|冬山鄉義成路三段 391 號": "北海肉羹（冬山順安）|冬山鄉義成路三段 391 號" };
+    var renamed = { "北海肉羹|冬山鄉義成路三段 391 號": "北海肉羹（冬山順安）|冬山鄉義成路三段 391 號", "美公子湯包|員山鄉永同路一段 170 號": "美公子湯包（美人湯包）|員山鄉永同路一段 170 號" };
     keys.forEach(function(k){
       if(typeof k !== "string") return;
       if(renamed[k]) k = renamed[k];
