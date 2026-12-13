@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261213-398-standalone14">
+<meta name="page-version" content="20261213-398-standalone15">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -4379,11 +4379,15 @@ document.getElementById("grid").addEventListener("click", function(e){
   var btn = e.target.closest ? e.target.closest("[data-fav]") : null;
   if(!btn) return;
   var key = btn.getAttribute("data-fav");
+  var added = !favorites[key];
   if(favorites[key]) delete favorites[key]; else favorites[key] = true;
   saveFavorites();
   render();
   var again = document.querySelector('[data-fav="' + key.replace(/"/g, '\\"') + '"]');
   if(again) again.focus({ preventScroll: true });
+  // 加入愛店的同時放煙火慶祝（平常只放鞭炮，煙火專門留給這一刻）；
+  // 從愛店移除不放。狗狗程式還沒載好或被收起來時就安靜跳過。
+  if(added && window.__celebrateFavorite) window.__celebrateFavorite();
 });
 document.getElementById("favToggle").addEventListener("click", function(){
   state.favoritesOnly = !state.favoritesOnly;
@@ -4934,9 +4938,10 @@ render();
   }
 
   /* 狗狗的花樣（舉特價牌仍是主要工作，這些只是偶爾的點綴，不講笑話）：
-     偶爾放煙火／放鞭炮、SOSO 偶爾汪一聲、小黃跟肉丸偶爾吵架再和好。
+     平常偶爾放鞭炮串（連炮聲）、SOSO 偶爾汪一聲、小黃跟肉丸偶爾吵架
+     再和好。煙火不自動放，專門留給家人加入愛店時慶祝。
      家人操作中（讓路／剛操作過）一律延後，不擋操作、不搶特價牌。 */
-  var nextFireworksAt = performance.now() + 6000; // 開頁幾秒放第一次煙火，之後間隔拉長、次數減少
+  var nextCrackersAt = performance.now() + 6000; // 開頁幾秒放第一次鞭炮，之後間隔拉長、次數少
   var nextQuarrelAt = performance.now() + 34000;   // 約半分鐘後小黃跟肉丸第一次吵架
   var quarrel = null;
 
@@ -4954,17 +4959,41 @@ render();
         if(!AC) return;
         audioCtx = new AC();
       }
-      if(audioCtx.state === "suspended") audioCtx.resume();
+      if(audioCtx.state !== "running") audioCtx.resume();
       loadRealSounds(); // 第一次互動就把真錄音解碼好，汪聲／煙火聲隨叫隨到
       if(!audioUnlocked){
         audioUnlocked = true;
+        // 播一小段無聲把音訊通道完全喚醒（手機 PWA 有時 resume 了還是沒聲音）
+        try{
+          var silent = audioCtx.createBuffer(1, 1, 22050);
+          var silentSrc = audioCtx.createBufferSource();
+          silentSrc.buffer = silent;
+          silentSrc.connect(audioCtx.destination);
+          silentSrc.start(0);
+        }catch(e2){}
         // 互動後先安靜一陣子，SOSO 才偶爾叫，不會一點就嚇人
         nextBarkAt = performance.now() + 20000 + Math.random() * 14000;
+        // 開頁那串鞭炮若在互動前就放完是沒炮聲的（瀏覽器擋自動播聲），
+        // 所以第一次互動後幾秒補一串有聲的；之後仍維持 50～80 秒才一串，
+        // 次數不變多。若這次互動是點狗狗，點狗本身就會放並把下一串推遠。
+        var soon = performance.now() + 4000;
+        if(nextCrackersAt > soon + 2000) nextCrackersAt = soon;
       }
     }catch(e){ /* 播不了聲音就只秀「汪！」字樣，照常可愛 */ }
   }
   document.addEventListener("pointerdown", unlockAudio, { passive:true });
+  document.addEventListener("touchstart", unlockAudio, { passive:true });
+  document.addEventListener("click", unlockAudio, { passive:true });
   document.addEventListener("keydown", unlockAudio);
+  // 切到背景再回來，手機常把音訊通道睡著；回來先試著喚醒，
+  // 真喚不醒下一次點按也會喚醒，炮聲不會就這樣不見。
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible" && audioUnlocked &&
+       !soundMuted && audioCtx && audioCtx.state !== "running"){
+      try{ audioCtx.resume(); }catch(e){}
+      loadRealSounds();
+    }
+  });
   if(soundBtn) soundBtn.addEventListener("click", function(){
     soundMuted = !soundMuted;
     soundBtn.classList.toggle("is-muted", soundMuted);
@@ -5622,40 +5651,56 @@ render();
   };
   var realBuffers = {}, realLoading = null;
   function loadRealSounds(){
-    if(!audioCtx || realLoading) return realLoading;
-    realLoading = Promise.all(Object.keys(REAL_SOUNDS).map(function(name){
-      if(realBuffers[name]) return Promise.resolve();
-      var bin = atob(REAL_SOUNDS[name]);
-      var bytes = new Uint8Array(bin.length);
-      for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new Promise(function(resolve, reject){
-        var p = audioCtx.decodeAudioData(bytes.buffer, resolve, reject);
-        if(p && p.catch) p.catch(reject);
-      }).then(function(buf){ realBuffers[name] = buf; });
-    })).catch(function(){ realLoading = null; }); // 載入失敗下次互動再試
+    if(!audioCtx) return null;
+    if(realLoading) return realLoading;
+    var missing = Object.keys(REAL_SOUNDS).filter(function(name){
+      return !realBuffers[name];
+    });
+    if(!missing.length) return Promise.resolve();
+    // 每檔各自解碼、各自失敗：一檔出問題不拖累其他檔（例如汪聲好好的、
+    // 炮聲卻整批被取消）；沒解好的下次互動／播放時會再試，不會永久沒聲。
+    realLoading = Promise.all(missing.map(function(name){
+      return new Promise(function(resolve){
+        try{
+          var bin = atob(REAL_SOUNDS[name]);
+          var bytes = new Uint8Array(bin.length);
+          for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          var done = function(buf){ if(buf) realBuffers[name] = buf; resolve(); };
+          var p = audioCtx.decodeAudioData(bytes.buffer, done,
+                                            function(){ resolve(); });
+          if(p && p.then) p.then(done, function(){ resolve(); });
+        }catch(e){ resolve(); }
+      });
+    })).then(function(){ realLoading = null; });
     return realLoading;
   }
   // 播一段真錄音片段：delay 秒後播、vol 音量、rate 變速（順便變音高）、
   // offset／dur 是在錄音裡剪的起點與長度。還沒解碼好就等它好再播，
   // 第一聲不被吞掉；靜音或沒互動過一律不播。
-  function playReal(name, delay, vol, rate, offset, dur, retried){
+  function playReal(name, delay, vol, rate, offset, dur, attempts){
     if(soundMuted || !audioCtx) return;
+    attempts = attempts || 0;
+    // 音訊通道還沒醒（剛互動、剛從背景回來）或錄音還沒解碼好時，
+    // 以前只重試一次就把聲音丟掉，炮聲就這樣不見了；現在耐心等它好，
+    // 最多等約 3 秒，好了立刻播，靜音時則馬上停。
     if(audioCtx.state !== "running"){
-      if(!retried){
+      if(attempts < 15){
         try{ audioCtx.resume(); }catch(e){}
         setTimeout(function(){
-          playReal(name, delay, vol, rate, offset, dur, true);
-        }, 160);
+          playReal(name, delay, vol, rate, offset, dur, attempts + 1);
+        }, 200);
       }
       return;
     }
     var buf = realBuffers[name];
     if(!buf){
-      if(!retried){
+      if(attempts < 15){
         var p = loadRealSounds();
-        if(p) p.then(function(){
-          playReal(name, delay, vol, rate, offset, dur, true);
-        });
+        var again = function(){
+          playReal(name, delay, vol, rate, offset, dur, attempts + 1);
+        };
+        if(p) p.then(function(){ setTimeout(again, 60); });
+        else setTimeout(again, 200);
       }
       return;
     }
@@ -5688,8 +5733,10 @@ render();
   }
   // 一朵煙火：真煙火爆炸聲，尾巴再帶一點鞭炮劈啪聲
   function boomSound(){
-    playReal("fire", 0, 0.95, 1, 0, 1.5);
-    playReal("crackle", 0.55, 0.32, 1, Math.random() * 1.1, 0.8);
+    // 爆炸聲低頻多、手機小喇叭容易聽不見，音量加大並讓劈啪聲提早接上，
+    // 總輸出有限幅器壓峰值，不會破音。
+    playReal("fire", 0, 1.4, 1, 0, 1.5);
+    playReal("crackle", 0.4, 0.6, 1, Math.random() * 1.1, 0.8);
   }
   // 叫聲字樣小牌（SOSO 粉藍、肉丸粉紅、小黃粉綠），靜音時也看得到牠在汪
   function barkNote(d, text){
@@ -5786,7 +5833,7 @@ render();
       setTimeout(function(){
         c.classList.add("pop");
         burstSparks(left + 10, baseBottom + 14 + idxFromBottom * 14, 9, 40);
-        popSound(0, 0.27);
+        popSound(0, 0.36);
       }, 220 + idxFromBottom * 150);
     });
     setTimeout(function(){
@@ -5795,17 +5842,25 @@ render();
       burstHearts(d);
     }, 220 + items.length * 150 + 340);
   }
-  function fireworksShow(){
+  function crackersShow(){
+    // 平常自動場次只放鞭炮串（連劈哩啪啦炮聲），不放煙火。
     // 優先挑沒在舉牌的狗狗來放；都在忙也照放（粒子不擋點擊、不擋特價牌）。
-    // 次數減少：一場只放一樣（多半一朵煙火，有時只放鞭炮），偶爾才兩樣一起
+    var free = dogs.filter(function(d){ return !d.holdingSign && !d.quarrel; });
+    var pool = free.length ? free : dogs;
+    lightCrackers(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  // 加入愛店慶祝：這時才放一朵大煙火（真爆炸聲＋劈啪尾巴），
+  // 狗狗被收起來時不硬放；放過後自動鞭炮推遠，整體次數維持少。
+  window.__celebrateFavorite = function(){
+    if(reduce || container.hidden) return;
+    unlockAudio(); // 在點愛心的手勢裡喚醒音訊，煙火炮聲才播得出來
     var free = dogs.filter(function(d){ return !d.holdingSign && !d.quarrel; });
     var pool = free.length ? free : dogs;
     var d = pool[Math.floor(Math.random() * pool.length)];
-    var roll = Math.random();
-    if(roll < 0.55) launchFirework(d);
-    else if(roll < 0.85) lightCrackers(d);
-    else { launchFirework(d); setTimeout(function(){ lightCrackers(d); }, 600); }
-  }
+    launchFirework(d);
+    burstHearts(d);
+    nextCrackersAt = performance.now() + 50000 + Math.random() * 30000;
+  };
 
   // 小黃跟肉丸吵架：面對面跳、冒怒氣符號與火花、短暫追逐，SOSO 汪一聲勸架，
   // 最後冒愛心和好。吵架中特價牌改由 SOSO 舉，推播不中斷。
@@ -5954,7 +6009,9 @@ render();
   }
 
   function pickShop(d){
+    unlockAudio(); // 在點按手勢裡就喚醒音訊，緊接著的鞭炮聲才播得出來
     var now = performance.now();
+    nextCrackersAt = now + 50000 + Math.random() * 30000; // 點狗放過了，自動場次推遠，次數維持少
     lastUserAt = now; idleSince = now;
     askedUntil = now + 8000; // 使用者主動點的，照常回答，不用讓路
     cancelQuarrel(); // 家人點狗狗了，吵架立刻停，先挑店
@@ -5962,13 +6019,11 @@ render();
     doHop(d, Math.random() < 0.35 ? "trick-spin" : "hopping");
     burstHearts(d);
     // 點 SOSO 牠會汪一聲打招呼；點另外兩隻，SOSO 有時在旁邊應一聲；
-    // 點任一隻狗狗必放一朵大煙火慶祝（粒子不擋點擊、不擋挑店）
+    // 點任一隻狗狗放一串鞭炮慶祝（煙火留給加入愛店，粒子不擋挑店）
     if(d.idx === 2) barkSoso(true);
     else if(Math.random() < 0.3)
       setTimeout(function(){ barkSoso(false); }, 420);
-    setTimeout(function(){ launchFirework(d); }, 300);
-    if(Math.random() < 0.2) // 點狗狗必放煙火，鞭炮只是偶爾加碼
-      setTimeout(function(){ lightCrackers(d); }, 950);
+    setTimeout(function(){ lightCrackers(d); }, 300);
     var r = RESTAURANTS[Math.floor(Math.random() * RESTAURANTS.length)];
     var guard = 0;
     while(pick && r.name === pick.name && guard < 8){
@@ -6127,17 +6182,17 @@ render();
         nextGroupAt = now + 48000 + Math.random() * 32000;
       }
     }
-    // 花樣時間：放煙火／鞭炮、小黃跟肉丸吵架、SOSO 偶爾汪一聲。
-    // 煙火粒子不擋操作，所以不被舉牌／操作狀態延後，開頁幾秒放第一次、
-    // 之後每 50～80 秒才一場（次數減少）；只有狗狗被收起來時才稍等。
-    // 點狗狗仍必放一朵。吵架與叫聲仍等家人安靜下來；
-    // 叫聲還要等互動過、聲音沒關才出聲（吵架時肉丸／小黃各叫自己的真叫聲）。
+    // 花樣時間：平常偶爾放鞭炮串、小黃跟肉丸吵架、SOSO 偶爾汪一聲；
+    // 煙火只在加入愛店時放，不自動放。鞭炮粒子不擋操作，所以不被舉牌／
+    // 操作狀態延後，開頁幾秒放第一次、之後每 50～80 秒才一串（次數少）；
+    // 只有狗狗被收起來時才稍等。點狗狗也放鞭炮。吵架與叫聲仍等家人
+    // 安靜下來；叫聲還要等互動過、聲音沒關才出聲（吵架時各叫自己的真叫聲）。
     var idleEnough = !y && !isTyping() && now - lastUserAt > 2500;
-    if(!reduce && now >= nextFireworksAt){
+    if(!reduce && now >= nextCrackersAt){
       if(!container.hidden){
-        fireworksShow();
-        nextFireworksAt = now + 50000 + Math.random() * 30000;
-      } else nextFireworksAt = now + 3000;
+        crackersShow();
+        nextCrackersAt = now + 50000 + Math.random() * 30000;
+      } else nextCrackersAt = now + 3000;
     }
     if(!reduce && now >= nextQuarrelAt){
       var signBusy = dogs[0].holdingSign || dogs[1].holdingSign ||
@@ -6254,11 +6309,11 @@ render();
     });
     if(promoQueue.length) schedulePromo(700); // 叫回來就舉牌推特價
     else recommendShop(dogs[0], now); // 沒活動才推薦店家
-    // 叫回來慶祝一下：SOSO 汪一聲、放一朵小煙火（不擋特價牌）
+    // 叫回來慶祝一下：SOSO 汪一聲、放一串鞭炮（煙火留給加入愛店）
     setTimeout(function(){
       if(container.hidden) return;
       barkSoso(true);
-      launchFirework(dogs[2]);
+      lightCrackers(dogs[2]);
     }, 650);
   });
 })();
