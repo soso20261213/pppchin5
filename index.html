@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261213-398-standalone10">
+<meta name="page-version" content="20261213-398-standalone11">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -793,10 +793,10 @@
   }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="宜蘭餐廳">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </head>
 <body>
@@ -4941,7 +4941,7 @@ render();
   var quarrel = null;
 
   // 聲音：瀏覽器規定要家人先互動（點按／按鍵）才能播聲音，所以第一次互動才
-  // 建立並喚醒 AudioContext，之後 SOSO 才偶爾輕輕汪一聲，絕不一開頁就吵人。
+  // 建立並喚醒 AudioContext，之後 SOSO 才偶爾汪一聲，絕不一開頁就吵人。
   // 上方「聲音」鈕隨時可關，關了連鞭炮聲也一起靜音（只記在這次開啟，不存檔）。
   var audioCtx = null, audioUnlocked = false, soundMuted = false;
   var nextBarkAt = 0;
@@ -4978,6 +4978,18 @@ render();
     askedUntil = now + 2600; // 家人主動按的，狗狗不用讓路
     if(!soundMuted){ unlockAudio(); barkSoso(true); } // 開回來就汪一聲確認
   });
+  // 所有狗狗聲音都經過這個總輸出：音量加大聲，但有限幅器壓住疊加的峰值，不破音
+  var masterOut = null;
+  function audioOut(){
+    if(!masterOut){
+      var comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -5; comp.knee.value = 4; comp.ratio.value = 12;
+      comp.attack.value = 0.002; comp.release.value = 0.15;
+      comp.connect(audioCtx.destination);
+      masterOut = comp;
+    }
+    return masterOut;
+  }
   function noiseBuffer(){
     if(!audioCtx._noise){
       var len = Math.floor(audioCtx.sampleRate * 0.3);
@@ -4988,7 +5000,7 @@ render();
     }
     return audioCtx._noise;
   }
-  // 合成短汪聲：鋸齒波快速降頻＋帶通濾波＋一點氣聲，輕輕的、不刺耳
+  // 合成短汪聲：鋸齒波快速降頻＋帶通濾波＋一點氣聲，大聲清楚但不刺耳
   function barkSound(pitch, vol, delay, retried){
     if(soundMuted || !audioCtx) return;
     if(audioCtx.state !== "running"){
@@ -5006,20 +5018,21 @@ render();
       osc.type = "sawtooth";
       osc.frequency.setValueAtTime(540 * pitch, t);
       osc.frequency.exponentialRampToValueAtTime(185 * pitch, t + 0.15);
-      bp.type = "bandpass"; bp.frequency.value = 950 * pitch; bp.Q.value = 1.1;
+      bp.type = "bandpass"; bp.frequency.value = 950 * pitch; bp.Q.value = 0.75;
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + 0.018);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
-      osc.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
-      osc.start(t); osc.stop(t + 0.22);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.016);
+      g.gain.exponentialRampToValueAtTime(vol * 0.6, t + 0.1);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.23);
+      osc.connect(bp); bp.connect(g); g.connect(audioOut());
+      osc.start(t); osc.stop(t + 0.26);
       var noise = audioCtx.createBufferSource(), ng = audioCtx.createGain();
       var hp = audioCtx.createBiquadFilter();
       noise.buffer = noiseBuffer();
       hp.type = "highpass"; hp.frequency.value = 1400;
-      ng.gain.setValueAtTime(vol * 0.35, t);
-      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-      noise.connect(hp); hp.connect(ng); ng.connect(audioCtx.destination);
-      noise.start(t); noise.stop(t + 0.1);
+      ng.gain.setValueAtTime(vol * 0.25, t);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+      noise.connect(hp); hp.connect(ng); ng.connect(audioOut());
+      noise.start(t); noise.stop(t + 0.12);
     }catch(e){}
   }
   function popSound(delay, vol){
@@ -5032,7 +5045,7 @@ render();
       bp.type = "bandpass"; bp.frequency.value = 1700 + Math.random() * 900; bp.Q.value = 0.8;
       g.gain.setValueAtTime(vol, t);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-      noise.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+      noise.connect(bp); bp.connect(g); g.connect(audioOut());
       noise.start(t); noise.stop(t + 0.09);
     }catch(e){}
   }
@@ -5042,13 +5055,13 @@ render();
       var t = audioCtx.currentTime;
       var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(105, t);
-      osc.frequency.exponentialRampToValueAtTime(46, t + 0.32);
-      g.gain.setValueAtTime(0.05, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
-      osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(t); osc.stop(t + 0.4);
-      for(var i = 0; i < 5; i++) popSound(0.08 + i * 0.09 + Math.random() * 0.05, 0.018);
+      osc.frequency.setValueAtTime(118, t);
+      osc.frequency.exponentialRampToValueAtTime(52, t + 0.34);
+      g.gain.setValueAtTime(0.28, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+      osc.connect(g); g.connect(audioOut());
+      osc.start(t); osc.stop(t + 0.44);
+      for(var i = 0; i < 5; i++) popSound(0.08 + i * 0.09 + Math.random() * 0.05, 0.09);
     }catch(e){}
   }
   // 叫聲字樣小牌（SOSO 粉藍、肉丸粉紅、小黃粉綠），靜音時也看得到牠在汪
@@ -5067,12 +5080,12 @@ render();
     if(container.hidden) return;
     doHop(soso, "hopping");
     barkNote(soso, "汪！");
-    barkSound(1.18, 0.11, 0);
+    barkSound(1.18, 0.48, 0);
     if(Math.random() < 0.45){
       setTimeout(function(){
         if(container.hidden) return;
         barkNote(soso, "汪汪！");
-        barkSound(1.1, 0.09, 0);
+        barkSound(1.1, 0.4, 0);
       }, 330);
     }
     nextBarkAt = performance.now() + 26000 + Math.random() * 20000;
@@ -5147,7 +5160,7 @@ render();
       setTimeout(function(){
         c.classList.add("pop");
         burstSparks(left + 7, baseBottom + 12 + idxFromBottom * 10, 5, 26);
-        popSound(0, 0.045);
+        popSound(0, 0.2);
       }, 260 + idxFromBottom * 165);
     });
     setTimeout(function(){
@@ -5228,7 +5241,7 @@ render();
           var d = i % 2 ? R : L;
           doHop(d, i % 2 ? "trick-shake" : "hopping");
           barkNote(d, i % 2 ? "嗚汪！" : "汪汪！");
-          barkSound(d.idx === 0 ? 0.82 : 0.95, 0.05, 0);
+          barkSound(d.idx === 0 ? 0.82 : 0.95, 0.34, 0);
           burstSparks((L.x + R.x) / 2 + 42,
             bottomGap() + Math.max(L.y, R.y) + 84, 6, 30);
         });
