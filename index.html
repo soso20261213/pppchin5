@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261213-398-standalone13">
+<meta name="page-version" content="20261213-398-standalone14">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -16,6 +16,7 @@
   var meta = document.querySelector('meta[name="page-version"]');
   var current = meta ? meta.getAttribute("content") : "";
   if(!current || !window.fetch) return;
+  // 在 iframe 裡絕不自己重新導向；
   // 自動更新只在家人直接開的網頁／PWA（最上層視窗）運作。
   try{ if(window.self !== window.top) return; }catch(e){ return; }
   var openedAt = Date.now(), userTouched = false;
@@ -114,7 +115,6 @@
   });
 })();
 </script>
-<!-- 家人直接開連結看就好，想加捷徑用瀏覽器自己的選單即可。 -->
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e6b5c">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1714">
 <meta name="apple-mobile-web-app-title" content="宜蘭吃飯訂位">
@@ -4936,7 +4936,7 @@ render();
   /* 狗狗的花樣（舉特價牌仍是主要工作，這些只是偶爾的點綴，不講笑話）：
      偶爾放煙火／放鞭炮、SOSO 偶爾汪一聲、小黃跟肉丸偶爾吵架再和好。
      家人操作中（讓路／剛操作過）一律延後，不擋操作、不搶特價牌。 */
-  var nextFireworksAt = performance.now() + 3500; // 開頁幾秒就放第一次煙火，家人馬上看得到
+  var nextFireworksAt = performance.now() + 6000; // 開頁幾秒放第一次煙火，之後間隔拉長、次數減少
   var nextQuarrelAt = performance.now() + 34000;   // 約半分鐘後小黃跟肉丸第一次吵架
   var quarrel = null;
 
@@ -5797,17 +5797,13 @@ render();
   }
   function fireworksShow(){
     // 優先挑沒在舉牌的狗狗來放；都在忙也照放（粒子不擋點擊、不擋特價牌）。
-    // 有時煙火、有時鞭炮、常常兩樣一起，熱鬧一點
+    // 次數減少：一場只放一樣（多半一朵煙火，有時只放鞭炮），偶爾才兩樣一起
     var free = dogs.filter(function(d){ return !d.holdingSign && !d.quarrel; });
     var pool = free.length ? free : dogs;
     var d = pool[Math.floor(Math.random() * pool.length)];
     var roll = Math.random();
-    if(roll < 0.4){
-      launchFirework(d);
-      if(Math.random() < 0.4) // 有時連放兩朵
-        setTimeout(function(){ launchFirework(dogs[Math.floor(Math.random() * 3)]); }, 420);
-    }
-    else if(roll < 0.72) lightCrackers(d);
+    if(roll < 0.55) launchFirework(d);
+    else if(roll < 0.85) lightCrackers(d);
     else { launchFirework(d); setTimeout(function(){ lightCrackers(d); }, 600); }
   }
 
@@ -5865,14 +5861,16 @@ render();
       q.angerEls.push(anger);
     });
     L.dir = 1; R.dir = -1; // 面對面
-    // 輪流跳起來汪、冒火花，像真的在吵架
+    // 輪流跳起來汪、冒火花，像真的在吵架：會叫，肉丸叫肉丸的真叫聲、
+    // 小黃叫小黃的真叫聲（barkSound 依 idx 對應各自錄音）；聲音要家人
+    // 先互動過、且沒按靜音才出聲，沒互動時只秀「汪汪！」字樣小牌
     for(var i = 0; i < 5; i++){
       (function(i){
         quarrelTimer(q, i * 460, function(){
           var d = i % 2 ? R : L;
           doHop(d, i % 2 ? "trick-shake" : "hopping");
           barkNote(d, i % 2 ? "嗚汪！" : "汪汪！");
-          barkSound(d.idx, 0.9, 0); // 肉丸／小黃各用自己的新叫聲
+          barkSound(d.idx, 1, 0); // 肉丸／小黃各叫自己的真叫聲
           burstSparks((L.x + R.x) / 2 + 42,
             bottomGap() + Math.max(L.y, R.y) + 84, 6, 30);
         });
@@ -5969,7 +5967,7 @@ render();
     else if(Math.random() < 0.3)
       setTimeout(function(){ barkSoso(false); }, 420);
     setTimeout(function(){ launchFirework(d); }, 300);
-    if(Math.random() < 0.35)
+    if(Math.random() < 0.2) // 點狗狗必放煙火，鞭炮只是偶爾加碼
       setTimeout(function(){ lightCrackers(d); }, 950);
     var r = RESTAURANTS[Math.floor(Math.random() * RESTAURANTS.length)];
     var guard = 0;
@@ -6130,14 +6128,15 @@ render();
       }
     }
     // 花樣時間：放煙火／鞭炮、小黃跟肉丸吵架、SOSO 偶爾汪一聲。
-    // 煙火粒子不擋操作，所以不被舉牌／操作狀態延後，開頁幾秒就放、
-    // 之後每 16～28 秒一場；只有狗狗被收起來時才稍等。
-    // 吵架與叫聲仍等家人安靜下來；叫聲還要等互動過、聲音沒關才出聲。
+    // 煙火粒子不擋操作，所以不被舉牌／操作狀態延後，開頁幾秒放第一次、
+    // 之後每 50～80 秒才一場（次數減少）；只有狗狗被收起來時才稍等。
+    // 點狗狗仍必放一朵。吵架與叫聲仍等家人安靜下來；
+    // 叫聲還要等互動過、聲音沒關才出聲（吵架時肉丸／小黃各叫自己的真叫聲）。
     var idleEnough = !y && !isTyping() && now - lastUserAt > 2500;
     if(!reduce && now >= nextFireworksAt){
       if(!container.hidden){
         fireworksShow();
-        nextFireworksAt = now + 16000 + Math.random() * 12000;
+        nextFireworksAt = now + 50000 + Math.random() * 30000;
       } else nextFireworksAt = now + 3000;
     }
     if(!reduce && now >= nextQuarrelAt){
