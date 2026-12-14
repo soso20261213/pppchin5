@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261214-415-standalone24">
+<meta name="page-version" content="20261214-415-standalone25">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -115,8 +115,7 @@
   });
 })();
 </script>
-<!-- 安靜的空間：本頁不要求安裝、不跳任何登入。
-     家人直接開連結看就好，想加捷徑用瀏覽器自己的選單即可。 -->
+
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e6b5c">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1714">
 <meta name="apple-mobile-web-app-title" content="宜蘭吃飯訂位">
@@ -393,6 +392,9 @@
   .festival-panel li .fname{font-weight:700;white-space:nowrap}
   .festival-panel li .fdate{color:var(--ink-2);font-size:12.5px;white-space:nowrap}
   .festival-panel li .fdays{margin-left:auto;font-weight:800;color:var(--accent);white-space:nowrap}
+  /* 家人特殊日子（提親／訂婚／結婚）：名稱用強調色，一眼認出來 */
+  .festival-panel li.special .fname{color:var(--accent)}
+  .festival-panel .fspecial-title{margin:9px 0 1px;font-size:13px;font-weight:800;color:var(--accent)}
   .festival-panel .fnote{margin:7px 0 3px;font-size:12px;color:var(--ink-2)}
   .reset{
     min-height:40px;padding:8px 14px;border-radius:999px;cursor:pointer;
@@ -887,7 +889,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="宜蘭餐廳">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </head>
@@ -6889,9 +6890,9 @@ render();
   }
   function upcomingFestivals(Y, M, D){
     var today = solarDayNum(Y, M, D), list = [];
-    function add(name, dayNum, note){
+    function add(name, dayNum, note, special){
       if(dayNum != null && dayNum >= today)
-        list.push({ name:name, day:dayNum, note:note || "" });
+        list.push({ name:name, day:dayNum, note:note || "", special:!!special });
     }
     var y;
     /* 農曆節日（農曆年約等於國曆年，前後各算一年保險） */
@@ -6901,7 +6902,7 @@ render();
       add("元宵節", lunarToDayNum(y, 1, 15), "農曆正月十五");
       add("頭牙", lunarToDayNum(y, 2, 2), "農曆二月初二");
       add("端午節", lunarToDayNum(y, 5, 5), "農曆五月初五");
-      add("七夕", lunarToDayNum(y, 7, 7), "農曆七月初七");
+      add("七夕情人節", lunarToDayNum(y, 7, 7), "農曆七月初七");
       add("中元節", lunarToDayNum(y, 7, 15), "農曆七月十五");
       add("中秋節", lunarToDayNum(y, 8, 15), "農曆八月十五");
       add("重陽節", lunarToDayNum(y, 9, 9), "農曆九月初九");
@@ -6928,6 +6929,12 @@ render();
       add("聖誕節", solarDayNum(y, 12, 25), "國曆 12/25");
       add("跨年", solarDayNum(y, 12, 31), "國曆 12/31");
     }
+    /* 家人特殊日子（一次性，不逐年重複；過了就自動消失）：
+       2026/12/26 大黃提親、民國116/4/29（2027/4/29）朱二訂婚、
+       民國116/4/30（2027/4/30）朱二結婚 */
+    add("大黃提親", solarDayNum(2026, 12, 26), "特殊日子", true);
+    add("朱二訂婚", solarDayNum(2027, 4, 29), "特殊日子・民國116/4/29", true);
+    add("朱二結婚", solarDayNum(2027, 4, 30), "特殊日子・民國116/4/30", true);
     list.sort(function(a, b){ return a.day - b.day; });
     /* 同名同日去重（跨年計算重疊時） */
     var seen = {}, out = [];
@@ -6935,11 +6942,18 @@ render();
       var k = f.name + "@" + f.day;
       if(!seen[k]){ seen[k] = 1; out.push(f); }
     });
-    return { today:today, list:out.slice(0, 10) };
+    var next10 = out.slice(0, 10);
+    /* 特殊日子就算還排不進最近 10 個，也固定列在節日曆下方倒數，
+       家人隨時點開都看得到；進了前 10 名就只出現在上面，不重複 */
+    var specials = out.filter(function(f){
+      return f.special && next10.indexOf(f) === -1;
+    });
+    return { today:today, list:next10, specials:specials };
   }
-  function festDateText(dayNum){
+  function festDateText(dayNum, withYear){
     var dt = new Date(dayNum * 86400000);
-    return (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate() +
+    return (withYear ? dt.getUTCFullYear() + "/" : "") +
+           (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate() +
            "（週" + "日一二三四五六".charAt(dt.getUTCDay()) + "）";
   }
   function daysText(n){
@@ -6957,17 +6971,25 @@ render();
     if(!r.list.length){ festBtn.hidden = true; return; }
     festBtn.hidden = false;
     var next = r.list[0], n = next.day - r.today;
-    festText.innerHTML = "🎉 " + (n === 0
+    festText.innerHTML = (next.special ? "💝 " : "🎉 ") + (n === 0
       ? "今天就是<b>" + next.name + "</b>"
       : daysText(n) + "就是<b>" + next.name + "</b>") +
-      "（" + festDateText(next.day) + "）";
-    var html = "<ul>";
-    r.list.forEach(function(f){
-      html += "<li><span class=\"fname\">" + f.name + "</span>" +
-        "<span class=\"fdate\">" + festDateText(f.day) + "・" + f.note + "</span>" +
+      "（" + festDateText(next.day, next.special) + "）";
+    function festRow(f){
+      return "<li" + (f.special ? " class=\"special\"" : "") + ">" +
+        "<span class=\"fname\">" + (f.special ? "💝" : "") + f.name + "</span>" +
+        "<span class=\"fdate\">" + festDateText(f.day, f.special) + "・" + f.note + "</span>" +
         "<span class=\"fdays\">" + daysText(f.day - r.today) + "</span></li>";
-    });
-    html += "</ul><p class=\"fnote\">農曆節日依農曆換算；節氣日期為近似，可能差一天。</p>";
+    }
+    var html = "<ul>";
+    r.list.forEach(function(f){ html += festRow(f); });
+    html += "</ul>";
+    if(r.specials && r.specials.length){
+      html += "<p class=\"fspecial-title\">💝 特殊日子</p><ul>";
+      r.specials.forEach(function(f){ html += festRow(f); });
+      html += "</ul>";
+    }
+    html += "<p class=\"fnote\">農曆節日依農曆換算；節氣日期為近似，可能差一天。</p>";
     festPanel.innerHTML = html;
   }
   if(festBtn && festPanel){
