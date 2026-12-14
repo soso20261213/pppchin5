@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261213-410-standalone22">
+<meta name="page-version" content="20261214-415-standalone23">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -16,7 +16,7 @@
   var meta = document.querySelector('meta[name="page-version"]');
   var current = meta ? meta.getAttribute("content") : "";
   if(!current || !window.fetch) return;
-  // 在 iframe 裡絕不自己重新導向，否則整個頁面會消失跳登入；
+  // 在外層 iframe 裡絕不自己重新導向，否則整個頁面會消失跳登入；
   // 自動更新只在家人直接開的網頁／PWA（最上層視窗）運作。
   try{ if(window.self !== window.top) return; }catch(e){ return; }
   var openedAt = Date.now(), userTouched = false;
@@ -115,7 +115,7 @@
   });
 })();
 </script>
-<!-- 安靜的空間：本頁不宣告 manifest、不要求安裝、不跳任何登入。
+<!-- 安靜的空間：本頁不要求安裝、不跳任何登入。
      家人直接開連結看就好，想加捷徑用瀏覽器自己的選單即可。 -->
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e6b5c">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1714">
@@ -186,7 +186,7 @@
   .intro h1 .hl{color:var(--brand)}
   .intro p{margin:0;color:var(--ink-2);font-size:15px;max-width:640px}
 
-  /* 標題下方兩顆小按鈕一排：inline 訂位／Google 地圖，不佔版面、不推安裝 */
+  /* 標題下方一排：全部店家篩選（寬主按鈕）／Google 地圖／聲音，不推安裝 */
   .quick-actions{display:flex;gap:7px;margin:8px 0 2px}
   .quick-btn{
     flex:1 1 0;min-width:0;min-height:38px;padding:5px 6px;border-radius:999px;
@@ -218,18 +218,42 @@
   }
   .search-row{display:flex;gap:10px;align-items:stretch}
   .search{position:relative;flex:1;min-width:0}
+  /* 篩選與 inline 訂位交換：篩選上移成標題下寬主按鈕，標示全部店家數；
+     已選地區／類型時文字改顯示篩選中家數，徽章標已選項數 */
   .filter-toggle{
-    flex:0 0 auto;display:flex;align-items:center;gap:7px;min-height:42px;
-    padding:0 16px;border-radius:999px;cursor:pointer;
-    border:1.5px solid var(--line);background:var(--surface);color:var(--brand);
-    font-size:15px;font-weight:800;font-family:inherit;
-    transition:background .15s ease,color .15s ease,border-color .15s ease;
+    flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;
+    min-height:38px;padding:5px 8px;border:0;border-radius:999px;cursor:pointer;white-space:nowrap;
+    background:linear-gradient(120deg,#0e6b5c,#128a72);color:#fff;box-shadow:var(--shadow);
+    font-size:14.5px;font-weight:800;font-family:inherit;line-height:1.25;
+    transition:transform .15s ease, filter .15s ease;
   }
+  .filter-toggle:active{transform:scale(.97)}
+  @media(hover:hover){.filter-toggle:hover{filter:brightness(1.05)}}
+  .filter-toggle:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .filter-label-main b{font-size:1.14em;font-variant-numeric:tabular-nums}
+  .filter-label-sub{padding-left:8px;border-left:1px solid rgba(255,255,255,.45)}
+  @media(min-width:640px){.filter-toggle{min-height:40px;font-size:15px}}
   .filter-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .filter-toggle .chev{width:16px;height:16px;transition:transform .25s ease}
-  .filter-toggle.has-active{border-color:var(--brand);background:var(--brand-soft)}
-  .filterbar.panel-open .filter-toggle{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
-  .filterbar.panel-open .filter-toggle .chev{transform:rotate(180deg)}
+  .filter-toggle.has-active{box-shadow:var(--shadow),inset 0 0 0 2px var(--accent)}
+  .filter-toggle.is-open{background:linear-gradient(120deg,#0a4f43,#0e6b5c)}
+  .filter-toggle.is-open .chev{transform:rotate(180deg)}
+  /* inline 訂位下移到搜尋列右端（原篩選位置）：小膠囊，與愛店同高 */
+  .inline-mini{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:42px;
+    padding:0 14px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);
+    font-size:14.5px;font-weight:800;line-height:1.25;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .inline-mini:active{transform:scale(.97)}
+  @media(hover:hover){.inline-mini:hover{filter:brightness(1.05)}}
+  .inline-mini:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  @media(max-width:480px){
+    .search-row{gap:7px}
+    .fav-toggle{padding:0 10px}
+    .inline-mini{padding:0 11px;font-size:13.5px}
+    .search input{padding-left:40px;padding-right:36px}
+  }
   .filter-badge{
     min-width:20px;height:20px;padding:0 6px;border-radius:999px;
     background:var(--accent);color:#fff;font-size:12px;font-weight:800;
@@ -775,7 +799,7 @@
   /* 狗狗的花樣：煙火／鞭炮粒子、SOSO 的「汪！」、小黃與肉丸吵架的怒氣符號。
      全部 pointer-events:none，在狗狗後面一層，不擋店家操作，也不搶特價牌 */
   .dog-spark{
-    position:fixed;z-index:78;border-radius:50%;pointer-events:none;opacity:0;
+    position:fixed;z-index:96;border-radius:50%;pointer-events:none;opacity:0;
     animation:dog-spark-fly 1.1s ease-out forwards;
   }
   @keyframes dog-spark-fly{
@@ -784,7 +808,7 @@
     100%{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.4)}
   }
   .dog-rocket{
-    position:fixed;z-index:78;width:8px;height:8px;border-radius:50%;pointer-events:none;
+    position:fixed;z-index:96;width:8px;height:8px;border-radius:50%;pointer-events:none;
     background:#ffe45e;box-shadow:0 0 14px 5px rgba(255,209,102,.95),0 10px 18px 2px rgba(255,159,90,.55);
     animation:dog-rocket-rise .5s ease-out forwards;
   }
@@ -794,7 +818,7 @@
   }
   /* 一串小鞭炮掛在座駕旁，一顆一顆劈哩啪啦爆開 */
   .dog-crackers{
-    position:fixed;z-index:78;width:20px;pointer-events:none;
+    position:fixed;z-index:96;width:20px;pointer-events:none;
     display:flex;flex-direction:column;align-items:center;gap:3px;
     filter:drop-shadow(0 2px 4px rgba(120,10,20,.45));
   }
@@ -848,7 +872,9 @@
     *{transition:none !important}
     .rouwan-photo,.rouwan-vehicle,.vehicle-decor .decor-light,.rouwan-hop.hopping,.rouwan-hop[class*="trick-"],
     .rouwan-heart,.rouwan-puff,.rouwan-wind,.rouwan-bubble.show,.rouwan-bubble.show::after,
-    .dog-spark,.dog-rocket,.dog-cracker.pop,.dog-bark-note,.dog-anger,.dog-zzz,#dogs.is-sleeping .rouwan-photo{animation:none !important}
+    .dog-zzz,#dogs.is-sleeping .rouwan-photo{animation:none !important}
+    /* 炮竹／煙火／汪字樣／怒氣符號是家人指定要看的花樣，
+       就算手機開了「減少動態／移除動畫」也照常出現，不被關掉 */
     #dogs.is-sleeping .dog-zzz{opacity:.95}
   }
 </style>
@@ -867,13 +893,18 @@
   </header>
 
   <nav class="quick-actions" aria-label="快速功能">
-    <a class="quick-btn platform inline" href="https://dining.inline.app/zh-tw/discover/available-now?city=yilan-county" target="_blank" rel="noopener"
-       aria-label="inline 宜蘭訂位搜尋：即時看宜蘭縣可訂位的餐廳與時段">inline 訂位</a>
+    <button class="filter-toggle" id="filterToggle" type="button" aria-expanded="false" aria-controls="filterPanel" aria-label="展開地區與類型篩選，全部 415 家">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+      <span class="filter-label-main" id="filterLabel">全部 <b>415</b> 家</span>
+      <span class="filter-label-sub">篩選</span>
+      <span class="filter-badge" id="filterBadge" hidden>0</span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
     <a class="quick-btn platform gmaps" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%AE%9C%E8%98%AD%E5%8F%AF%E8%A8%82%E4%BD%8D%E9%A4%90%E5%BB%B3" target="_blank" rel="noopener"
        aria-label="Google 地圖找可訂位餐廳：用地圖看附近餐廳、評價與訂位按鈕">Google 地圖</a>
     <button type="button" class="quick-btn sound-btn" id="dogSoundBtn" aria-pressed="true"
-            aria-label="狗狗聲音開關：目前開啟，SOSO 偶爾會汪一聲，點我關閉"
-            title="狗狗聲音：SOSO 偶爾汪一聲，點我關閉">
+            aria-label="狗狗聲音開關：目前開啟，三隻狗會汪、炮竹煙火有聲，點我關閉讓牠們到邊邊睡覺"
+            title="狗狗聲音：三隻狗會汪、炮竹煙火有聲，點我關閉讓牠們睡覺">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="snd-waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="snd-slash" d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg>
       <span>聲音</span>
     </button>
@@ -892,16 +923,12 @@
         <span>愛店</span>
         <span class="fav-badge" id="favBadge" hidden>0</span>
       </button>
-      <button class="filter-toggle" id="filterToggle" type="button" aria-expanded="false" aria-controls="filterPanel" aria-label="展開地區與類型篩選">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
-        <span>篩選</span>
-        <span class="filter-badge" id="filterBadge" hidden>0</span>
-        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
+      <a class="platform inline inline-mini" href="https://dining.inline.app/zh-tw/discover/available-now?city=yilan-county" target="_blank" rel="noopener"
+         aria-label="inline 宜蘭訂位搜尋：即時看宜蘭縣可訂位的餐廳與時段">inline 訂位</a>
     </div>
     <div class="filter-panel" id="filterPanel">
       <div class="filter-panel-inner">
-        <p class="filter-count"><span class="count" id="resultCount" aria-live="polite">全部店家：<b>410</b> 家</span></p>
+        <p class="filter-count"><span class="count" id="resultCount" aria-live="polite">全部店家：<b>415</b> 家</span></p>
         <div class="filter-group">
           <p class="filter-label">鄉鎮地區</p>
           <div class="chips" id="townChips" role="group" aria-label="鄉鎮地區篩選"></div>
@@ -912,7 +939,7 @@
         </div>
         <div class="filter-actions">
           <button class="filter-clear" id="filterClear" type="button">清除地區／類型</button>
-          <button class="filter-done" id="filterDone" type="button">看 <span id="filterDoneCount">410</span> 家結果</button>
+          <button class="filter-done" id="filterDone" type="button">看 <span id="filterDoneCount">415</span> 家結果</button>
         </div>
       </div>
     </div>
@@ -936,12 +963,12 @@
   <div class="empty" id="empty">
     <div class="big" aria-hidden="true">🍽️</div>
     <p id="emptyText">這個組合目前沒有符合的店家，換個地區或類型試試。</p>
-    <button type="button" id="emptyReset">看全部 410 家</button>
+    <button type="button" id="emptyReset">看全部 415 家</button>
   </div>
 
   <footer>
-    <p>背景金黃色的卡片是目前有特價、週年慶等活動（或 14 天內排定開始）的商家，活動內容以商家公告為準。訂位連結於 2026-12-13 查證；實際空位、餐期與價格以 inline、EZTABLE、OpenTable 或店家訂位頁即時顯示為準。</p>
-    <p>標示「Google 商家・電話訂位」者為店家未提供專屬線上訂位頁，點入商家頁可撥號預約。飲料店多為現場或電話預訂自取；便當店、早午餐、壽司／日本料理（藏壽司不接受電話預約，請用 E 排客線上候位）、小籠包、肉圓、水餃、麵店／拉麵、炸雞／炸物、燒烤／串燒、肉焿／大腸麵線／米粉焿、黑白切小吃／餛飩／清粥、燒餅店與甜品／冰店多為現場排隊或電話預訂；漢堡／速食與 PIZZA／披薩多為 APP／官網點餐、外帶或外送，優惠與營業時間以品牌公告為準；冬山順安北海肉羹（北海肉焿）營業不固定，每日早上 9 點先看其 FB 公告有沒有營業。「吃到飽」分類含全吃到飽與點主餐享自助吧的店家，方案、價位與餐期以店家公告為準；冰店部分為季節性營業；手工甜點／麵包／麻糬／咖啡店多為現場購買／內用、預訂自取或電話預訂，麻糬多為當日現做、售完為止，營業日與公休日以店家公告為準。點店名標題可開商家 FB／官網／IG／脆（店名旁有小標籤）；標示「找社群」者是尚未查到專頁的小店，點入會搜尋該店的社群與官網。</p>
+    <p>背景金黃色的卡片是目前有特價、週年慶等活動（或 14 天內排定開始）的商家，活動內容以商家公告為準。商家與訂位連結於 2026-12-14 每週更新查證（夏慕尼宜蘭店電話官網尚未公布，先用 inline 訂位）；實際空位、餐期與價格以 inline、EZTABLE、OpenTable 或店家訂位頁即時顯示為準。</p>
+    <p>標示「Google 商家・電話訂位」者為店家未提供專屬線上訂位頁，點入商家頁可撥號預約。飲料店多為現場或電話預訂自取；便當店、早午餐、壽司／日本料理（藏壽司不接受電話預約，請用 E 排客線上候位）、小籠包、肉圓、水餃、麵店／拉麵、炸雞／炸物、燒烤／串燒、肉焿／大腸麵線／米粉焿、黑白切／清粥、燒餅店與甜品／冰店多為現場排隊或電話預訂；漢堡／速食與 披薩多為 APP／官網點餐、外帶或外送，優惠與營業時間以品牌公告為準；冬山順安北海肉羹（北海肉焿）營業不固定，每日早上 9 點先看其 FB 公告有沒有營業。「吃到飽」分類含全吃到飽與點主餐享自助吧的店家，方案、價位與餐期以店家公告為準；冰店部分為季節性營業；手工甜點店（含手工麵包、麻糬與咖啡甜點）多為現場購買／內用、預訂自取或電話預訂，麻糬多為當日現做、售完為止，營業日與公休日以店家公告為準。點店名標題可開商家 FB／官網／IG／脆（店名旁有小標籤）；標示「找社群」者是尚未查到專頁的小店，點入會搜尋該店的社群與官網。</p>
   </footer>
 </div>
 
@@ -971,6 +998,31 @@ var ICONS = {
 };
 
 var RESTAURANTS = [
+  { name:"暮日・Steak", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"牛排／燒肉", icon:"steak",
+    desc:"羅東民族路原塊牛排套餐，附開胃小品、酥皮濃湯、飲品與甜品，還有彩虹麵與素雞排，週三公休，座位有限先電話訂。",
+    addr:"羅東鎮民族路 36 號 1 樓", phone:"03-956-0131", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E6%9A%AE%E6%97%A5%20Steak%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E6%B0%91%E6%97%8F%E8%B7%AF36%E8%99%9F",
+    kw:"牛排 原塊牛排 菲力 肋眼 雞排 酥皮濃湯 彩虹麵 素食 民族路 暮日牛排" },
+  { name:"簡捷餐桌・c.c Eatery", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"早午餐", icon:"brunch",
+    desc:"2026 500 盤得盤法式小餐館，搬到羅東後站站東路，油封鴨腿、燉飯與炸魚薯條，週三、四公休，先電話訂位。",
+    addr:"羅東鎮站東路 216 號", phone:"03-957-5650", platform:"Google 商家・電話訂位",
+    url:"https://www.google.com/maps/search/?api=1&query=%E7%B0%A1%E6%8D%B7%E9%A4%90%E6%A1%8C%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E7%AB%99%E6%9D%B1%E8%B7%AF216%E8%99%9F",
+    kw:"法式 小餐館 早午餐 油封鴨腿 燉飯 炸魚薯條 500盤 後站 站東路 c.c Eatery" },
+  { name:"麓餐館 Lù Trattoria", town:"冬山鄉", townLabel:"冬山鄉・順安", cuisine:"無菜單料理", icon:"omakase",
+    desc:"2026 500 盤得盤冬山順安義式小館，全預約制、座位少，手工義大利麵與鴨胸，週二、三公休，每月 15 日開放下個月訂位。",
+    addr:"冬山鄉順安路 26 號", phone:"", platform:"inline 訂位・預約制",
+    url:"https://inline.app/booking/-OeKFlbSd-86pN5Tej1Z:inline-live-3/-OeKFlhIrzBdyAj0pFDK?language=zh-tw", btn:"inline 線上訂位",
+    kw:"義式 義大利麵 手工麵 鴨胸 墨魚麵 提拉米蘇 500盤 預約制 順安 麓餐館 Trattoria" },
+  { name:"來來牛排館・宜蘭站前店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"牛排／燒肉", icon:"steak",
+    desc:"排隊名店來來牛排第二家，12/17 進駐宜蘭市金東購物商場，蒜酥、香菜與脆皮雞排，不收服務費；新店電話未公布，先看粉專公告。",
+    addr:"宜蘭市宜興路一段 159 號（金東購物商場）", phone:"", platform:"Google 商家・12/17 開幕",
+    url:"https://www.google.com/maps/search/?api=1&query=%E4%BE%86%E4%BE%86%E7%89%9B%E6%8E%92%E9%A4%A8%20%E5%AE%9C%E8%98%AD%E5%B8%82%E5%AE%9C%E8%88%88%E8%B7%AF%E4%B8%80%E6%AE%B5159%E8%99%9F", btn:"Google 商家・看開幕資訊",
+    kw:"牛排 蒜酥 香菜 脆皮雞排 酥皮濃湯 紅茶 排隊 站前店 新開幕 金東商場" },
+  { name:"快炒樂室", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"特色合菜", icon:"taiwan",
+    desc:"礁溪露營風熱炒，宇宙泡泡蝦、鳳梨蝦球、三杯雞與客家小炒，有 2–8 人套餐，週三公休，聚餐先線上訂位。",
+    addr:"礁溪鄉健康一街 20 號", phone:"03-988-5488", platform:"inline 訂位",
+    url:"https://inline.app/booking/-NtUfBv6ThmBe4YM3CqV:inline-live-3?language=zh-tw",
+    kw:"熱炒 快炒 合菜 泡泡蝦 鳳梨蝦球 三杯雞 客家小炒 蔥爆牛肉 露營風 健康一街" },
   { name:"勁滾鍋物", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"火鍋", icon:"hotpot",
     desc:"羅莊街人氣個人鍋物，套餐份量實在，附停車場，聚餐先訂位最安心。",
     addr:"羅東鎮羅莊街 399 號", phone:"03-960-0979", platform:"MENU 店＋訂位",
@@ -1003,36 +1055,36 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E5%B1%B1%E5%96%9C%E5%92%8C%E9%A3%9F%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E6%B0%91%E7%94%9F%E6%9D%B1%E8%B7%AF12%E8%99%9F",
     btn:"Google 商家・電話訂位",
     kw:"定食 日式 和食 鮮魚 丼飯 唐揚炸雞 天丼 民生東路 火車站" },
-  { name:"茶宴", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"特色台菜／合菜", icon:"taiwan",
+  { name:"茶宴", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"特色合菜", icon:"taiwan",
     desc:"羅東林場旁古色古香的茶藝館，台菜熱炒與套餐選擇多，有包廂和停車場，聚餐約會都適合。",
     addr:"羅東鎮倉前路 30 號", phone:"03-957-7757", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=%E8%8C%B6%E5%AE%B4%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E5%80%89%E5%89%8D%E8%B7%AF30%E8%99%9F",
     btn:"Google 商家・電話訂位",
     kw:"台菜 快炒 熱炒 合菜 包廂 客家小炒 林場 倉前路 聚餐" },
-  { name:"駿懷舊餐廳", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"特色台菜／合菜", icon:"taiwan",
+  { name:"駿懷舊餐廳", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"特色合菜", icon:"taiwan",
     desc:"懷舊主題台菜合菜餐廳，柑仔店與復古街景超好拍，招牌黑嚕嚕與油條鮮蚵，家族聚餐首選。",
     addr:"羅東鎮純精路一段 53 號", phone:"03-961-5168", platform:"官網・電話訂位",
     url:"https://www.eland-chun.com.tw/WebMaster/?section=8",
     btn:"官網看菜單・電話訂位",
     kw:"台菜 合菜 桌菜 懷舊 黑嚕嚕 油條鮮蚵 五更腸旺 純精路 聚餐 包廂" },
-  { name:"西河灣熱炒", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"特色台菜／合菜", icon:"taiwan",
+  { name:"西河灣熱炒", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"特色合菜", icon:"taiwan",
     desc:"歪仔歪橋旁在地人愛吃的平價海鮮熱炒，生魚片與五味中卷新鮮實惠，週四公休、訂位只接受電話。",
     addr:"羅東鎮復興路三段 542 號", phone:"03-965-8285", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=%E8%A5%BF%E6%B2%B3%E7%81%A3%E7%86%B1%E7%82%92%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E5%BE%A9%E8%88%88%E8%B7%AF%E4%B8%89%E6%AE%B5542%E8%99%9F",
     btn:"Google 商家・電話訂位",
     kw:"台菜 快炒 熱炒 海鮮 生魚片 五味中卷 平價 復興路 歪仔歪橋" },
-  { name:"勁霸旗艦會館", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"特色台菜／合菜", icon:"taiwan",
+  { name:"勁霸旗艦會館", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"特色合菜", icon:"taiwan",
     desc:"棒球收藏滿牆的台式熱炒店（原勁霸平價熱炒），現撈海鮮與桌菜都拿手，附停車場、週一公休。",
     addr:"羅東鎮仁愛路三段 66 號", phone:"03-953-1988", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%8B%81%E9%9C%B8%E6%97%97%E8%89%A6%E6%9C%83%E9%A4%A8%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E4%BB%81%E6%84%9B%E8%B7%AF%E4%B8%89%E6%AE%B566%E8%99%9F",
     btn:"Google 商家・電話訂位",
     kw:"台菜 快炒 熱炒 桌菜 合菜 海鮮 棒球 勁霸平價熱炒 仁愛路 辦桌" },
-  { name:"小朱甜點工作室", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"小朱甜點工作室", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"手工甜點", icon:"cafe",
     desc:"羅東預約制甜點工作室，抹茶控必買：丸久小山園抹茶做的千層、布蕾塔與 gelato，減糖手作；無店面，官網下單宅配或預約工作室自取，勿未預約直接前往。",
     addr:"羅東鎮純精路三段 248 號", phone:"0916-890-147", platform:"官網下單・預約自取",
     url:"https://chu2019.com/", btn:"官網下單訂購",
     kw:"甜點 抹茶 小山園 千層 蛋糕 布蕾塔 gelato 冰淇淋 開心果 餅乾 純精路 工作室 宅配 自取 下午茶" },
-  { name:"小雞本舖手感烘培", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"小雞本舖手感烘培", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"手工甜點", icon:"cafe",
     desc:"羅東在地手感烘焙，招牌德式蛋塔與小雞焦糖布丁，每日新鮮手作麵包、蛋糕甜點，當天賣完為止；週六公休，可 LINE 或電話預訂自取。",
     addr:"羅東鎮純精路二段 220 號", phone:"03-954-6303", platform:"LINE 預訂・電話訂購",
     url:"https://page.line.me/cco8090j", btn:"LINE 預訂・看最新出爐",
@@ -1062,7 +1114,7 @@ var RESTAURANTS = [
     addr:"五結鄉公園二路 15 號", phone:"03-960-5388", platform:"官網・電話訂位",
     url:"https://www.shang-rila.com.tw/%e9%a4%90%e9%a3%b2/", btn:"官網看餐期・電話訂位",
     kw:"自助餐 吃到飽 buffet 飯店 香格里拉 卡布里 冬山河 公園二路 親子" },
-  { name:"蘭城晶英酒店・紅樓中餐廳", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"特色台菜／合菜", icon:"taiwan",
+  { name:"蘭城晶英酒店・紅樓中餐廳", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"特色合菜", icon:"taiwan",
     desc:"櫻桃霸王鴨五吃全台知名，開放 3 個月內線上訂位，熱門假日要搶早。",
     addr:"宜蘭市民權路二段 36 號 6F", phone:"03-910-1011", platform:"官網訂位",
     url:"https://booking.silksplace-yilan.com.tw/redlantern/redlantern_c.aspx",
@@ -1073,17 +1125,17 @@ var RESTAURANTS = [
     url:"https://www.opentable.com.tw/restaurant/profile/191255",
     kw:"西堤 西提 牛排 排餐 套餐 王品 新月廣場 慶生 約會 TASTy" },
   { name:"夏慕尼新香榭鐵板燒・宜蘭新月店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"牛排／燒肉", also:["鐵板燒"], icon:"steak",
-    desc:"王品法式鐵板燒首度進駐宜蘭，新月廣場 4F 新開幕；白蘭地鴨胸、香蒜牛小排配無限續點帕瑪森麵包與櫻花蝦炒飯，預計 12/15 開幕（以品牌公告為準），約會慶生先線上訂位。",
+    desc:"王品法式鐵板燒首度進駐宜蘭，新月廣場 4F；白蘭地鴨胸、香蒜牛小排配無限續點帕瑪森麵包與櫻花蝦炒飯，預計 12/15 開幕（實際以品牌公告為準，門市電話官網尚未公布），先用 inline 訂位；聖誕期間宜蘭店只供應單人套餐、不賣雙人宴。",
     addr:"宜蘭市民權路二段 38 巷 6 號 4F（新月廣場）", phone:"", platform:"inline 訂位・新開幕",
     url:"https://wowfoods.cc/reservefb_chamonix", btn:"inline 線上訂位",
     kw:"夏慕尼 鐵板燒 法式 王品 新月廣場 新開幕 白蘭地鴨胸 牛小排 櫻花蝦炒飯 約會 慶生 chamonix" },
   { name:"雞三和・蘭城新月店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"定食", icon:"teishoku",
     desc:"新月廣場 4F 新開幕，日本名古屋百年老店親子丼，滑嫩半熟蛋裹雞肉，還有雞肉三吃御膳、唐揚炸雞與串燒，逛街順便吃。",
-    addr:"宜蘭市民權路二段 38 巷 6 號 4F（新月廣場）", phone:"", platform:"Google 商家・現場候位",
+    addr:"宜蘭市民權路二段 38 巷 6 號 4F（新月廣場）", phone:"03-933-0589", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%9B%9E%E4%B8%89%E5%92%8C%20%E8%98%AD%E5%9F%8E%E6%96%B0%E6%9C%88%E5%BA%97%20%E5%AE%9C%E8%98%AD%E5%B8%82%E6%B0%91%E6%AC%8A%E8%B7%AF%E4%BA%8C%E6%AE%B538%E5%B7%B76%E8%99%9F4%E6%A8%93",
-    btn:"Google 商家・現場候位",
+    btn:"Google 商家・電話訂位",
     kw:"雞三和 親子丼 定食 日式 名古屋 唐揚炸雞 串燒 雞肉三吃 新月廣場 新開幕" },
-  { name:"山渡空間食藝", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"特色台菜／合菜", also:["無菜單料理"], icon:"taiwan",
+  { name:"山渡空間食藝", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"特色合菜", also:["無菜單料理"], icon:"taiwan",
     desc:"無菜單桌菜擺盤浮誇、份量大方，請客聚餐有面子，採預約制。",
     addr:"宜蘭市健康路一段 47 號", phone:"03-932-5818", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%B1%B1%E6%B8%A1%E7%A9%BA%E9%96%93%E9%A3%9F%E8%97%9D+%E5%AE%9C%E8%98%AD%E5%B8%82%E5%81%A5%E5%BA%B7%E8%B7%AF%E4%B8%80%E6%AE%B547%E8%99%9F",
@@ -1195,12 +1247,12 @@ var RESTAURANTS = [
     addr:"礁溪鄉健康一街 116 號 1–2 樓", phone:"0975-001-801", platform:"OpenTable 訂位",
     url:"https://www.opentable.com.tw/restaurant/profile/317276",
     kw:"定食 鮮魚 現流海魚 烤魚 蒸魚 咖啡 健康一街 奧之湯" },
-  { name:"蒔花 DailyBlossom Cafe & More", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"蒔花 DailyBlossom Cafe & More", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"田中央白色摩洛哥風咖啡館，鐵鍋鬆餅與香料料理，拍照下午茶首選。",
     addr:"礁溪鄉十六結路 23 之 17 號", phone:"03-988-7228", platform:"inline 訂位",
     url:"https://inline.app/booking/-OhbsHD_3hik53nVkPCx:inline-live-4/-OhbsHJttTnBZBpCgaop?language=zh-tw",
     kw:"咖啡 甜點 鬆餅 下午茶 早午餐 網美 抹茶" },
-  { name:"橙心手作料理", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"特色台菜／合菜", also:["無菜單料理"], icon:"taiwan",
+  { name:"橙心手作料理", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"特色合菜", also:["無菜單料理"], icon:"taiwan",
     desc:"手作台菜與無菜單桌菜，招牌威士忌脆皮雞需預訂，家族聚餐很適合。",
     addr:"礁溪鄉玉龍路二段 460 之 1 號", phone:"0972-900-388", platform:"官網・電話訂位",
     url:"https://www.cheng-xin2115t.com/",
@@ -1210,7 +1262,7 @@ var RESTAURANTS = [
     addr:"冬山鄉清溝路 252 巷 2 號", phone:"03-955-0061", platform:"MENU 店＋訂位",
     url:"https://booking.menushop.tw/df001",
     kw:"火鍋 石頭火鍋 麻辣牛奶 海陸 清溝" },
-  { name:"日光時刻水畔咖啡館", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"日光時刻水畔咖啡館", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"水畔玻璃屋喝咖啡配提拉米蘇與漢堡簡餐，渡假園區裡的悠閒午後。",
     addr:"冬山鄉（日光綠築渡假園區）", phone:"", platform:"官網訂位",
     url:"https://party.loherb.com.tw/zh/cafe",
@@ -1221,31 +1273,31 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E5%B1%B1%E6%BC%81%E6%B5%B7%E6%9C%AC%E5%9C%B0%E6%B5%B7%E9%AE%AE%E5%AE%9A%E9%A3%9F%20%E5%86%AC%E5%B1%B1%E9%84%89%E9%95%97%E6%98%A5%E8%B7%AF128%E8%99%9F",
     btn:"Google 商家・電話訂位",
     kw:"定食 海鮮 鮮魚 生魚片 烤魚 吻仔魚飯 長春路 羅東運動公園" },
-  { name:"六張桌", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"特色台菜／合菜", also:["無菜單料理"], icon:"taiwan",
+  { name:"六張桌", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"特色合菜", also:["無菜單料理"], icon:"taiwan",
     desc:"冬山河旁田野間真的只有六張桌，無菜單桌菜與個人定食套餐都精緻，採預約制、週二公休，聚餐記得先電話訂位。",
     addr:"冬山鄉上河路一段 98 號", phone:"0970-958-980", platform:"官網・電話訂位",
     url:"https://liuzhangzhuo-zhongshicanting.webnode.page/",
     btn:"官網看菜單・電話訂位",
     kw:"無菜單 私廚 桌菜 合菜 台菜 中式料理 定食套餐 上河路 冬山河 聚餐 預約制" },
-  { name:"冬山阿源快炒桶仔雞", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"特色台菜／合菜", icon:"taiwan",
+  { name:"冬山阿源快炒桶仔雞", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"特色合菜", icon:"taiwan",
     desc:"冬山國中旁鐵皮屋裡的隱藏版快炒，師傅手路菜道道精彩，桶仔雞皮酥肉嫩、記得先電話預訂。",
     addr:"冬山鄉香南路（冬山國中旁）", phone:"0936-818-956", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%86%AC%E5%B1%B1%E9%98%BF%E6%BA%90%E5%BF%AB%E7%82%92%E6%A1%B6%E4%BB%94%E9%9B%9E%20%E5%86%AC%E5%B1%B1%E9%84%89%E9%A6%99%E5%8D%97%E8%B7%AF",
     btn:"Google 商家・電話訂位",
     kw:"台菜 快炒 熱炒 桶仔雞 香煎豬肝 油條鮮蚵 海鮮 香南路 冬山國中 隱藏版" },
-  { name:"明冠小吃部", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"特色台菜／合菜", icon:"taiwan",
+  { name:"明冠小吃部", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"特色合菜", icon:"taiwan",
     desc:"義成路上經營 20 多年的老店，快炒合菜配當日新鮮漁獲，價格實惠、在地人聚餐好所在。",
     addr:"冬山鄉義成路三段 425 號", phone:"03-957-1841", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=%E6%98%8E%E5%86%A0%E5%B0%8F%E5%90%83%E9%83%A8%20%E5%86%AC%E5%B1%B1%E9%84%89%E7%BE%A9%E6%88%90%E8%B7%AF%E4%B8%89%E6%AE%B5425%E8%99%9F",
     btn:"Google 商家・電話訂位",
     kw:"台菜 快炒 熱炒 合菜 海鮮 漁獲 義成路 老店 聚餐" },
-  { name:"阿霞小吃部", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"特色台菜／合菜", icon:"taiwan",
+  { name:"阿霞小吃部", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"特色合菜", icon:"taiwan",
     desc:"藏在安農溪畔稻田透天厝的低調小店，平價大碗炒飯與夠味熱炒，是羅東人聚餐外帶的最愛。",
     addr:"冬山鄉安農二路 59 號", phone:"03-956-1977", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%98%BF%E9%9C%9E%E5%B0%8F%E5%90%83%E9%83%A8%20%E5%86%AC%E5%B1%B1%E9%84%89%E5%AE%89%E8%BE%B2%E4%BA%8C%E8%B7%AF59%E8%99%9F",
     btn:"Google 商家・電話訂位",
     kw:"台菜 快炒 熱炒 炒飯 安農溪 安農二路 在地 平價" },
-  { name:"富美活海鮮・南方澳總店", town:"蘇澳鎮", townLabel:"蘇澳鎮", cuisine:"特色台菜／合菜", icon:"taiwan",
+  { name:"富美活海鮮・南方澳總店", town:"蘇澳鎮", townLabel:"蘇澳鎮", cuisine:"特色合菜", icon:"taiwan",
     desc:"南方澳 60 年海鮮老店，活海鮮現點現秤、價格透明，合菜聚餐首選。",
     addr:"蘇澳鎮海邊路 111 號", phone:"03-996-2807", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%AF%8C%E7%BE%8E%E6%B4%BB%E6%B5%B7%E9%AE%AE+%E8%98%87%E6%BE%B3%E9%8E%AE%E6%B5%B7%E9%82%8A%E8%B7%AF111%E8%99%9F",
@@ -1375,101 +1427,101 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E6%AD%A3%E5%B8%B8%E9%AE%AE%E8%82%89%E5%B0%8F%E7%B1%A0%E6%B9%AF%E5%8C%85%20%E7%A4%81%E6%BA%AA%E9%84%89%E5%BE%B7%E9%99%BD%E8%A1%971%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"小籠包 小籠湯包 湯包 三星蔥 豆漿 德陽街 車站 湯圍溝 溫泉 早餐" },
-  { name:"烏龜島咖啡・點心・伴手禮", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"烏龜島咖啡・點心・伴手禮", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"田野間的龜山島造型玻璃屋咖啡廳，提拉米蘇、肉桂捲與焦糖巴斯克必吃，還有招牌龜山餅伴手禮；10:00–18:00，公休見粉專，現場候位。",
     addr:"冬山鄉柯林一路 297 號", phone:"03-951-7227", platform:"Google 商家・現場候位",
     url:"https://www.google.com/maps/search/?api=1&query=%E7%83%8F%E9%BE%9C%E5%B3%B6%E5%92%96%E5%95%A1%20%E5%86%AC%E5%B1%B1%E9%84%89%E6%9F%AF%E6%9E%97%E4%B8%80%E8%B7%AF297%E8%99%9F",
     btn:"Google 商家・現場候位",
     kw:"甜點 咖啡 下午茶 提拉米蘇 肉桂捲 巴斯克 千層 龜山餅 伴手禮 玻璃屋 柯林" },
-  { name:"樹說，", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"樹說，", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"一週只開三天的隱藏版千層名店，日式焙茶千層被封宜蘭最強，還有可麗露與栗子瑪德蓮，店內有親人店貓；週六、週日、週一 13:00–18:00。",
     addr:"冬山鄉永興路一段 257 號", phone:"0919-147-165", platform:"Google 商家・現場候位",
     url:"https://www.google.com/maps/search/?api=1&query=%E6%A8%B9%E8%AA%AA%20%E5%86%AC%E5%B1%B1%E9%84%89%E6%B0%B8%E8%88%88%E8%B7%AF%E4%B8%80%E6%AE%B5257%E8%99%9F",
     btn:"Google 商家・現場候位",
     kw:"甜點 千層蛋糕 焙茶千層 檸檬千層 可麗露 瑪德蓮 咖啡 下午茶 永興路 貓" },
-  { name:"莢麵包", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"莢麵包", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"冬山香和路田野間的手工麵包店，招牌可蔥、吐司、貝果、可頌與肉桂捲，平日可提前一天 FB 預訂；13:00–18:00，週三、週日公休，週六與不定期店休見粉專。",
     addr:"冬山鄉香和路 269 號", phone:"03-959-5022", platform:"FB 預訂・現場購買",
     url:"https://www.facebook.com/pod.bakery/", btn:"FB 看出爐・預訂麵包",
     kw:"手工麵包 麵包 烘焙 甜點 可蔥 吐司 貝果 可頌 肉桂捲 司康 香和路 華德福" },
-  { name:"魏桑烘焙坊", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"魏桑烘焙坊", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"冬山路旁小小日式手工麵包店，自製肉桂醬、奶酥、紅豆與芋頭餡，招牌海鹽奶油卷、生吐司與貝果，13:30 後品項較齊；11:00–19:30，週五、週六公休，可用官方 LINE（@362pjhun）預留。",
     addr:"冬山鄉冬山路一段 1024 號", phone:"03-905-4086", platform:"IG 公告・LINE 預留",
     url:"https://www.instagram.com/weisang_bakery/", btn:"IG 看公告・預留麵包",
     kw:"手工麵包 麵包 烘焙 甜點 日式麵包 海鹽奶油卷 生吐司 貝果 肉桂捲 奶酥 紅豆 芋頭 布丁 冬山路" },
-  { name:"逸鄉村", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"逸鄉村", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"冬山總店手工麵包，招牌流淚吐司、爆漿饅頭、米唐與就是愛蔥，巷內有停車廣場；09:00–19:00，週四公休，可先電話預訂。",
     addr:"冬山鄉冬山路 102 巷 2 號", phone:"03-959-2808", platform:"官網・電話預訂",
     url:"https://www.yst.tw/", btn:"官網看品項・電話預訂",
     kw:"手工麵包 麵包 烘焙 甜點 流淚吐司 爆漿饅頭 米唐 就是愛蔥 吐司 饅頭 冬山路 車站" },
-  { name:"HÓLD PAN 手作烘焙", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"HÓLD PAN 手作烘焙", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"姊妹手作烘焙，店名諧音「好麵包」，冠軍紅豆冰淇淋阿曼與蜜蜜馬馬必買，可頌類酥脆香濃；多在下午 15:00 開賣，營業日不固定，出發前先看 IG 公告。",
     addr:"冬山鄉富英路 75 號", phone:"0916-319-744", platform:"IG 公告・預訂自取",
     url:"https://www.instagram.com/hold_pan/", btn:"IG 看營業公告・預訂",
     kw:"手工麵包 麵包 烘焙 甜點 手作烘焙 好麵包 紅豆冰淇淋阿曼 蜜蜜馬馬 可頌 阿曼 富英路 hold_pan" },
-  { name:"Ca'bow Pastry", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"Ca'bow Pastry", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"永安路甜點工作室，檸檬塔、磅蛋糕、曲奇與巧克力塔人氣高，現在以預約取貨為主、無內用；每週營業時間見粉專公告，先預訂再前往。",
     addr:"冬山鄉永安路 20 號", phone:"03-958-0001", platform:"IG 公告・預約取貨",
     url:"https://www.instagram.com/cabow_pastry/", btn:"IG 看公告・預約取貨",
     kw:"甜點 手工甜點 檸檬塔 磅蛋糕 曲奇 餅乾 巧克力塔 布朗尼 布丁 抹茶 永安路 cabow" },
-  { name:"聯全麻糬・羅東林場門市", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"聯全麻糬・羅東林場門市", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"手工甜點", icon:"cafe",
     desc:"40 年老字號手工麻糬，羅東林場對面門市，早冬米研磨米漿、手工搓揉拍摔，低糖不加香料，芋頭與焦糖口味受歡迎；09:00–18:00（週日到 19:00），可電話預購。",
     addr:"羅東鎮中正北路 173 號", phone:"03-954-3006", platform:"官網・電話預購",
     url:"https://www.lianchunmochi.com/", btn:"官網看品項・電話預購",
     kw:"麻糬 麻薯 手工麻糬 聯全 林場 中正北路 芋頭麻糬 伴手禮 預購" },
-  { name:"阿桶嬤糬・順安概念店", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"阿桶嬤糬・順安概念店", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"純米手工客家麻糬，白玉、烏龍茶與黑金麻糬現點現包，招牌紅茶米蕨餅，復古老宅可內用；週三至週日 11:00–17:00，週一、週二公休，賣完提早打烊，公休以粉專公告為準。",
     addr:"冬山鄉順安路 26 號", phone:"03-968-0822", platform:"Google 商家・現場購買",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%98%BF%E6%A1%B6%E5%AC%A4%E7%B3%AC%E3%83%BB%E9%A0%86%E5%AE%89%E6%A6%82%E5%BF%B5%E5%BA%97%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E5%86%AC%E5%B1%B1%E9%84%89%E9%A0%86%E5%AE%89%E8%B7%AF%2026%20%E8%99%9F", btn:"Google 商家・現場購買",
     kw:"麻糬 麻薯 手工麻糬 阿桶嬤糬 嬤糬 烏龍茶麻糬 黑金麻糬 紅茶米蕨餅 蕨餅 順安 客家麻糬" },
-  { name:"正宗李阿桶麻糬", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"正宗李阿桶麻糬", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"冬山老街純米手工麻糬，傳統客家嬤糬、烏龍茶包餡麻糬、蕨餅與包仔粿，每日現做、售完為止；09:00–17:00（週四、週五 10:00 開），週二、週三公休。",
     addr:"冬山鄉冬山路 173 號", phone:"03-959-0269", platform:"Google 商家・現場購買",
     url:"https://www.google.com/maps/search/?api=1&query=%E6%AD%A3%E5%AE%97%E6%9D%8E%E9%98%BF%E6%A1%B6%E9%BA%BB%E7%B3%AC%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E5%86%AC%E5%B1%B1%E9%84%89%E5%86%AC%E5%B1%B1%E8%B7%AF%20173%20%E8%99%9F", btn:"Google 商家・現場購買",
     kw:"麻糬 麻薯 手工麻糬 李阿桶 阿桶 嬤糬 烏龍茶麻糬 蕨餅 包仔粿 冬山老街 客家麻糬" },
-  { name:"小華村純米手作粿店", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"小華村純米手作粿店", town:"冬山鄉", townLabel:"冬山鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"冬山老街純米手作粿店，花生、芝麻、紅豆、芋頭與茶香麻糬餡多皮 Q，還有黑糖糕、草仔粿與蘿蔔糕；10:00–17:00，週一、週二公休。",
     addr:"冬山鄉冬山路 209 號", phone:"0989-836-377", platform:"Google 商家・現場購買",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%B0%8F%E8%8F%AF%E6%9D%91%E7%B4%94%E7%B1%B3%E6%89%8B%E4%BD%9C%E7%B2%BF%E5%BA%97%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E5%86%AC%E5%B1%B1%E9%84%89%E5%86%AC%E5%B1%B1%E8%B7%AF%20209%20%E8%99%9F", btn:"Google 商家・現場購買",
     kw:"麻糬 麻薯 手工麻糬 小華村 純米手作 粿 黑糖糕 草仔粿 蘿蔔糕 芋頭糕 茶香麻糬 冬山老街" },
-  { name:"游家麻糬米糕", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"游家麻糬米糕", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"手工甜點", icon:"cafe",
     desc:"宜蘭百年手工麻糬米糕，握壽司造型全台少見，古早味、抹茶紅豆與芋香芝麻，當天現做常提早售完，建議先電話預約；08:00–15:00，週一公休，夏季暫停販售。",
     addr:"宜蘭市新民路 92 號", phone:"0918-503-069", platform:"Google 商家・電話預約",
     url:"https://www.google.com/maps/search/?api=1&query=%E6%B8%B8%E5%AE%B6%E9%BA%BB%E7%B3%AC%E7%B1%B3%E7%B3%95%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E5%AE%9C%E8%98%AD%E5%B8%82%E6%96%B0%E6%B0%91%E8%B7%AF%2092%20%E8%99%9F", btn:"Google 商家・電話預約",
     kw:"麻糬 麻薯 手工麻糬 游家 麻糬米糕 米糕 百年老店 抹茶紅豆 芋香芝麻 新民路 預約" },
-  { name:"古意人養生米粿", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"古意人養生米粿", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"手工甜點", icon:"cafe",
     desc:"北館市場旁逾一甲子米粿老店，白胖胖花生麻糬 Q 彈不黏牙，還有紅龜粿、草仔粿手工現做；06:00–15:30，公休以店家公告為準。",
     addr:"宜蘭市康樂路 140 號", phone:"03-936-6238", platform:"Google 商家・現場購買",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%8F%A4%E6%84%8F%E4%BA%BA%E9%A4%8A%E7%94%9F%E7%B1%B3%E7%B2%BF%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E5%AE%9C%E8%98%AD%E5%B8%82%E5%BA%B7%E6%A8%82%E8%B7%AF%20140%20%E8%99%9F", btn:"Google 商家・現場購買",
     kw:"麻糬 麻薯 手工麻糬 古意人 米粿 養生米粿 紅龜粿 草仔粿 花生麻糬 北館市場 康樂路" },
-  { name:"李傳仁手工麻糬", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"李傳仁手工麻糬", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"礁溪現點現作手工麻糬，低糖多口味，草莓、芒果、榴槤大福季節限定，現包需等候；09:00–20:00，可 LINE 或電話預訂。",
     addr:"礁溪鄉礁溪路一段 312 號", phone:"03-928-4909", platform:"LINE 預訂・現場購買",
     url:"https://lin.ee/hOEq5vM", btn:"LINE 預訂麻糬",
     kw:"麻糬 麻薯 手工麻糬 李傳仁 大福 草莓大福 芒果大福 榴槤大福 現點現作 礁溪路" },
-  { name:"田中268 Café", town:"五結鄉", townLabel:"五結鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"田中268 Café", town:"五結鄉", townLabel:"五結鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"五結田中央的人氣甜點咖啡，哈密瓜優格戚風、巴斯克與千層蛋糕都精緻；週四至週日 12:00–16:30，出發前先確認營業日。",
     addr:"五結鄉復興五路 268 號", phone:"0938-882-331", platform:"Google 商家・現場候位",
     url:"https://www.google.com/maps/search/?api=1&query=%E7%94%B0%E4%B8%AD268%20Caf%C3%A9%20%E4%BA%94%E7%B5%90%E9%84%89%E5%BE%A9%E8%88%88%E4%BA%94%E8%B7%AF268%E8%99%9F",
     btn:"Google 商家・現場候位",
     kw:"甜點 咖啡 下午茶 戚風蛋糕 巴斯克 千層 布朗尼 復興五路 田中" },
-  { name:"花轟小姐・宜蘭店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"花轟小姐・宜蘭店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"手工甜點", icon:"cafe",
     desc:"宜蘭人氣戚風蛋糕專賣，當季水果戚風、抹茶千層與生乳捲都精緻，低甜度不膩口，生日蛋糕可預訂；11:00–18:00，不接受訂位、現場候位。",
     addr:"宜蘭市泰山路 285 號", phone:"03-936-6331", platform:"官網・電話訂蛋糕",
     url:"https://missfdessert.com/", btn:"官網看蛋糕・電話預訂",
     kw:"甜點 蛋糕 戚風蛋糕 水果蛋糕 千層 生乳捲 生日蛋糕 下午茶 咖啡 泰山路" },
-  { name:"小亀有 kakigori", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"小亀有 kakigori", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"手工甜點", icon:"cafe",
     desc:"宜蘭車站步行 3 分鐘的日式刨冰抹茶名店，小山園抹茶刨冰、銅鑼燒與焙茶巴斯克，抹茶控必收；11:00–18:00，週三公休，低消每人一品項。",
     addr:"宜蘭市康樂路 29 號", phone:"03-932-7335", platform:"Google 商家・現場候位",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%B0%8F%E4%BA%80%E6%9C%89%20kakigori%20%E5%AE%9C%E8%98%AD%E5%B8%82%E5%BA%B7%E6%A8%82%E8%B7%AF29%E8%99%9F",
     btn:"Google 商家・現場候位",
     kw:"甜點 刨冰 抹茶 小山園 銅鑼燒 巴斯克 甜湯 冰品 康樂路 車站 小龜有" },
-  { name:"花轟小姐・礁溪店", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"花轟小姐・礁溪店", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"花轟小姐礁溪門市，當季水果戚風、千層與生乳捲，泡湯後來份下午茶剛好，生日蛋糕可預訂取貨；11:00–18:00，現場候位。",
     addr:"礁溪鄉中山路一段 225 號", phone:"03-988-9331", platform:"官網・電話訂蛋糕",
     url:"https://missfdessert.com/", btn:"官網看蛋糕・電話預訂",
     kw:"甜點 蛋糕 戚風蛋糕 水果蛋糕 千層 生乳捲 生日蛋糕 下午茶 中山路 溫泉" },
-  { name:"戶室山日式刨冰", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"戶室山日式刨冰", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"礁溪高顏值日式刨冰專賣（原小戶室），抹茶脆脆布蕾刨冰與手工焦糖布丁必點，冰體綿密如雪；12:00–18:30，不定期店休見粉專，無訂位。",
     addr:"礁溪鄉礁溪路四段 95 號", phone:"0966-337-618", platform:"Google 商家・現場候位",
     url:"https://www.google.com/maps/search/?api=1&query=%E6%88%B6%E5%AE%A4%E5%B1%B1%E6%97%A5%E5%BC%8F%E5%88%A8%E5%86%B0%20%E7%A4%81%E6%BA%AA%E9%84%89%E7%A4%81%E6%BA%AA%E8%B7%AF%E5%9B%9B%E6%AE%B595%E8%99%9F",
@@ -1558,7 +1610,7 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E7%BE%85%E6%9D%B1%E6%96%87%E6%98%8C%E7%82%B8%E9%86%AC%E9%BA%B5%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E4%B8%AD%E8%8F%AF%E8%B7%AF126%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"麵店 炸醬麵 餛飩 餛飩湯 魚丸 細麵 拌麵 中華路 文昌" },
-  { name:"溫州大餛飩", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切小吃／餛飩／清粥", also:["麵店／拉麵"], icon:"heibaiqie",
+  { name:"溫州大餛飩", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切／清粥", also:["麵店／拉麵"], icon:"heibaiqie",
     desc:"羅東火車站旁開了幾十年的老店，招牌大餛飩滿版湯匙大小、肉餡扎實，配扁細麵與小菜剛剛好；10:00–15:00，有事才休。",
     addr:"羅東鎮站前路 58 號", phone:"03-955-2872", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E6%BA%AB%E5%B7%9E%E5%A4%A7%E9%A4%9B%E9%A3%A9%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E7%AB%99%E5%89%8D%E8%B7%AF58%E8%99%9F",
@@ -1695,7 +1747,7 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E5%90%83%E9%A6%99%E8%8C%84%E6%B1%81%E7%89%9B%E8%82%89%E9%BA%B5%20%E4%BA%94%E7%B5%90%E9%84%89%E4%BA%94%E7%B5%90%E8%B7%AF%E4%BA%8C%E6%AE%B5%20362%20%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"麵店 牛肉麵 吃香 茄汁 炸豬排麵 水餃 五結路 老店" },
-  { name:"火生餛飩麵店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切小吃／餛飩／清粥", also:["麵店／拉麵"], icon:"heibaiqie",
+  { name:"火生餛飩麵店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切／清粥", also:["麵店／拉麵"], icon:"heibaiqie",
     desc:"神農路無招牌 50 年老麵店，麻醬乾麵配豬骨餛飩湯，再切幾樣黑白切小菜；10:00–21:00，週二、週三公休。",
     addr:"宜蘭市神農路二段 3 號", phone:"03-935-8140", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E7%81%AB%E7%94%9F%E9%A4%9B%E9%A3%A9%E9%BA%B5%E5%BA%97%20%E5%AE%9C%E8%98%AD%E5%B8%82%E7%A5%9E%E8%BE%B2%E8%B7%AF%E4%BA%8C%E6%AE%B53%E8%99%9F",
@@ -2704,73 +2756,73 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E7%87%94%E7%A4%81%E6%BA%AA%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E7%A4%81%E6%BA%AA%E9%84%89%E6%BA%AB%E6%B3%89%E8%B7%AF%2085%20%E8%99%9F",
     btn:"Google 商家・電話訂位",
     kw:"吃到飽 壽喜燒 火鍋 和牛 哈根達斯 溫泉路 三燔 晶泉丰旅" },
-  { name:"張秀雄米苔目", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"張秀雄米苔目", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"羅東在地人早餐老店，清晨五點半開賣，古早味米苔目配宜蘭粉腸、嘴邊肉等黑白切，招牌粉腸必點；05:30–12:30，賣完提早收。",
     addr:"羅東鎮天津路 5-9 號", phone:"03-954-7533", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%BC%B5%E7%A7%80%E9%9B%84%E7%B1%B3%E8%8B%94%E7%9B%AE%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E5%A4%A9%E6%B4%A5%E8%B7%AF5-9%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 米苔目 粉腸 嘴邊肉 梅花肉 鯊魚煙 三層肉 肝連 早餐 天津路 公園" },
-  { name:"長春小吃店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"長春小吃店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"民生市場巷弄裡 60 年老店，香菇粥、米粉湯配現切黑白切滷味，平價古早味；05:00–18:00。",
     addr:"羅東鎮長春路 26 巷 1 號", phone:"03-956-6613", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%95%B7%E6%98%A5%E5%B0%8F%E5%90%83%E5%BA%97%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E9%95%B7%E6%98%A5%E8%B7%AF26%E5%B7%B71%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 香菇粥 米粉湯 滷味 民生市場 夜市 長春路 早餐 老店" },
-  { name:"清香小吃", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"清香小吃", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"在地老饕私藏的海鮮黑白切，現撈海產請老闆配盤，雞肝、花枝、生腸都新鮮，油雞也受歡迎；11:00–13:30、16:30–20:30，建議先電話訂位。",
     addr:"羅東鎮中華路 21 號", phone:"03-956-9017", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E6%B8%85%E9%A6%99%E5%B0%8F%E5%90%83%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E4%B8%AD%E8%8F%AF%E8%B7%AF21%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 海鮮 熱炒 現撈 油雞 雞肝 花枝 生腸 鯊魚煙 中華路" },
-  { name:"雞肉亮黑白切", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"雞肉亮黑白切", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"羅東夜市旁宵夜場，文蔥雞、口水雞配雞油拌飯，再切幾盤黑白切下酒剛好；17:30–01:00，週三公休。",
     addr:"羅東鎮中山路三段 83 號", phone:"0933-773-557", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%9B%9E%E8%82%89%E4%BA%AE%E9%BB%91%E7%99%BD%E5%88%87%20%E7%BE%85%E6%9D%B1%E9%8E%AE%E4%B8%AD%E5%B1%B1%E8%B7%AF%E4%B8%89%E6%AE%B583%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 宵夜 文蔥雞 口水雞 雞肉飯 滷肉飯 切仔麵 中山路 夜市" },
-  { name:"黑白切麵店（五結）", town:"五結鄉", townLabel:"五結鄉", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"黑白切麵店（五結）", town:"五結鄉", townLabel:"五結鄉", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"五結巷弄裡的切仔麵配黑白切小菜，平價老味道；營業時間以店家公告為準，建議先來電確認。",
     addr:"五結鄉五結路二段 219 巷 35 弄 1 號", phone:"03-960-4659", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%BB%91%E7%99%BD%E5%88%87%E9%BA%B5%E5%BA%97%20%E4%BA%94%E7%B5%90%E9%84%89%E4%BA%94%E7%B5%90%E8%B7%AF%E4%BA%8C%E6%AE%B5219%E5%B7%B735%E5%BC%841%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 切仔麵 五結路 麵店 小菜 五結黑白切" },
-  { name:"正雄小吃部（阿皃）", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"正雄小吃部（阿皃）", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"傳承三代近百年黑白切老店，煙燻三層肉、燻鴨、粉腸配米粉炒淋番椒仔醬；10:00–17:00，週三公休，賣完提早打烊。",
     addr:"宜蘭市文昌路 5 號", phone:"03-935-1159", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E6%AD%A3%E9%9B%84%E5%B0%8F%E5%90%83%E9%83%A8%20%E5%AE%9C%E8%98%AD%E5%B8%82%E6%96%87%E6%98%8C%E8%B7%AF5%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 米粉炒 煙燻 三層肉 燻鴨 粉腸 豬頭肉 文昌路 百年老店 阿皃" },
-  { name:"阿皃傳承美食", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"阿皃傳承美食", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"與正雄同源傳承四代，煙燻黑白切、粉腸、米粉炒與切仔麵，特製沾醬是靈魂；10:00–15:30，週日公休。",
     addr:"宜蘭市文昌路 13 號", phone:"03-931-3917", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%98%BF%E7%9A%83%E5%82%B3%E6%89%BF%E7%BE%8E%E9%A3%9F%20%E5%AE%9C%E8%98%AD%E5%B8%82%E6%96%87%E6%98%8C%E8%B7%AF13%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 米粉炒 煙燻 粉腸 切仔麵 燻鴨 五花肉 文昌路 阿皃" },
-  { name:"四海居小吃部", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"四海居小吃部", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"北館市場內三代老店，西魯肉、卜肉、鯊魚煙與整排黑白切，白菜滷每日限量；09:30–14:00，週一公休，晚來小菜容易賣完。",
     addr:"宜蘭市康樂路 137 巷 9 號", phone:"03-936-8098", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%9B%9B%E6%B5%B7%E5%B1%85%E5%B0%8F%E5%90%83%E9%83%A8%20%E5%AE%9C%E8%98%AD%E5%B8%82%E5%BA%B7%E6%A8%82%E8%B7%AF137%E5%B7%B79%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 西魯肉 卜肉 鯊魚煙 粉腸 粉肝 白菜滷 北館市場 康樂路" },
-  { name:"廣品小吃", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"廣品小吃", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"宜蘭酒廠旁 50 年老店，黑白切小菜多樣，粉肝、五花肉、鯊魚煙配麻醬麵、大腸湯；07:00–14:00。",
     addr:"宜蘭市武營街 92 號", phone:"03-936-2580", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%BB%A3%E5%93%81%E5%B0%8F%E5%90%83%20%E5%AE%9C%E8%98%AD%E5%B8%82%E6%AD%A6%E7%87%9F%E8%A1%9792%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 麻醬麵 大腸湯 滷肉飯 切仔麵 粉肝 鯊魚煙 武營街 酒廠" },
-  { name:"城隍廟口切仔麵店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"城隍廟口切仔麵店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"城隍廟口老麵攤，切仔麵淋桔紅醬配現切黑白切，松坂肉拼盤是老饕吃法；06:00–12:00，週二公休。",
     addr:"宜蘭市城隍街 27 號", phone:"03-935-4018", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%9F%8E%E9%9A%8D%E5%BB%9F%E5%8F%A3%E5%88%87%E4%BB%94%E9%BA%B5%E5%BA%97%20%E5%AE%9C%E8%98%AD%E5%B8%82%E5%9F%8E%E9%9A%8D%E8%A1%9727%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 切仔麵 松坂肉 豬腸 鴨腸 城隍廟 城隍街 早餐" },
-  { name:"阿英小吃部", town:"蘇澳鎮", townLabel:"蘇澳鎮", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"阿英小吃部", town:"蘇澳鎮", townLabel:"蘇澳鎮", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"蘇澳火車站旁老字號，招牌綜合煙燻魚雜（魚蛋、魟魚肚、鯊魚煙、曼波魚皮）配黑白切與麵食；08:30–16:30。",
     addr:"蘇澳鎮蘇南路 47 號", phone:"03-996-2018", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%98%BF%E8%8B%B1%E5%B0%8F%E5%90%83%E9%83%A8%20%E8%98%87%E6%BE%B3%E9%8E%AE%E8%98%87%E5%8D%97%E8%B7%AF47%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 魚雜 鯊魚煙 曼波魚 煙燻 蘇澳車站 蘇南路" },
-  { name:"阿暖魚雜", town:"蘇澳鎮", townLabel:"蘇澳鎮", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"阿暖魚雜", town:"蘇澳鎮", townLabel:"蘇澳鎮", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"蘇澳中山路魚雜鵝肉老店，煙燻魚雜、鵝肉切盤與黑白切，配鵝油飯剛好；11:00–15:00、17:00–21:00，週四公休。",
     addr:"蘇澳鎮中山路一段 99 號", phone:"03-995-2502", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%98%BF%E6%9A%96%E9%AD%9A%E9%9B%9C%20%E8%98%87%E6%BE%B3%E9%8E%AE%E4%B8%AD%E5%B1%B1%E8%B7%AF%E4%B8%80%E6%AE%B599%E8%99%9F",
@@ -2961,72 +3013,72 @@ var RESTAURANTS = [
     addr:"礁溪鄉礁溪路五段 51、53 號 1、2 樓", phone:"03-987-4535", platform:"官網・APP 訂餐",
     url:"https://www.mos.com.tw/index.aspx", btn:"官網看菜單／APP 訂餐",
     kw:"摩斯漢堡 MOS BURGER 魔絲漢堡 米漢堡 礁溪路 溫泉 冰紅茶 早餐" },
-  { name:"必勝客・羅東中正店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"必勝客・羅東中正店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"披薩", icon:"pizza",
     desc:"中正南路必勝客，外帶買大送大、外送都可，官網或 PK APP 先訂、到店取餐免等；營業時間以官網門市公告為準。",
     addr:"羅東鎮中正南路 67 號", phone:"03-955-3698", platform:"官網線上訂購",
     url:"https://www.pizzahut.com.tw/", btn:"官網訂披薩",
     kw:"披薩 pizza 必勝客 Pizza Hut 外帶 外送 買大送大 中正南路" },
-  { name:"必勝客・羅東外送店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"必勝客・羅東外送店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"披薩", icon:"pizza",
     desc:"興東路必勝客外送店，披薩、烤雞與副食官網下單外送到家，也可外帶自取；營業時間以官網門市公告為準。",
     addr:"羅東鎮興東路 107 號", phone:"03-954-8833", platform:"官網線上訂購",
     url:"https://www.pizzahut.com.tw/", btn:"官網訂披薩",
     kw:"披薩 pizza 必勝客 Pizza Hut 外送 外帶 興東路 烤雞" },
-  { name:"必勝客・羅東維揚店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"必勝客・羅東維揚店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"披薩", icon:"pizza",
     desc:"中山路四段的必勝客，維揚一帶外帶、外送都方便，官網訂購依送達地址自動分配門市；11:00–21:00。",
     addr:"羅東鎮中山路四段 311 號", phone:"03-951-0311", platform:"官網線上訂購",
     url:"https://www.pizzahut.com.tw/", btn:"官網訂披薩",
     kw:"披薩 pizza 必勝客 Pizza Hut 外帶 外送 維揚 中山路" },
-  { name:"達美樂・羅東興東南路店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"達美樂・羅東興東南路店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"披薩", icon:"pizza",
     desc:"興東南路達美樂（原羅東中正店搬來現址），外帶大披薩常有優惠，官網下單自取或外送；週五週六營業到 22:00。",
     addr:"羅東鎮興東南路 151 號", phone:"03-954-1622", platform:"官網線上訂購",
     url:"https://www.dominos.com.tw/store/yilan-county-luo-dong-xing-dong-south-road-82969", btn:"官網訂披薩",
     kw:"披薩 pizza 達美樂 Domino 外帶 外送 買大送大 興東南路 烤雞翅" },
-  { name:"拿坡里披薩炸雞・羅東店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"拿坡里披薩炸雞・羅東店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"披薩", icon:"pizza",
     desc:"公正路拿坡里，披薩配噴汁炸雞是招牌，內用、外帶、外送都有；11:00–21:30，官網或電話先訂免等。",
     addr:"羅東鎮公正路 250-2 號", phone:"03-956-0058", platform:"官網線上訂購",
     url:"https://www.0800076666.com.tw/", btn:"官網訂披薩炸雞",
     kw:"披薩 pizza 拿坡里 Napoli 炸雞 烤雞 蛋塔 公正路 外帶 外送" },
-  { name:"靜候披薩｜柴燒窯烤", town:"五結鄉", townLabel:"五結鄉", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"靜候披薩｜柴燒窯烤", town:"五結鄉", townLabel:"五結鄉", cuisine:"披薩", icon:"pizza",
     desc:"中興文創園區對面巷子裡的龍眼木柴燒窯烤蔬食披薩，全素、蛋奶素、五辛素都有，玻璃屋裡看得到窯；11:00–19:00（週末到 20:00），週三公休。",
     addr:"五結鄉中興路三段 256 巷 6-24 號", phone:"03-965-8887", platform:"線上點餐・電話預訂",
     url:"https://shop.ichefpos.com/store/Sksbu89Q/ordering", btn:"線上點餐／預訂",
     kw:"披薩 pizza 窯烤 柴燒 蔬食 素食 中興文創 手工披薩 靜候" },
-  { name:"必勝客・宜蘭中山店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"必勝客・宜蘭中山店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"披薩", icon:"pizza",
     desc:"中山路三段必勝客，火車站一帶外帶、外送都方便，官網或 PK APP 先訂免等；營業時間以官網門市公告為準。",
     addr:"宜蘭市中山路三段 171 號 1 樓", phone:"03-933-0958", platform:"官網線上訂購",
     url:"https://www.pizzahut.com.tw/", btn:"官網訂披薩",
     kw:"披薩 pizza 必勝客 Pizza Hut 外帶 外送 中山路 車站" },
-  { name:"必勝客・宜蘭外送店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"必勝客・宜蘭外送店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"披薩", icon:"pizza",
     desc:"神農路必勝客外送店，披薩與副食官網下單送到家，也可外帶自取；11:00–21:00，實際以官網門市公告為準。",
     addr:"宜蘭市神農路一段 150 號", phone:"03-935-5151", platform:"官網線上訂購",
     url:"https://www.pizzahut.com.tw/", btn:"官網訂披薩",
     kw:"披薩 pizza 必勝客 Pizza Hut 外送 外帶 神農路" },
-  { name:"達美樂・宜蘭中山店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"達美樂・宜蘭中山店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"披薩", icon:"pizza",
     desc:"中山路三段達美樂，外帶大披薩常有優惠，官網下單自取或外送；營業時間以官網門市公告為準。",
     addr:"宜蘭市中山路三段 181 號 1 樓", phone:"03-936-1100", platform:"官網線上訂購",
     url:"https://www.dominos.com.tw/", btn:"官網訂披薩",
     kw:"披薩 pizza 達美樂 Domino 外帶 外送 買大送大 中山路" },
-  { name:"拿坡里披薩炸雞・宜蘭店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"拿坡里披薩炸雞・宜蘭店", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"披薩", icon:"pizza",
     desc:"中山路三段拿坡里，披薩配炸雞、烤雞與蛋塔，內用、外帶、外送都有；11:00–21:00，官網或電話先訂。",
     addr:"宜蘭市中山路三段 173 號", phone:"03-936-1608", platform:"官網線上訂購",
     url:"https://www.0800076666.com.tw/", btn:"官網訂披薩炸雞",
     kw:"披薩 pizza 拿坡里 Napoli 炸雞 烤雞 蛋塔 中山路 外帶 外送" },
-  { name:"TAVOLA pizzeria 手工義式披薩", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"TAVOLA pizzeria 手工義式披薩", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"披薩", icon:"pizza",
     desc:"縣政西路手工義式披薩，麵糰、醬汁、甜點都自製，瑪格麗特與海鮮披薩受歡迎，寵物友善；午晚餐時段營業，週三、週四公休，建議先電話訂位。",
     addr:"宜蘭市縣政西路 81 號", phone:"03-925-6300", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=TAVOLA%20pizzeria%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E5%AE%9C%E8%98%AD%E5%B8%82%E7%B8%A3%E6%94%BF%E8%A5%BF%E8%B7%AF%2081%20%E8%99%9F", btn:"Google 商家・電話訂位",
     kw:"披薩 pizza 手工披薩 義式 瑪格麗特 縣政西路 寵物友善 TAVOLA" },
-  { name:"必勝客・宜蘭蘇澳店", town:"蘇澳鎮", townLabel:"蘇澳鎮", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"必勝客・宜蘭蘇澳店", town:"蘇澳鎮", townLabel:"蘇澳鎮", cuisine:"披薩", icon:"pizza",
     desc:"蘇澳中山路必勝客，外帶、外送都可，官網訂購依送達地址自動分配門市；11:00–21:00。",
     addr:"蘇澳鎮中山路一段 139 號", phone:"03-996-5600", platform:"官網線上訂購",
     url:"https://www.pizzahut.com.tw/", btn:"官網訂披薩",
     kw:"披薩 pizza 必勝客 Pizza Hut 外帶 外送 蘇澳 中山路" },
-  { name:"必勝客・宜蘭礁溪店", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"必勝客・宜蘭礁溪店", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"披薩", icon:"pizza",
     desc:"礁溪路六段必勝客，溫泉區外帶、外送都方便，官網或 PK APP 先訂；營業時間以官網門市公告為準。",
     addr:"礁溪鄉礁溪路六段 166 號", phone:"03-987-0000", platform:"官網線上訂購",
     url:"https://www.pizzahut.com.tw/", btn:"官網訂披薩",
     kw:"披薩 pizza 必勝客 Pizza Hut 外帶 外送 礁溪路 溫泉" },
-  { name:"MIMI 手工披薩", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"PIZZA／披薩", icon:"pizza",
+  { name:"MIMI 手工披薩", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"披薩", icon:"pizza",
     desc:"現址礁溪溫泉路的手工披薩專賣店，薄餅牽絲起司與炸雞受歡迎，還能預約披薩 DIY；週二公休，現作需等，建議先電話預訂。",
     addr:"礁溪鄉溫泉路 85 號", phone:"0919-099-419", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=MIMI%20%E6%89%8B%E5%B7%A5%E6%8A%AB%E8%96%A9%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E7%A4%81%E6%BA%AA%E9%84%89%E6%BA%AB%E6%B3%89%E8%B7%AF%2085%20%E8%99%9F", btn:"Google 商家・電話預訂",
@@ -3041,7 +3093,7 @@ var RESTAURANTS = [
     addr:"五結鄉五結路三段 745 號", phone:"03-955-8976", platform:"LINE 預訂・電話預訂",
     url:"https://page.line.me/648yitar", btn:"LINE 預訂／看公告",
     kw:"燒餅 碳烤燒餅 五結碳烤燒餅店 五結阿賢碳烤燒餅 阿賢 小蔥餅 高麗菜餅 韭菜餅 鮮肉餅 五結路" },
-  { name:"阿嬤ㄟ肉粽", town:"蘇澳鎮", townLabel:"蘇澳鎮・南方澳", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"阿嬤ㄟ肉粽", town:"蘇澳鎮", townLabel:"蘇澳鎮・南方澳", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"南方澳進安宮斜對面的海鮮小吃，招牌小卷米粉、海鮮粥與鮮魚湯，鯊魚煙、三色蛋、涼拌魚皮等黑白切小菜也受歡迎；08:00–19:00，週五公休。",
     addr:"蘇澳鎮江夏路 48 號", phone:"03-996-6605", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%98%BF%E5%AC%A4%E3%84%9F%E8%82%89%E7%B2%BD%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E8%98%87%E6%BE%B3%E9%8E%AE%E6%B1%9F%E5%A4%8F%E8%B7%AF%2048%20%E8%99%9F", btn:"Google 商家・電話預訂",
@@ -3130,67 +3182,67 @@ var RESTAURANTS = [
     url:"https://inline.app/booking/-N_Xz6V3WNp3IzJbg4dc:inline-live-3/-N_Xz6gR-E88hTdYq3L1",
     btn:"inline 線上訂位",
     kw:"鐵板燒 無菜單料理 礁心 溫泉路 預約制 inline 套餐" },
-  { name:"燕山清粥店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"燕山清粥店", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"羅東近 60 年清粥小菜老店，生米現煮清粥粒粒分明，滷豆腐、菜脯蛋、小腸配獨門沾醬，越晚越熱鬧；16:00–01:00，公休日以店家公告為準。",
     addr:"羅東鎮民權路 16 號", phone:"03-957-2573", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E7%87%95%E5%B1%B1%E6%B8%85%E7%B2%A5%E5%BA%97%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E7%BE%85%E6%9D%B1%E9%8E%AE%E6%B0%91%E6%AC%8A%E8%B7%AF%2016%20%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 清粥 清粥小菜 宵夜 老店 民權路 滷豆腐 菜脯蛋 深夜食堂" },
-  { name:"金三角清粥小菜", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"金三角清粥小菜", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"羅東中山路 20 多年清粥小菜，除了清粥還有地瓜粥、瓜仔肉粥與瓜仔肉飯，近 20 種小菜含在地鴨賞、滷大腸、爌肉；17:00–00:00。",
     addr:"羅東鎮中山路三段 107 號", phone:"03-956-3477", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%87%91%E4%B8%89%E8%A7%92%E6%B8%85%E7%B2%A5%E5%B0%8F%E8%8F%9C%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E7%BE%85%E6%9D%B1%E9%8E%AE%E4%B8%AD%E5%B1%B1%E8%B7%AF%E4%B8%89%E6%AE%B5%20107%20%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 清粥 清粥小菜 宵夜 中山路 地瓜粥 瓜仔肉 鴨賞 滷大腸" },
-  { name:"阿束社清粥小菜", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"阿束社清粥小菜", town:"羅東鎮", townLabel:"羅東鎮", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"傳承三代 60 年清粥老店（現招牌「中山路清粥」），生米悶煮稀飯配媽媽味家常小菜，中正與中山路口；17:00–00:00。",
     addr:"羅東鎮中山路三段 150 號", phone:"", platform:"Google 商家・看位置",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%98%BF%E6%9D%9F%E7%A4%BE%E6%B8%85%E7%B2%A5%E5%B0%8F%E8%8F%9C%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E7%BE%85%E6%9D%B1%E9%8E%AE%E4%B8%AD%E5%B1%B1%E8%B7%AF%E4%B8%89%E6%AE%B5%20150%20%E8%99%9F",
     btn:"Google 商家・看位置",
     kw:"黑白切 清粥 清粥小菜 阿束社 阿束舍 中山路清粥 宵夜 老店 家常菜" },
-  { name:"三飽霸清粥小菜", town:"冬山鄉", townLabel:"冬山鄉・南興", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"三飽霸清粥小菜", town:"冬山鄉", townLabel:"冬山鄉・南興", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"冬山南興村清粥小菜，家常小菜清爽不油膩、荷包蛋現煎，還有熱湯暖胃，環境乾淨；週一至五 10:30–13:00、16:30–20:30，週六公休（以店家公告為準）。",
     addr:"冬山鄉冬山路一段 872-1 號", phone:"0930-013-501", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E9%A3%BD%E9%9C%B8%E6%B8%85%E7%B2%A5%E5%B0%8F%E8%8F%9C%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E5%86%AC%E5%B1%B1%E9%84%89%E5%86%AC%E5%B1%B1%E8%B7%AF%E4%B8%80%E6%AE%B5%20872-1%20%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 清粥 清粥小菜 冬山路 南興 家常菜 荷包蛋 宵夜" },
-  { name:"明日清粥", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"明日清粥", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"宜蘭市北門近 50 年清粥自助餐，老夫妻經營、銅板價天天換菜色，在地人平價早午餐；05:30–14:00，週日公休。",
     addr:"宜蘭市舊城北路 142 號", phone:"03-936-0338", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E6%98%8E%E6%97%A5%E6%B8%85%E7%B2%A5%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E5%AE%9C%E8%98%AD%E5%B8%82%E8%88%8A%E5%9F%8E%E5%8C%97%E8%B7%AF%20142%20%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 清粥 清粥小菜 自助餐 北門 舊城北路 早午餐 老店 銅板價" },
-  { name:"金鳳清粥自助餐", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"金鳳清粥自助餐", town:"宜蘭市", townLabel:"宜蘭市", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"宜蘭市舊城北路清粥自助餐，清粥配家常小菜與白飯，從早餐賣到下午；05:00–17:00，週日公休（週六營業以店家公告為準）。",
     addr:"宜蘭市舊城北路 12 號", phone:"03-931-4087", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%87%91%E9%B3%B3%E6%B8%85%E7%B2%A5%E8%87%AA%E5%8A%A9%E9%A4%90%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E5%AE%9C%E8%98%AD%E5%B8%82%E8%88%8A%E5%9F%8E%E5%8C%97%E8%B7%AF%2012%20%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 清粥 清粥小菜 自助餐 舊城北路 早餐 家常菜" },
-  { name:"淑蓮清粥店", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"淑蓮清粥店", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"礁溪火車站前在地老店，白粥、白飯、滷肉飯配自助式小菜，蔬菜、蛋類、肉類銅板價，點滿一桌也便宜；10:00–19:00（售完為止），週五、六公休。",
     addr:"礁溪鄉溫泉路 27 號", phone:"03-988-3666", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E6%B7%91%E8%93%AE%E6%B8%85%E7%B2%A5%E5%BA%97%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E7%A4%81%E6%BA%AA%E9%84%89%E6%BA%AB%E6%B3%89%E8%B7%AF%2027%20%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 清粥 清粥小菜 溫泉路 火車站 銅板價 滷肉飯 在地老店" },
-  { name:"老將自助餐", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"黑白切小吃／餛飩／清粥", icon:"heibaiqie",
+  { name:"老將自助餐", town:"礁溪鄉", townLabel:"礁溪鄉", cuisine:"黑白切／清粥", icon:"heibaiqie",
     desc:"礁溪深夜自助餐，清粥小菜、滷肉飯、焢肉飯熱菜現炒不間斷供應到天亮，附免費停車場；17:00–05:00，週三公休。",
     addr:"礁溪鄉礁溪路二段 128 號", phone:"03-928-6230", platform:"Google 商家・電話預訂",
     url:"https://www.google.com/maps/search/?api=1&query=%E8%80%81%E5%B0%87%E8%87%AA%E5%8A%A9%E9%A4%90%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E7%A4%81%E6%BA%AA%E9%84%89%E7%A4%81%E6%BA%AA%E8%B7%AF%E4%BA%8C%E6%AE%B5%20128%20%E8%99%9F",
     btn:"Google 商家・電話預訂",
     kw:"黑白切 清粥 清粥小菜 自助餐 宵夜 礁溪路 滷肉飯 焢肉飯 停車場 深夜" },
-  { name:"味珍香卜肉店", town:"三星鄉", townLabel:"三星鄉", cuisine:"特色台菜／合菜", icon:"taiwan",
+  { name:"味珍香卜肉店", town:"三星鄉", townLabel:"三星鄉", cuisine:"特色合菜", icon:"taiwan",
     desc:"三星天送埤八十年卜肉老店，豬里肌裹天婦羅麵糊炸得外酥內軟，沾胡椒鹽最對味，酸辣湯與炒麵也必點；10:00–17:30，週二、週五公休。",
     addr:"三星鄉三星路七段 305 號", phone:"03-989-2960", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%91%B3%E7%8F%8D%E9%A6%99%E5%8D%9C%E8%82%89%E5%BA%97%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E4%B8%83%E6%AE%B5%20305%20%E8%99%9F",
     btn:"Google 商家・電話訂位",
     kw:"卜肉 味珍香 天送埤 酸辣湯 炒麵 三星蔥 合菜 熱炒 三星路" },
-  { name:"福美卜肉（福美田園餐廳）", town:"三星鄉", townLabel:"三星鄉", cuisine:"特色台菜／合菜", icon:"taiwan",
+  { name:"福美卜肉（福美田園餐廳）", town:"三星鄉", townLabel:"三星鄉", cuisine:"特色合菜", icon:"taiwan",
     desc:"天送埤田園餐廳，招牌卜肉外酥裡嫩，整把三星蔥入菜是別處吃不到的特色，紅色大圓桌適合全家聚餐合菜；11:00–14:00、17:00–19:00。",
     addr:"三星鄉三星路七段 258 號", phone:"03-989-2522", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=%E7%A6%8F%E7%BE%8E%E5%8D%9C%E8%82%89%EF%BC%88%E7%A6%8F%E7%BE%8E%E7%94%B0%E5%9C%92%E9%A4%90%E5%BB%B3%EF%BC%89%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E4%B8%83%E6%AE%B5%20258%20%E8%99%9F",
     btn:"Google 商家・電話訂位",
     kw:"卜肉 福美 田園餐廳 天送埤 三星蔥 合菜 聚餐 糕渣 鴨賞 三星路" },
-  { name:"尚獎料理", town:"三星鄉", townLabel:"三星鄉", cuisine:"特色台菜／合菜", icon:"taiwan",
+  { name:"尚獎料理", town:"三星鄉", townLabel:"三星鄉", cuisine:"特色合菜", icon:"taiwan",
     desc:"三星市區三星蔥特色料理專門店，蔥燒醉豆腐、蔥蒜鑲中卷、卜肉與西魯肉都是招牌，不知點什麼可請店家依預算搭配；11:00–14:00、17:00–20:00。",
     addr:"三星鄉三星路四段 372 號", phone:"03-989-1500", platform:"Google 商家・電話訂位",
     url:"https://www.google.com/maps/search/?api=1&query=%E5%B0%9A%E7%8D%8E%E6%96%99%E7%90%86%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E5%9B%9B%E6%AE%B5%20372%20%E8%99%9F",
@@ -3226,13 +3278,13 @@ var RESTAURANTS = [
     url:"https://www.google.com/maps/search/?api=1&query=546%E5%A4%A7%E6%B4%B2%E8%80%81%E5%AE%85%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%8A%E5%B0%87%E8%B7%AF%E4%BA%8C%E6%AE%B5%20546%20%E8%99%9F",
     btn:"Google 商家・電話訂位",
     kw:"早午餐 546大洲老宅 老宅 輕食 小火鍋 咖啡 甜點 上將路" },
-  { name:"MASLOW CAFE", town:"三星鄉", townLabel:"三星鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"MASLOW CAFE", town:"三星鄉", townLabel:"三星鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"百年紅磚老厝改造的咖啡館，自家烘焙手沖咖啡、天然酵母麵包，流心巴斯克與千層蛋糕被推爆；10:30–17:50，現場候位。",
     addr:"三星鄉上將路二段 433 巷 17 弄 12 號", phone:"03-953-4160", platform:"Google 商家・現場候位",
     url:"https://www.google.com/maps/search/?api=1&query=MASLOW%20CAFE%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%8A%E5%B0%87%E8%B7%AF%E4%BA%8C%E6%AE%B5%20433%20%E5%B7%B7%2017%20%E5%BC%84%2012%20%E8%99%9F",
     btn:"Google 商家・現場候位",
     kw:"咖啡甜點 MASLOW 手沖咖啡 巴斯克 千層蛋糕 麵包 老厝 上將路 下午茶" },
-  { name:"露露咖啡 Lulu Coffee", town:"三星鄉", townLabel:"三星鄉", cuisine:"手工甜點／麵包／麻糬／咖啡", icon:"cafe",
+  { name:"露露咖啡 Lulu Coffee", town:"三星鄉", townLabel:"三星鄉", cuisine:"手工甜點", icon:"cafe",
     desc:"三星路旁質感咖啡館，簡餐、甜點與下午茶都有，招牌蝦蝦飯團與小魚乾拌麵受歡迎，停車方便；10:00–17:00，週二公休，週末連假不接受訂位。",
     addr:"三星鄉三星路四段 369 號", phone:"03-989-3088", platform:"Google 商家・現場候位",
     url:"https://www.google.com/maps/search/?api=1&query=%E9%9C%B2%E9%9C%B2%E5%92%96%E5%95%A1%20Lulu%20Coffee%20%E5%AE%9C%E8%98%AD%E7%B8%A3%E4%B8%89%E6%98%9F%E9%84%89%E4%B8%89%E6%98%9F%E8%B7%AF%E5%9B%9B%E6%AE%B5%20369%20%E8%99%9F",
@@ -4212,8 +4264,12 @@ RESTAURANTS.forEach(function(r){ r.social = SHOP_SOCIAL[r.name + "|" + r.addr] |
   // 每週檢查商家時一併更新這份清單（shop 必須與店家清單的店名完全一致，點泡泡才找得到那家）。
   // end 為 null 表示售完為止，播報到開始後 21 天為止（不顯示假的結束日）。
   var PROMOS = [
+    { shop:"來來牛排館・宜蘭站前店", short:"來來牛排宜蘭站前店", tag:"12/17新開幕",
+      text:"排隊名店進站了：<b>12/17</b> 在宜蘭市金東購物商場開幕，蒜酥牛排、香菜吃法與脆皮雞排，訂位看粉專公告",
+      start:"2026-12-17", end:null,
+      url:"https://money.udn.com/money/story/122328/9923108" },
     { shop:"夏慕尼新香榭鐵板燒・宜蘭新月店", short:"夏慕尼宜蘭新月店", tag:"新開幕・限定套餐",
-      text:"新月廣場 4F 新開幕，開幕限定<b>日本 F1 國產牛紐約客套餐</b>單人特惠 <b>1,280 元</b>（加 10% 服務費，限量售完為止）",
+      text:"新月廣場 4F 預計 12/15 開幕，開幕限定<b>日本 F1 國產牛紐約客套餐</b>單人特惠 <b>1,280 元</b>（加 10% 服務費，限量售完為止；聖誕只賣單人套餐）",
       start:"2026-12-15", end:"2026-12-31",
       url:"https://udn.com/news/story/7270/9899314" },
     { shop:"石二鍋・宜蘭萬家福店", short:"石二鍋宜蘭萬家福店", tag:"特價・贈菜",
@@ -4303,7 +4359,16 @@ function promoLabel(p){
 
 var TOWNS = ["全部","羅東鎮","冬山鄉","五結鄉","宜蘭市","員山鄉","蘇澳鎮","壯圍鄉","三星鄉","礁溪鄉"];
 var TOWN_PRIORITY = { "羅東鎮":0, "冬山鄉":1, "五結鄉":2, "宜蘭市":3, "員山鄉":4, "蘇澳鎮":5, "壯圍鄉":6, "三星鄉":7, "礁溪鄉":8 };
-var CUISINES = ["全部","火鍋","牛排／燒肉","鐵板燒","吃到飽","特色台菜／合菜","無菜單料理","定食","早午餐","壽司／日本料理","便當店","小籠包／小吃","水餃／餃子","麵店／拉麵","炸雞／炸物","漢堡／速食","PIZZA／披薩","燒餅店","燒烤／串燒","肉焿／大腸麵線／米粉焿","黑白切小吃／餛飩／清粥","甜品／冰店","手工甜點／麵包／麻糬／咖啡","飲料店"];
+var CUISINES = ["全部","火鍋","牛排／燒肉","鐵板燒","吃到飽","特色合菜","無菜單料理","定食","早午餐","壽司／日本料理","便當店","小籠包／小吃","水餃／餃子","麵店／拉麵","炸雞／炸物","漢堡／速食","披薩","燒餅店","燒烤／串燒","肉焿／大腸麵線／米粉焿","黑白切／清粥","甜品／冰店","手工甜點","飲料店"];
+// 分類改名後舊名仍可搜：特色合菜（原特色台菜／合菜）、黑白切／清粥（原黑白切小吃／餛飩／清粥）、
+// 手工甜點（原手工甜點／麵包／麻糬／咖啡）、披薩（原 PIZZA／披薩），
+// 搜舊名或麵包／麻糬／咖啡／pizza 都找得到整類
+var CUISINE_ALIASES = {
+  "特色合菜":"特色台菜 台菜 合菜 特色台菜／合菜",
+  "黑白切／清粥":"黑白切小吃 小吃 餛飩 清粥 黑白切小吃／餛飩／清粥",
+  "手工甜點":"手工甜點／麵包／麻糬／咖啡 麵包 麻糬 麻薯 咖啡 烘焙 甜點",
+  "披薩":"pizza PIZZA／披薩 比薩"
+};
 // 篩選分類按鈕只留文字，不放料理／飲料代表小圖
 var state = { town:"全部", cuisine:"全部", keyword:"", favoritesOnly:false };
 // 我的愛店：家人常去的店點愛心收藏，用 localStorage 長期保存在使用者自己的裝置上，
@@ -4448,7 +4513,7 @@ function filtered(){
        (state.cuisine !== "全部" && r.cuisine !== state.cuisine &&
         !(r.also && r.also.indexOf(state.cuisine) !== -1))) return false;
     if(kw){
-      var hay = (r.name + " " + r.townLabel + " " + r.cuisine + " " + (r.also ? r.also.join(" ") : "") + " " + r.desc + " " + r.kw +
+      var hay = (r.name + " " + r.townLabel + " " + r.cuisine + " " + (CUISINE_ALIASES[r.cuisine] || "") + " " + (r.also ? r.also.join(" ") : "") + " " + r.desc + " " + r.kw +
         (r.ayce ? " 吃到飽 自助吧 buffet" : "") + (promoFor(r) ? " 活動 特價 優惠 週年慶 好康" : "") + " facebook fb instagram ig threads 脆 官網" + (favorites[favKey(r)] ? " 我的愛店 愛店" : "")).toLowerCase();
       var terms = kw.split(/\s+/);
       for(var i = 0; i < terms.length; i++){
@@ -4502,6 +4567,10 @@ function render(){
   var badge = document.getElementById("filterBadge");
   badge.textContent = active;
   badge.hidden = active === 0;
+  document.getElementById("filterLabel").innerHTML = active > 0
+    ? "篩選中 <b>" + list.length + "</b> 家"
+    : "全部 <b>" + RESTAURANTS.length + "</b> 家";
+  document.getElementById("emptyReset").textContent = "看全部 " + RESTAURANTS.length + " 家";
   document.getElementById("filterToggle").classList.toggle("has-active", active > 0);
   document.getElementById("filterDoneCount").textContent = list.length;
   document.getElementById("filterClear").disabled = active === 0;
@@ -4547,7 +4616,7 @@ document.getElementById("grid").addEventListener("click", function(e){
   var again = document.querySelector('[data-fav="' + key.replace(/"/g, '\\"') + '"]');
   if(again) again.focus({ preventScroll: true });
   // 加入愛店的同時放煙火慶祝（平常只放鞭炮，煙火專門留給這一刻）；
-  // 從愛店移除不放。狗狗程式還沒載好或被收起來時就安靜跳過。
+  // 從愛店移除不放。狗狗睡覺／被收起來也照放，不會沒煙火。
   if(added && window.__celebrateFavorite) window.__celebrateFavorite();
 });
 document.getElementById("favToggle").addEventListener("click", function(){
@@ -4598,8 +4667,9 @@ var filterToggle = document.getElementById("filterToggle");
 var filterPanel = document.getElementById("filterPanel");
 function setPanel(open){
   filterbar.classList.toggle("panel-open", open);
+  filterToggle.classList.toggle("is-open", open);
   filterToggle.setAttribute("aria-expanded", open ? "true" : "false");
-  filterToggle.setAttribute("aria-label", open ? "收起地區與類型篩選" : "展開地區與類型篩選");
+  filterToggle.setAttribute("aria-label", (open ? "收起" : "展開") + "地區與類型篩選，全部 " + RESTAURANTS.length + " 家");
   filterPanel.inert = !open;
 }
 function panelOpen(){ return filterbar.classList.contains("panel-open"); }
@@ -4875,11 +4945,12 @@ render();
     return 8 + Math.max(parseFloat(getComputedStyle(document.documentElement)
       .getPropertyValue("--bottom-padding")) || 0, 0);
   }
-  // 睡覺：按肉丸的 × 三隻縮小擠到左下角邊邊睡三分鐘（冒 Zzz），不遮擋畫面；
-  // 睡滿自動醒來亂跑舉特價牌，睡覺時點任何一隻可提早叫醒。
+  // 睡覺兩種：按肉丸的 × 三隻縮小擠到左下角邊邊睡三分鐘（冒 Zzz），不遮擋畫面，
+  // 睡滿自動醒、點任何一隻可提早叫醒；切無聲則自動去邊邊睡、不自動醒，
+  // 點狗狗也叫不醒，要開回聲音才醒來亂跑舉特價牌。
   // 睡覺期間不舉牌、不放炮竹／煙火、不吵架、不叫，安安靜靜睡。
-  var SLEEP_MS = 180000; // 三分鐘
-  var sleeping = false, sleepUntil = 0, sleepTimer = null;
+  var SLEEP_MS = 180000; // × 睡三分鐘
+  var sleeping = false, sleepUntil = 0, sleepTimer = null, sleepMode = null; // "timer"／"muted"
   function sleepX(idx){ return Math.min(maxX(), [72, 6, 39][idx]); } // 左下角擠在一起：小黃最左、SOSO 中間、肉丸右邊
 
   var dogs = DOGS.map(function(cfg, idx){
@@ -4958,9 +5029,11 @@ render();
     if(e && e.target && e.target.closest && e.target.closest("#dogs, #dogsPawBtn, #dogSoundBtn")) return;
     lastUserAt = performance.now();
     idleSince = lastUserAt;
-    // 操作停下來安靜滿 QUIET_MS 後，特價牌很快就回來繼續推
+    // 操作停下來安靜滿 QUIET_MS 後，特價牌很快就回來繼續推；
+    // 但一輪舉完的 1 小時等待不被操作拉早，時間到才舉下一輪
     if(typeof promoQueue !== "undefined" && promoQueue.length)
-      nextPromoAt = Math.min(nextPromoAt, lastUserAt + QUIET_MS + 600);
+      nextPromoAt = Math.max(typeof promoWaitUntil !== "undefined" ? promoWaitUntil : 0,
+        Math.min(nextPromoAt, lastUserAt + QUIET_MS + 600));
     if(performance.now() < askedUntil) return; // 使用者剛問的回答，讓牠講完
     dogs.forEach(function(d){ if(d.bubble.classList.contains("show")) hideBubble(d); });
   }
@@ -5117,7 +5190,8 @@ render();
 
   // 聲音：瀏覽器規定要家人先互動（點按／按鍵）才能播聲音，所以第一次互動才
   // 建立並喚醒 AudioContext，之後 SOSO 才偶爾汪一聲，絕不一開頁就吵人。
-  // 上方「聲音」鈕隨時可關，關了連鞭炮聲也一起靜音（只記在這次開啟，不存檔）。
+  // 上方「聲音」鈕隨時可關：切無聲連鞭炮聲一起靜音，三隻自動去邊邊睡覺；
+  // 開回聲音才醒來（只記在這次開啟，不存檔）。
   var audioCtx = null, audioUnlocked = false, soundMuted = false;
   var nextBarkAt = 0;
   var soundBtn = document.getElementById("dogSoundBtn");
@@ -5142,12 +5216,15 @@ render();
           silentSrc.start(0);
         }catch(e2){}
         // 互動後先安靜一陣子，SOSO 才偶爾叫，不會一點就嚇人
-        nextBarkAt = performance.now() + 20000 + Math.random() * 14000;
-        // 開頁那串鞭炮若在互動前就放完是沒炮聲的（瀏覽器擋自動播聲），
-        // 所以第一次互動後幾秒補一串有聲的；之後仍維持 50～80 秒才一串，
-        // 次數不變多。若這次互動是點狗狗，點狗本身就會放並把下一串推遠。
-        var soon = performance.now() + 4000;
-        if(nextCrackersAt > soon + 2000) nextCrackersAt = soon;
+        nextBarkAt = performance.now() + 12000 + Math.random() * 8000;
+        // 第一次互動（聲音解鎖）後約一秒就放一串有聲炮竹，讓家人確定
+        // 炮竹還在；之後仍維持 50～80 秒才一串，次數不變多。
+        // 若這次互動是點狗狗／加愛店，那邊本身就會放並把下一串推遠，
+        // 不會重複放。吵架也排在解鎖後約 16 秒，肉丸小黃的叫聲一定聽得到，
+        // 不再被舉牌、捲動等理由無限延後。
+        nextCrackersAt = performance.now() + 1200;
+        nextQuarrelAt = Math.min(nextQuarrelAt, performance.now() + 16000);
+        if(typeof flushPendingSounds === "function") flushPendingSounds(); // 解鎖前排隊的汪聲／煙火聲，現在補播
       }
     }catch(e){ /* 播不了聲音就只秀「汪！」字樣，照常可愛 */ }
   }
@@ -5169,14 +5246,20 @@ render();
     soundBtn.classList.toggle("is-muted", soundMuted);
     soundBtn.setAttribute("aria-pressed", soundMuted ? "false" : "true");
     soundBtn.setAttribute("aria-label", soundMuted
-      ? "狗狗聲音開關：目前關閉，點我開啟，SOSO 偶爾會汪一聲"
-      : "狗狗聲音開關：目前開啟，SOSO 偶爾會汪一聲，點我關閉");
-    soundBtn.title = soundMuted ? "狗狗聲音：已關閉，點我開啟"
-                                : "狗狗聲音：SOSO 偶爾汪一聲，點我關閉";
+      ? "狗狗聲音開關：目前關閉，三隻狗在邊邊睡覺，點我開啟聲音叫醒牠們"
+      : "狗狗聲音開關：目前開啟，三隻狗會汪、炮竹煙火有聲，點我關閉讓牠們到邊邊睡覺");
+    soundBtn.title = soundMuted ? "狗狗聲音：已關閉，三隻在邊邊睡覺，點我開啟叫醒"
+                                : "狗狗聲音：三隻狗會汪、炮竹煙火有聲，點我關閉讓牠們睡覺";
     var now = performance.now();
     lastUserAt = now; idleSince = now;
     askedUntil = now + 2600; // 家人主動按的，狗狗不用讓路
-    if(!soundMuted){ unlockAudio(); barkSoso(true); } // 開回來就汪一聲確認
+    if(soundMuted){ goSleep("muted"); } // 切無聲：三隻自動去邊邊睡，開聲音才醒
+    if(!soundMuted){ // 開回來先叫醒三隻，再汪一聲確認，炮竹與吵架也很快就來
+      if(sleeping) wakeUp(false);
+      unlockAudio(); barkSoso(true);
+      nextCrackersAt = Math.min(nextCrackersAt, now + 1500);
+      if(!quarrel) nextQuarrelAt = Math.min(nextQuarrelAt, now + 16000);
+    }
   });
   // 所有狗狗聲音都經過這個總輸出：音量加大聲，但有限幅器壓住疊加的峰值，不破音
   var masterOut = null;
@@ -5847,14 +5930,32 @@ render();
   // 播一段真錄音片段：delay 秒後播、vol 音量、rate 變速（順便變音高）、
   // offset／dur 是在錄音裡剪的起點與長度。還沒解碼好就等它好再播，
   // 第一聲不被吞掉；靜音或沒互動過一律不播。
+  // 還沒互動解鎖時想播的汪聲／煙火聲先排隊（炮竹劈啪聲不排，免得解鎖時
+  // 一次爆一堆），家人第一次點按解鎖後立刻補播，聲音不會就這樣不見。
+  var pendingSounds = [];
+  function queuePending(name, delay, vol, rate, offset, dur){
+    if(name === "crackle" || pendingSounds.length >= 12) return;
+    pendingSounds.push({ name:name, delay:delay || 0, vol:vol, rate:rate,
+                         offset:offset, dur:dur, at:performance.now() });
+  }
+  function flushPendingSounds(){
+    if(!pendingSounds.length || soundMuted || !audioCtx) return;
+    var list = pendingSounds; pendingSounds = [];
+    var now = performance.now();
+    list.forEach(function(q, i){
+      if(now - q.at > 30000) return; // 太久以前的就不補了
+      playReal(q.name, q.delay + i * 0.18, q.vol, q.rate, q.offset, q.dur);
+    });
+  }
   function playReal(name, delay, vol, rate, offset, dur, attempts){
-    if(soundMuted || !audioCtx) return;
+    if(soundMuted) return;
+    if(!audioCtx){ queuePending(name, delay, vol, rate, offset, dur); return; }
     attempts = attempts || 0;
     // 音訊通道還沒醒（剛互動、剛從背景回來）或錄音還沒解碼好時，
     // 以前只重試一次就把聲音丟掉，炮聲就這樣不見了；現在耐心等它好，
     // 最多等約 3 秒，好了立刻播，靜音時則馬上停。
     if(audioCtx.state !== "running"){
-      if(attempts < 15){
+      if(attempts < 30){
         try{ audioCtx.resume(); }catch(e){}
         setTimeout(function(){
           playReal(name, delay, vol, rate, offset, dur, attempts + 1);
@@ -5864,7 +5965,7 @@ render();
     }
     var buf = realBuffers[name];
     if(!buf){
-      if(attempts < 15){
+      if(attempts < 30){
         var p = loadRealSounds();
         var again = function(){
           playReal(name, delay, vol, rate, offset, dur, attempts + 1);
@@ -5918,23 +6019,26 @@ render();
     d.wrap.appendChild(n);
     setTimeout(function(){ if(n.parentNode) n.parentNode.removeChild(n); }, 1350);
   }
-  // SOSO 連汪兩聲真「汪汪」（SOSO.mp3 剪的）；點牠時立刻叫，
-  // 平常只在互動後偶爾叫
-  function barkSoso(asked){
-    var soso = dogs[2];
+  // 三隻各叫自己的真叫聲：SOSO 錄音本身就是連續兩聲，肉丸／小黃
+  // 一聲的錄音連播兩次，都是「汪汪！」。點哪隻哪隻就叫，不再只有 SOSO。
+  function barkDog(d){
     if(container.hidden || sleeping) return; // 睡覺中不叫
-    doHop(soso, "hopping");
-    barkNote(soso, "汪汪！");
-    barkSound(2, 0.95, 0); // SOSO 專用錄音，連續兩聲一次播完
-    setTimeout(function(){ if(!container.hidden) doHop(soso, "hopping"); }, 400);
+    doHop(d, "hopping");
+    barkNote(d, "汪汪！");
+    barkSound(d.idx, 1, 0);
+    if(d.idx === 2)
+      setTimeout(function(){ if(!container.hidden) doHop(d, "hopping"); }, 400);
+    else
+      barkSound(d.idx, 1, 0.34); // 肉丸／小黃第二聲
     nextBarkAt = performance.now() + 26000 + Math.random() * 20000;
   }
+  function barkSoso(asked){ barkDog(dogs[2]); }
 
   // 煙火／鞭炮粒子：固定定位的發光圓點往四面八方飛散，不擋任何點擊
   var SPARK_COLORS = ["#ff4d6d", "#ffe45e", "#ffffff", "#2ee6a8",
                       "#4dd0e1", "#c39bff", "#ff9f1c", "#ff7d9c"];
   function burstSparks(cx, bottomPx, count, power){
-    if(reduce) return;
+    if(reduce) count = Math.max(6, Math.round(count * 0.6)); // 減少動態就少一點，但照放
     for(var i = 0; i < count; i++){
       var s = document.createElement("span");
       var ang = (i / count) * Math.PI * 2 + Math.random() * 0.35;
@@ -5957,9 +6061,15 @@ render();
     }
   }
   // 放煙火：從狗狗座駕旁射一顆火箭上去，在牠頭上炸開一朵大煙火
-  function launchFirework(d){
-    if(reduce || container.hidden || sleeping) return; // 睡覺中不放煙火
+  function launchFirework(d, force){
+    // force＝加入愛店慶祝：狗狗睡覺／被收起來／手機減少動態也照放，
+    // 從畫面中下方射上去，不吵醒狗狗但煙火一定看得到、聽得到。
+    if(!force && (container.hidden || sleeping)) return;
     var startX = d.x + 42, startBottom = bottomGap() + d.y + 66;
+    if(force && (container.hidden || sleeping)){
+      startX = Math.round(window.innerWidth / 2);
+      startBottom = bottomGap() + 70;
+    }
     var cx = Math.max(72, Math.min(window.innerWidth - 72,
       startX + (Math.random() * 150 - 75)));
     var burstBottom = Math.min(window.innerHeight - 92,
@@ -5973,17 +6083,17 @@ render();
     document.body.appendChild(rocket);
     setTimeout(function(){
       if(rocket.parentNode) rocket.parentNode.removeChild(rocket);
-      if(container.hidden) return;
+      if(!force && container.hidden) return;
       burstSparks(cx, burstBottom, 38, 108);
       burstSparks(cx, burstBottom, 18, 60);
       burstSparks(cx, burstBottom, 10, 138);
       boomSound();
-      doHop(d, "hopping");
+      if(!container.hidden && !sleeping) doHop(d, "hopping");
     }, 510);
   }
   // 放鞭炮：座駕旁掛一串小鞭炮，一顆一顆由下往上劈哩啪啦爆開，冒小煙
   function lightCrackers(d){
-    if(reduce || container.hidden || sleeping) return; // 睡覺中不放炮竹
+    if(container.hidden || sleeping) return; // 睡覺中不放炮竹；減少動態照放
     var left = d.x + (d.x < window.innerWidth / 2 ? 68 : 0);
     var baseBottom = bottomGap() + d.y + 6;
     var box = document.createElement("span");
@@ -6022,13 +6132,12 @@ render();
   // 加入愛店慶祝：這時才放一朵大煙火（真爆炸聲＋劈啪尾巴），
   // 狗狗被收起來時不硬放；放過後自動鞭炮推遠，整體次數維持少。
   window.__celebrateFavorite = function(){
-    if(reduce || container.hidden || sleeping) return; // 狗狗睡覺中不吵醒牠們放煙火
     unlockAudio(); // 在點愛心的手勢裡喚醒音訊，煙火炮聲才播得出來
     var free = dogs.filter(function(d){ return !d.holdingSign && !d.quarrel; });
     var pool = free.length ? free : dogs;
     var d = pool[Math.floor(Math.random() * pool.length)];
-    launchFirework(d);
-    burstHearts(d);
+    launchFirework(d, true); // 睡覺／收起來／減少動態都照放，不會沒煙火
+    if(!container.hidden && !sleeping) burstHearts(d);
     nextCrackersAt = performance.now() + 50000 + Math.random() * 30000;
   };
 
@@ -6054,9 +6163,13 @@ render();
     dogs[0].quarrel = false; dogs[1].quarrel = false;
     dogs[0].chase = null; dogs[1].chase = null;
     quarrel = null;
+    // 被打斷（點狗狗／去睡覺）就排約 30 秒後再吵，不會立刻重來搶畫面，
+    // 也不會就此消失；睡覺醒來那邊還會再往後推。
+    nextQuarrelAt = performance.now() + 30000;
   }
   function startQuarrel(now){
     var a = dogs[0], b = dogs[1]; // 肉丸與小黃
+    hideBubble(a); hideBubble(b); // 吵架優先：特價牌先收，特價改由 SOSO 舉
     var q = { phase:"approach", timers:[], angerEls:[] };
     quarrel = q;
     a.quarrel = true; b.quarrel = true;
@@ -6069,7 +6182,7 @@ render();
     goTo(rightDog, cx + 58, false, cy);
     q.leftDog = leftDog; q.rightDog = rightDog;
     // 走太久還沒到位就直接開吵，不讓家人等
-    quarrelTimer(q, 4200, function(){
+    quarrelTimer(q, 3200, function(){
       if(q.phase === "approach") quarrelFaceoff(q);
     });
   }
@@ -6180,7 +6293,10 @@ render();
 
   function pickShop(d){
     unlockAudio(); // 在點按手勢裡就喚醒音訊，緊接著的鞭炮聲才播得出來
-    if(sleeping){ wakeUp(true); return; } // 睡覺時點狗狗：提早叫醒三隻，這一下不挑店
+    if(sleeping){ // × 睡覺點狗狗提早叫醒；無聲睡覺點了不醒，開聲音才醒
+      if(sleepMode !== "muted") wakeUp(true);
+      return;
+    }
     var now = performance.now();
     nextCrackersAt = now + 50000 + Math.random() * 30000; // 點狗放過了，自動場次推遠，次數維持少
     lastUserAt = now; idleSince = now;
@@ -6189,11 +6305,9 @@ render();
     d.nextRecommendAt = now + 45000; d.nextTrickAt = now + 30000;
     doHop(d, Math.random() < 0.35 ? "trick-spin" : "hopping");
     burstHearts(d);
-    // 點 SOSO 牠會汪一聲打招呼；點另外兩隻，SOSO 有時在旁邊應一聲；
+    // 點哪隻哪隻就用自己的聲音汪汪叫（肉丸、小黃、SOSO 都會叫）；
     // 點任一隻狗狗放一串鞭炮慶祝（煙火留給加入愛店，粒子不擋挑店）
-    if(d.idx === 2) barkSoso(true);
-    else if(Math.random() < 0.3)
-      setTimeout(function(){ barkSoso(false); }, 420);
+    barkDog(d);
     setTimeout(function(){ lightCrackers(d); }, 300);
     var r = RESTAURANTS[Math.floor(Math.random() * RESTAURANTS.length)];
     var guard = 0;
@@ -6263,9 +6377,14 @@ render();
   });
   var promoIdx = 0, promoDogIdx = 0;
   var nextPromoAt = performance.now() + 5000;
+  // 特價牌一輪舉完就休息：同一張牌 1 小時內不重複舉，全部輪完等滿 1 小時
+  // 才舉下一輪；等待期間操作、醒來、叫回狗狗都不提前舉（schedulePromo 擋住）。
+  var PROMO_ROUND_WAIT_MS = 3600000; // 一小時
+  var promoShownInRound = {}, promoWaitUntil = 0;
+  function promoKey(p){ return (p.shop || (p.shops || []).join(",")) + "|" + p.tag + "|" + p.start; }
   function schedulePromo(ms){
     if(!promoQueue.length) return;
-    nextPromoAt = performance.now() + ms; // 主迴圈到了時間就播報
+    nextPromoAt = Math.max(performance.now() + ms, promoWaitUntil); // 主迴圈到了時間就播報
   }
   function announcePromo(){
     if(sleeping){ schedulePromo(5000); return; } // 睡覺中不舉牌，醒來再推特價
@@ -6274,8 +6393,19 @@ render();
     var now = performance.now();
     if(pick || (userBusy() && now >= askedUntil) ||
        (now - idleSince < 1200 && now >= askedUntil)){ schedulePromo(4000); return; }
-    var p = promoQueue[promoIdx % promoQueue.length];
-    promoIdx++;
+    // 這一輪還沒舉過的才舉，舉過的 1 小時內不重複
+    var p = null, pIdx = -1;
+    for(var pi = 0; pi < promoQueue.length; pi++){
+      var cand = promoQueue[(promoIdx + pi) % promoQueue.length];
+      if(!promoShownInRound[promoKey(cand)]){ p = cand; pIdx = (promoIdx + pi) % promoQueue.length; break; }
+    }
+    if(!p){ // 保險：整輪都舉過了，等滿 1 小時再舉下一輪
+      promoShownInRound = {};
+      promoWaitUntil = now + PROMO_ROUND_WAIT_MS;
+      schedulePromo(PROMO_ROUND_WAIT_MS);
+      return;
+    }
+    promoIdx = pIdx + 1;
     var d = dogs[promoDogIdx % dogs.length];
     promoDogIdx++;
     // 小黃跟肉丸吵架中，特價牌改由沒吵架的狗狗舉，推播不中斷
@@ -6312,7 +6442,15 @@ render();
       d.holdingSign = false; pick = null; pickDog = null;
       schedulePromo(4000); return;
     }
-    schedulePromo(13500); // 牌子舉約十一秒，換下一隻舉下一檔，輪流介紹所有活動
+    promoShownInRound[promoKey(p)] = true; // 真的舉出來了才算舉過
+    if(Object.keys(promoShownInRound).length >= promoQueue.length){
+      // 這一輪全部舉完了：這張舉滿十一秒後，再等滿 1 小時才舉下一輪
+      promoShownInRound = {};
+      promoWaitUntil = performance.now() + 11000 + PROMO_ROUND_WAIT_MS;
+      schedulePromo(11000 + PROMO_ROUND_WAIT_MS);
+    } else {
+      schedulePromo(13500); // 牌子舉約十一秒，換下一隻舉下一檔，輪流介紹所有活動
+    }
   }
 
   // 主迴圈：三隻上下左右亂跑穿梭；家人捲動／搜尋／打字時縮小退到下方邊邊讓路，
@@ -6357,10 +6495,10 @@ render();
       wasYielding = y;
       container.classList.toggle("is-yielding", y);
       if(y){
-        cancelQuarrel(); // 家人開始操作，吵架立刻停，乖乖讓路
-        // 讓路：衝到左右邊邊縮小安靜（正在回答家人點的挑店／好康不打斷）
+        // 家人開始操作就讓路，但吵架不取消（捲動一下就吵不成，
+        // 肉丸小黃就永遠不會叫了）；吵架的兩隻照吵，其他隻退邊邊。
         dogs.forEach(function(d){
-          if(pickDog !== d){ d.chase = null; goTo(d, yieldX(d.idx), true, 0); }
+          if(pickDog !== d && !d.quarrel){ d.chase = null; goTo(d, yieldX(d.idx), true, 0); }
         });
       } else {
         // 回來玩：錯開時間再講話、做花樣、換座駕，不會三隻同時吵
@@ -6388,26 +6526,26 @@ render();
     // 只有狗狗被收起來時才稍等。點狗狗也放鞭炮。吵架與叫聲仍等家人
     // 安靜下來；叫聲還要等互動過、聲音沒關才出聲（吵架時各叫自己的真叫聲）。
     var idleEnough = !y && !isTyping() && now - lastUserAt > 2500;
-    if(!reduce && now >= nextCrackersAt){
+    // 炮竹不被減少動態、舉牌、操作狀態擋住：時間到就放（睡覺／收起來除外，
+    // 那時稍等）。第一次互動後約一秒就有一串有聲的，之後 50～80 秒一串。
+    if(now >= nextCrackersAt){
       if(!container.hidden){
         crackersShow();
         nextCrackersAt = now + 50000 + Math.random() * 30000;
       } else nextCrackersAt = now + 3000;
     }
-    if(!reduce && now >= nextQuarrelAt){
-      var signBusy = dogs[0].holdingSign || dogs[1].holdingSign ||
-                     pickDog === dogs[0] || pickDog === dogs[1];
-      if(idleEnough && !quarrel && !signBusy) startQuarrel(now);
-      else nextQuarrelAt = now + 6000; // 等特價牌換 SOSO 舉、家人安靜下來再吵
+    // 吵架只等聲音解鎖（叫聲才聽得到）與不在打字；舉牌、捲動、剛操作過
+    // 都不再延後，解鎖後約 16 秒肉丸小黃一定吵給家人看、叫給家人聽。
+    if(now >= nextQuarrelAt){
+      if(!quarrel && audioUnlocked && !isTyping()) startQuarrel(now);
+      else nextQuarrelAt = now + 4000;
     }
     if(quarrel && quarrel.phase === "approach" &&
        dogs[0].mode === "pause" && dogs[1].mode === "pause")
       quarrelFaceoff(quarrel);
     if(audioUnlocked && !soundMuted && nextBarkAt && now >= nextBarkAt){
-      if(idleEnough && !userBusy() && !quarrel &&
-         !dogs.some(function(d){ return d.bubble.classList.contains("show"); }))
-        barkSoso(false);
-      else nextBarkAt = now + 8000; // 家人忙或特價牌舉著，先不叫
+      if(!isTyping() && !quarrel) barkSoso(false);
+      else nextBarkAt = now + 6000; // 打字中或吵架中，稍等再叫
     }
     dogs.forEach(function(d){
       if(d.bubbleUntil && now > d.bubbleUntil) hideBubble(d);
@@ -6483,14 +6621,27 @@ render();
       place(d);
     });
   });
-  // 按肉丸的 ×：三隻縮小跑到左下角邊邊睡三分鐘（冒 Zzz、不遮擋畫面），
-  // 睡滿自動醒來亂跑舉特價牌；睡覺時點任何一隻可提早叫醒。
-  function goSleep(){
-    if(sleeping) return;
+  // 睡覺：按肉丸的 × 睡三分鐘（睡滿自動醒、點狗提早叫醒）；
+  // 切無聲自動去邊邊睡、不自動醒，開回聲音才醒。× 睡到一半切無聲，
+  // 就改成無聲睡，繼續睡到開聲音為止。
+  function goSleep(mode){
+    mode = mode === "muted" ? "muted" : "timer";
+    if(sleeping){
+      if(mode === "muted" && sleepMode !== "muted"){
+        sleepMode = "muted"; sleepUntil = Infinity;
+        if(sleepTimer){ clearTimeout(sleepTimer); sleepTimer = null; }
+        dogs.forEach(function(d){
+          d.dogBtn.setAttribute("aria-label", d.cfg.name + "睡覺中，開聲音叫醒三隻狗");
+          d.dogBtn.title = "開聲音叫醒三隻";
+        });
+      }
+      return;
+    }
     cancelQuarrel();
     var now = performance.now();
     sleeping = true;
-    sleepUntil = now + SLEEP_MS;
+    sleepMode = mode;
+    sleepUntil = mode === "muted" ? Infinity : now + SLEEP_MS;
     container.hidden = false;
     pawBtn.hidden = true; // 狗狗就在邊邊睡，點牠們就能叫醒，不用小頭像鈕
     container.classList.remove("is-yielding");
@@ -6500,17 +6651,21 @@ render();
     dogs.forEach(function(d){
       hideBubble(d);
       d.chase = null; d.holdingSign = false;
-      d.dogBtn.setAttribute("aria-label", d.cfg.name + "睡覺中，點我叫醒三隻狗");
-      d.dogBtn.title = "點我叫醒三隻";
+      d.dogBtn.setAttribute("aria-label", d.cfg.name + (mode === "muted"
+        ? "睡覺中，開聲音叫醒三隻狗" : "睡覺中，點我叫醒三隻狗"));
+      d.dogBtn.title = mode === "muted" ? "開聲音叫醒三隻" : "點我叫醒三隻";
       goTo(d, sleepX(d.idx), true, 0); // 跑到左下角邊邊擠在一起睡
       place(d);
     });
     if(sleepTimer) clearTimeout(sleepTimer);
-    sleepTimer = setTimeout(function(){ wakeUp(false); }, SLEEP_MS); // 三分鐘後自動醒
+    // × 睡三分鐘自動醒；無聲睡不設鬧鐘，開聲音才醒
+    sleepTimer = mode === "muted" ? null
+      : setTimeout(function(){ wakeUp(false); }, SLEEP_MS);
   }
   function wakeUp(early){
     if(!sleeping) return;
     sleeping = false;
+    sleepMode = null;
     sleepUntil = 0;
     if(sleepTimer){ clearTimeout(sleepTimer); sleepTimer = null; }
     container.classList.remove("is-sleeping");
@@ -6538,11 +6693,16 @@ render();
     nextCrackersAt = Math.max(nextCrackersAt, now + 25000);
     nextQuarrelAt = Math.max(nextQuarrelAt, now + 40000);
     nextGroupAt = Math.max(nextGroupAt, now + 30000);
-    if(early) setTimeout(function(){ if(!sleeping) barkSoso(true); }, 500); // 點醒的，SOSO 汪一聲打招呼
+    if(early) setTimeout(function(){ // 點醒的：SOSO 汪一聲＋一串炮竹慶祝
+      if(sleeping) return;
+      barkSoso(true);
+      lightCrackers(dogs[2]);
+      nextCrackersAt = performance.now() + 50000 + Math.random() * 30000;
+    }, 500);
   }
-  container.querySelector(".rouwan-close").addEventListener("click", goSleep);
+  container.querySelector(".rouwan-close").addEventListener("click", function(){ goSleep("timer"); });
   pawBtn.addEventListener("click", function(){
-    if(sleeping){ wakeUp(true); return; }
+    if(sleeping){ if(sleepMode !== "muted") wakeUp(true); return; }
     pawBtn.hidden = true;
     container.hidden = false;
     var now = performance.now();
