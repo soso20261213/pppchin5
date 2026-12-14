@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261214-415-standalone26">
+<meta name="page-version" content="20261214-415-standalone27">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -16,8 +16,7 @@
   var meta = document.querySelector('meta[name="page-version"]');
   var current = meta ? meta.getAttribute("content") : "";
   if(!current || !window.fetch) return;
-  // 在外層 iframe 裡絕不自己重新導向，否則整個頁面會消失跳登入；
-  // 自動更新只在家人直接開的網頁／PWA（最上層視窗）運作。
+    // 自動更新只在家人直接開的網頁／PWA（最上層視窗）運作。
   try{ if(window.self !== window.top) return; }catch(e){ return; }
   var openedAt = Date.now(), userTouched = false;
   ["pointerdown","touchstart","keydown","scroll"].forEach(function(ev){
@@ -115,6 +114,7 @@
   });
 })();
 </script>
+
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e6b5c">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1714">
 <meta name="apple-mobile-web-app-title" content="宜蘭吃飯訂位">
@@ -184,16 +184,12 @@
   .intro h1 .hl{color:var(--brand)}
   .intro p{margin:0;color:var(--ink-2);font-size:15px;max-width:640px}
 
-  /* 標題下方一排：全部店家篩選（寬主按鈕）／inline 訂位／Google 地圖／聲音，不推安裝；
-     inline 與 Google 並排，各佔原 Google 寬度的一半，聲音保留小按鈕 */
+  /* 標題下方一排：全部店家篩選（寬主按鈕）／Google 地圖（恢復大顆，
+     與篩選同寬）／聲音小按鈕，不推安裝。inline 訂位改到搜尋列、
+     愛店按鈕前面（使用者 2026-12-14），搜尋欄因此小一點。 */
   .quick-actions{display:flex;gap:7px;margin:8px 0 2px}
-  .quick-actions .platform{flex:.5 1 0;white-space:nowrap}
+  .quick-actions .platform{flex:1 1 0;white-space:nowrap}
   @media(max-width:640px){
-    /* 手機寬度塞不下四顆：篩選＋聲音一排，inline／Google 換到下一排各半寬 */
-    .quick-actions{flex-wrap:wrap}
-    .quick-actions .filter-toggle{order:1;flex:1 1 calc(100% - 96px)}
-    .quick-actions .sound-btn{order:2;flex:0 0 auto}
-    .quick-actions .platform{order:3;flex:1 1 45%}
     .quick-actions .filter-toggle,.quick-actions .quick-btn{min-height:40px}
   }
   .quick-btn{
@@ -225,8 +221,21 @@
   .filterbar{
     margin:12px 0 0;padding:0;
   }
-  .search-row{display:flex;gap:10px;align-items:stretch}
-  .search{position:relative;flex:1;min-width:0}
+  .search-row{display:flex;gap:8px;align-items:stretch}
+  .search{position:relative;flex:1 1 auto;min-width:0}
+  .search input::placeholder{font-size:13.5px}
+  /* inline 訂位在愛店前面：藍色藥丸鈕，跟綠色篩選、橘色 Google 分得開 */
+  .inline-btn{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    padding:0 16px;border-radius:999px;white-space:nowrap;text-decoration:none;
+    font-size:14.5px;font-weight:800;box-shadow:var(--shadow);
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .inline-btn:active{transform:scale(.97)}
+  @media(max-width:640px){
+    .search-row{gap:6px}
+    .inline-btn{padding:0 11px;font-size:13.5px}
+  }
   /* 篩選與 inline 訂位交換：篩選上移成標題下寬主按鈕，標示全部店家數；
      已選地區／類型時文字改顯示篩選中家數，徽章標已選項數 */
   .filter-toggle{
@@ -360,19 +369,20 @@
      主畫面該列只留國曆農曆日期＋節日倒數 */
   .filter-count{margin:12px 2px 0;font-size:15px;color:var(--ink-2)}
   .filter-count b{color:var(--ink);font-size:1.2em}
-  /* 國曆農曆日期：永遠同一列同一行，不上下分兩列、不換行，字體放大一點。
-     國曆與農曆併成一串（例：國曆2026/12/13(日)22:10｜農曆丙午馬年十一月(冬月)初五），
-     手機上字體依螢幕寬度等比縮放，確保整行放得下。 */
+  /* 日期一排、倒數一排，上下二排（使用者 2026-12-14 改：二排可以上下，
+     每個日子完整看見）。日期排：國曆＋農曆併成一串同一行完整顯示
+     （例：國曆2026/12/14(一)09:34｜農曆丙午馬年十一月(冬月)初六，
+     含干支生肖年與冬月註明，不省略、不截斷），手機字體依螢幕寬縮放
+     確保整串放得下。倒數排：照日期順序排最近 2–3 個（節日與接近的
+     家人特殊日子如大黃提親一起照日期排），名稱與月/日・天數完整顯示
+     不截斷；還很遠的特殊日子（如朱二訂婚／結婚）先不排進主欄，
+     只在點開的節日曆裡看，接近到 60 天內才照日期順序進主欄。 */
   .result-main{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;flex-wrap:nowrap}
-  .today{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;font-size:15.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .today{flex:0 1 auto;min-width:0;white-space:nowrap;line-height:1.4;font-size:15.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
   @media(max-width:639px){
     .result-main{flex:1 1 100%}
-    .today{font-size:clamp(10.5px,3.3vw,14px);letter-spacing:-.02em}
+    .today{font-size:clamp(10px,3.25vw,14px);letter-spacing:-.02em}
   }
-  /* 日期列下方倒數欄：永遠只一列——照日期順序排最近的 2–3 個倒數
-     （節日與接近的家人特殊日子如大黃提親一起照日期排）等寬填滿整列，
-     桌機手機都不變兩列；還很遠的特殊日子（如朱二訂婚／結婚）
-     先不排進主欄，只在點開的節日曆裡看，接近了才照日期順序進主欄 */
   .festival-line{
     flex:1 1 100%;display:flex;align-items:stretch;gap:8px;flex-wrap:nowrap;
     padding:8px;border-radius:18px;cursor:pointer;text-align:left;
@@ -383,17 +393,15 @@
     flex:1 1 auto;min-width:0;display:flex;gap:6px;flex-wrap:nowrap;
   }
   .fest-chip{
-    flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;
+    flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;
     padding:6px 9px;border-radius:12px;background:var(--surface);
   }
   .fest-chip.special{background:var(--fav-soft)}
-  .fest-chip .fc-name{
-    font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
+  .fest-chip .fc-name{font-size:14px;font-weight:800;white-space:nowrap}
+  .fest-chip .fc-name.long{font-size:12px}
   .fest-chip.special .fc-name{color:var(--fav)}
   .fest-chip .fc-meta{
-    font-size:11.5px;font-weight:600;color:var(--ink-2);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-size:11.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;
     font-variant-numeric:tabular-nums;
   }
   .fest-chip .fc-meta b{color:var(--accent);font-weight:800}
@@ -402,14 +410,13 @@
     color:var(--ink-2);white-space:nowrap;padding:0 4px;
   }
   @media(max-width:639px){
-    /* 手機也維持同一列，不拆成兩列；節日曆按鈕跟 2–3 格倒數同一列，
-       格子收窄內距、字略縮，3 格也放得下完整日期與天數 */
     .festival-line{gap:5px;padding:7px}
     .festival-items{gap:5px}
-    .fest-chip{padding:6px 6px}
+    .fest-chip{padding:6px 5px}
     .fest-chip .fc-name{font-size:13px}
+    .fest-chip .fc-name.long{font-size:11px;letter-spacing:-.02em}
     .fest-chip .fc-meta{font-size:11px;letter-spacing:-.02em}
-    .festival-line .festival-more{align-self:center;padding:0;font-size:11.5px}
+    .festival-line .festival-more{padding:0;font-size:11.5px}
   }
   .festival-panel{
     flex:1 1 100%;background:var(--surface);border:1px solid var(--line);
@@ -549,7 +556,7 @@
     .quick-actions{gap:6px;margin:7px 0 2px}
     .quick-btn{font-size:13.5px;min-height:36px;padding:4px 4px}
     .filterbar{margin:10px 0 0;padding:0}
-    .search input{min-height:42px;padding:8px 42px 8px 42px}
+    .search input{min-height:42px;padding:8px 28px 8px 36px}
     .filter-toggle{min-height:42px;padding:0 11px}
     .fav-toggle{min-height:42px;padding:0 11px}
     .filter-group{margin-top:12px}
@@ -939,8 +946,6 @@
       <span class="filter-badge" id="filterBadge" hidden>0</span>
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </button>
-    <a class="quick-btn platform inline" href="https://dining.inline.app/zh-tw/discover/available-now?city=yilan-county" target="_blank" rel="noopener"
-       aria-label="inline 宜蘭訂位搜尋：即時看宜蘭縣可訂位的餐廳與時段">inline 訂位</a>
     <a class="quick-btn platform gmaps" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%AE%9C%E8%98%AD%E5%8F%AF%E8%A8%82%E4%BD%8D%E9%A4%90%E5%BB%B3" target="_blank" rel="noopener"
        aria-label="Google 地圖找可訂位餐廳：用地圖看附近餐廳、評價與訂位按鈕">Google 地圖</a>
     <button type="button" class="quick-btn sound-btn" id="dogSoundBtn" aria-pressed="true"
@@ -959,6 +964,8 @@
                placeholder="搜尋店名或食物" aria-label="關鍵字搜尋餐廳與飲料店，可搜店名或食物">
         <button class="clear" id="clearKeyword" type="button" aria-label="清除搜尋">✕</button>
       </div>
+      <a class="inline-btn platform inline" href="https://dining.inline.app/zh-tw/discover/available-now?city=yilan-county" target="_blank" rel="noopener"
+         aria-label="inline 宜蘭訂位搜尋：即時看宜蘭縣可訂位的餐廳與時段">inline 訂位</a>
       <button class="fav-toggle" id="favToggle" type="button" aria-pressed="false" aria-label="只看我的愛店">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6s-7.6-4.8-9.4-9.1C1.2 8 3.2 4.9 6.5 4.9c2 0 3.5 1.1 4.5 2.7l1 1.5 1-1.5c1-1.6 2.5-2.7 4.5-2.7 3.3 0 5.3 3.1 3.9 6.6-1.8 4.3-9.4 9.1-9.4 9.1z"/></svg>
         <span>愛店</span>
@@ -985,6 +992,7 @@
   </div>
 
   <div class="result-line" id="resultLine">
+    <!-- 上排完整日期、下排倒數 2–3 個，點倒數排展開節日曆 -->
     <span class="result-main"><span class="today" id="todayLine"></span></span>
     <span class="result-actions">
       <button class="reset" id="copyFavBtn" type="button">複製愛店清單</button>
@@ -7002,10 +7010,11 @@ render();
     var r = upcomingFestivals(Y, M, D);
     if(!r.list.length){ festBtn.hidden = true; return; }
     festBtn.hidden = false;
-    /* 倒數主欄只一列、照日期順序排最近的 2–3 個：節日與接近的家人
-       特殊日子（如大黃提親）一起照日期排，能排進前 3 個就排。
-       還很遠的特殊日子（超過 60 天，如朱二訂婚／結婚）先不排進主欄，
-       只在點開的節日曆裡列；等接近到 60 天內才照日期順序進主欄。 */
+    /* 倒數排照日期順序排最近的 2–3 個，名稱與日期天數完整不截斷：
+       節日與接近的家人特殊日子（如大黃提親）一起照日期排，
+       能排進前 3 個就排。還很遠的特殊日子（超過 60 天，如朱二
+       訂婚／結婚）先不排進主欄，只在點開的節日曆裡列；
+       等接近到 60 天內才照日期順序進主欄。 */
     var specialsAll = r.list.filter(function(f){ return f.special; })
       .concat(r.specials || []);
     var nearSpecials = specialsAll.filter(function(f){
@@ -7017,9 +7026,10 @@ render();
       .slice(0, 3);
     function shortDate(dayNum){
       var dt = new Date(dayNum * 86400000);
-      /* 主欄一列 3 格，日期只寫月/日才放得下完整天數；
-         年份與星期在點開的節日曆裡看得到 */
-      return (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate();
+      /* 倒數每個日子寫月/日＋週幾（例：12/21週一），完整不截斷；
+         年份在點開的節日曆裡看得到，節日曆裡也寫（週幾） */
+      return (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate() +
+             "週" + "日一二三四五六".charAt(dt.getUTCDay());
     }
     function shortDays(n){
       if(n === 0) return "就是今天";
@@ -7029,10 +7039,12 @@ render();
     var specialIcon = { "大黃提親":"💝", "朱二訂婚":"💍", "朱二結婚":"❤️" };
     festText.innerHTML = barItems.map(function(f){
       var icon = f.special ? (specialIcon[f.name] || "💝") : "🎉";
+      /* 長名稱（如婦幼節・兒童節）字略縮，確保完整看見不截斷 */
+      var nameCls = f.name.length >= 6 ? "fc-name long" : "fc-name";
       return "<span class=\"fest-chip" + (f.special ? " special" : "") + "\">" +
-        "<span class=\"fc-name\">" + icon + " " + f.name + "</span>" +
+        "<span class=\"" + nameCls + "\">" + icon + " " + f.name + "</span>" +
         "<span class=\"fc-meta\">" + shortDate(f.day) +
-        "・<b>" + shortDays(f.day - r.today) + "</b></span></span>";
+        " <b>" + shortDays(f.day - r.today) + "</b></span></span>";
     }).join("");
     function festRow(f){
       return "<li" + (f.special ? " class=\"special\"" : "") + ">" +
@@ -7075,7 +7087,8 @@ render();
     /* 星期由年月日直接算，不依賴 Intl 的語言文字 */
     var wd = "日一二三四五六".charAt(
       new Date(Date.UTC(parseInt(y, 10), parseInt(mo, 10) - 1, parseInt(d, 10))).getUTCDay());
-    /* 國曆＋農曆同一行一串，中間用｜分隔，時間只到時:分，手機一行放得下 */
+    /* 日期排完整顯示：國曆（含星期、時:分）｜農曆干支生肖年月日
+       （含冬月等月份註明），同一行不省略、不截斷 */
     var text = "國曆" + y + "/" + mo + "/" + d + "(" + wd + ")" + h + ":" + mi +
                "｜" + lunarText(parseInt(y, 10), parseInt(mo, 10), parseInt(d, 10));
     if(text !== lastText){ lastText = text; todayEl.textContent = text; }
