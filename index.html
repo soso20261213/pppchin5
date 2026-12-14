@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261214-415-standalone25">
+<meta name="page-version" content="20261214-415-standalone26">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -115,7 +115,6 @@
   });
 })();
 </script>
-
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e6b5c">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1714">
 <meta name="apple-mobile-web-app-title" content="宜蘭吃飯訂位">
@@ -370,15 +369,48 @@
     .result-main{flex:1 1 100%}
     .today{font-size:clamp(10.5px,3.3vw,14px);letter-spacing:-.02em}
   }
-  /* 日期列下方小字：最近節日／節氣倒數，點開看接下來的節日曆 */
+  /* 日期列下方倒數欄：永遠只一列——照日期順序排最近的 2–3 個倒數
+     （節日與接近的家人特殊日子如大黃提親一起照日期排）等寬填滿整列，
+     桌機手機都不變兩列；還很遠的特殊日子（如朱二訂婚／結婚）
+     先不排進主欄，只在點開的節日曆裡看，接近了才照日期順序進主欄 */
   .festival-line{
-    flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
-    min-height:34px;padding:5px 12px;border-radius:999px;cursor:pointer;text-align:left;
+    flex:1 1 100%;display:flex;align-items:stretch;gap:8px;flex-wrap:nowrap;
+    padding:8px;border-radius:18px;cursor:pointer;text-align:left;
     border:1.5px solid var(--line);background:var(--accent-soft);color:var(--ink);
-    font-size:13.5px;font-weight:600;font-family:inherit;line-height:1.45;
+    font-family:inherit;line-height:1.35;
   }
-  .festival-line b{color:var(--accent);font-weight:800}
-  .festival-line .festival-more{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+  .festival-items{
+    flex:1 1 auto;min-width:0;display:flex;gap:6px;flex-wrap:nowrap;
+  }
+  .fest-chip{
+    flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;
+    padding:6px 9px;border-radius:12px;background:var(--surface);
+  }
+  .fest-chip.special{background:var(--fav-soft)}
+  .fest-chip .fc-name{
+    font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .fest-chip.special .fc-name{color:var(--fav)}
+  .fest-chip .fc-meta{
+    font-size:11.5px;font-weight:600;color:var(--ink-2);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-variant-numeric:tabular-nums;
+  }
+  .fest-chip .fc-meta b{color:var(--accent);font-weight:800}
+  .festival-line .festival-more{
+    flex:0 0 auto;align-self:center;font-size:12px;font-weight:700;
+    color:var(--ink-2);white-space:nowrap;padding:0 4px;
+  }
+  @media(max-width:639px){
+    /* 手機也維持同一列，不拆成兩列；節日曆按鈕跟 2–3 格倒數同一列，
+       格子收窄內距、字略縮，3 格也放得下完整日期與天數 */
+    .festival-line{gap:5px;padding:7px}
+    .festival-items{gap:5px}
+    .fest-chip{padding:6px 6px}
+    .fest-chip .fc-name{font-size:13px}
+    .fest-chip .fc-meta{font-size:11px;letter-spacing:-.02em}
+    .festival-line .festival-more{align-self:center;padding:0;font-size:11.5px}
+  }
   .festival-panel{
     flex:1 1 100%;background:var(--surface);border:1px solid var(--line);
     border-radius:14px;padding:8px 14px;box-shadow:var(--shadow);
@@ -959,7 +991,7 @@
       <button class="reset" id="resetBtn" type="button">清除篩選</button>
     </span>
     <button class="festival-line" id="festivalLine" type="button" aria-expanded="false" aria-controls="festivalPanel">
-      <span id="festivalText">節日倒數載入中…</span><span class="festival-more" id="festivalMore">節日曆 ▾</span>
+      <span class="festival-items" id="festivalText">節日倒數載入中…</span><span class="festival-more" id="festivalMore">節日曆 ▾</span>
     </button>
     <div class="festival-panel" id="festivalPanel" hidden></div>
   </div>
@@ -6970,11 +7002,38 @@ render();
     var r = upcomingFestivals(Y, M, D);
     if(!r.list.length){ festBtn.hidden = true; return; }
     festBtn.hidden = false;
-    var next = r.list[0], n = next.day - r.today;
-    festText.innerHTML = (next.special ? "💝 " : "🎉 ") + (n === 0
-      ? "今天就是<b>" + next.name + "</b>"
-      : daysText(n) + "就是<b>" + next.name + "</b>") +
-      "（" + festDateText(next.day, next.special) + "）";
+    /* 倒數主欄只一列、照日期順序排最近的 2–3 個：節日與接近的家人
+       特殊日子（如大黃提親）一起照日期排，能排進前 3 個就排。
+       還很遠的特殊日子（超過 60 天，如朱二訂婚／結婚）先不排進主欄，
+       只在點開的節日曆裡列；等接近到 60 天內才照日期順序進主欄。 */
+    var specialsAll = r.list.filter(function(f){ return f.special; })
+      .concat(r.specials || []);
+    var nearSpecials = specialsAll.filter(function(f){
+      return f.day - r.today <= 60;
+    });
+    var plainFests = r.list.filter(function(f){ return !f.special; });
+    var barItems = plainFests.concat(nearSpecials)
+      .sort(function(a, b){ return a.day - b.day; })
+      .slice(0, 3);
+    function shortDate(dayNum){
+      var dt = new Date(dayNum * 86400000);
+      /* 主欄一列 3 格，日期只寫月/日才放得下完整天數；
+         年份與星期在點開的節日曆裡看得到 */
+      return (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate();
+    }
+    function shortDays(n){
+      if(n === 0) return "就是今天";
+      if(n === 1) return "明天";
+      return n + "天後";
+    }
+    var specialIcon = { "大黃提親":"💝", "朱二訂婚":"💍", "朱二結婚":"❤️" };
+    festText.innerHTML = barItems.map(function(f){
+      var icon = f.special ? (specialIcon[f.name] || "💝") : "🎉";
+      return "<span class=\"fest-chip" + (f.special ? " special" : "") + "\">" +
+        "<span class=\"fc-name\">" + icon + " " + f.name + "</span>" +
+        "<span class=\"fc-meta\">" + shortDate(f.day) +
+        "・<b>" + shortDays(f.day - r.today) + "</b></span></span>";
+    }).join("");
     function festRow(f){
       return "<li" + (f.special ? " class=\"special\"" : "") + ">" +
         "<span class=\"fname\">" + (f.special ? "💝" : "") + f.name + "</span>" +
