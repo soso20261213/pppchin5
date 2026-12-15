@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261214-415-standalone30">
+<meta name="page-version" content="20261215-415-standalone31">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -6912,8 +6912,11 @@ render();
 
   /* ===== 節日曆：最近節日／節氣倒數 =====
      農曆節日用上面的換算表反推國曆日期（自寫換算，不靠 Intl）；
-     節氣（清明、驚蟄、夏至、大暑、立冬、冬至）用壽星公式近似，
-     可能差一天，顯示時註明「約」。 */
+     節氣（驚蟄、清明、夏至、大暑、立冬、冬至）2026–2028 年用
+     行政院人事行政總處辦公日曆表（115、116 年）與中央氣象署
+     日曆資料表（115–117 年）校正的官方日期，如 2026 年冬至
+     為 12/22（交節 04:50）；其他年份用修正後的壽星公式推算
+     （冬至常數 21.94，舊值 21.6 會把 2026 年冬至誤算成 12/21）。 */
   var festBtn = document.getElementById("festivalLine");
   var festText = document.getElementById("festivalText");
   var festMore = document.getElementById("festivalMore");
@@ -6932,8 +6935,18 @@ render();
     return Date.UTC(1900, 0, 31) / 86400000 + offset;
   }
   function solarDayNum(y, m, d){ return Date.UTC(y, m - 1, d) / 86400000; }
-  /* 節氣近似日：[年份後兩碼*0.2422 + C] 取整 - 閏年數 */
+  /* 節氣官方日期（人事總處辦公日曆表＋氣象署日曆資料表校正）：
+     年 → 月 → 日；每個月在清單中只出現一個節氣，故以月為鍵 */
+  var TERM_OFFICIAL = {
+    2026: { 3:5, 4:5, 6:21, 7:23, 11:7, 12:22 },
+    2027: { 3:6, 4:5, 6:21, 7:23, 11:7, 12:22 },
+    2028: { 3:5, 4:4, 6:21, 7:22, 11:7, 12:21 }
+  };
+  /* 節氣日：官方表有就用官方日期；表外年份用壽星公式
+     [年份後兩碼*0.2422 + C] 取整 - 閏年數推算 */
   function termDay(y, month, C){
+    var official = TERM_OFFICIAL[y] && TERM_OFFICIAL[y][month];
+    if(official) return solarDayNum(y, month, official);
     var yy = y % 100;
     return solarDayNum(y, month, Math.floor(yy * 0.2422 + C) - Math.floor(yy / 4));
   }
@@ -6961,20 +6974,20 @@ render();
     for(y = Y; y <= Y + 1; y++){
       add("元旦", solarDayNum(y, 1, 1), "國曆 1/1");
       add("情人節", solarDayNum(y, 2, 14), "國曆 2/14");
-      add("驚蟄", termDay(y, 3, 5.63), "節氣・約 3/5–6");
+      add("驚蟄", termDay(y, 3, 5.63), "節氣");
       add("白色情人節", solarDayNum(y, 3, 14), "國曆 3/14");
       add("婦幼節・兒童節", solarDayNum(y, 4, 4), "國曆 4/4");
-      add("清明節", termDay(y, 4, 4.81), "節氣・約 4/4–5");
+      add("清明節", termDay(y, 4, 4.81), "節氣");
       add("勞動節", solarDayNum(y, 5, 1), "國曆 5/1");
       var firstSun = (7 - new Date(Date.UTC(y, 4, 1)).getUTCDay()) % 7;
       add("母親節", solarDayNum(y, 5, 1 + firstSun + 7), "5 月第二個星期日");
-      add("夏至", termDay(y, 6, 21.37), "節氣・約 6/21–22");
-      add("大暑", termDay(y, 7, 22.83), "節氣・約 7/22–23");
+      add("夏至", termDay(y, 6, 21.37), "節氣");
+      add("大暑", termDay(y, 7, 22.83), "節氣");
       add("父親節", solarDayNum(y, 8, 8), "國曆 8/8");
       add("教師節", solarDayNum(y, 9, 28), "國曆 9/28");
       add("國慶日", solarDayNum(y, 10, 10), "國曆 10/10");
-      add("立冬", termDay(y, 11, 7.438), "節氣・約 11/7–8");
-      add("冬至", termDay(y, 12, 21.6), "節氣・約 12/21–22");
+      add("立冬", termDay(y, 11, 7.438), "節氣");
+      add("冬至", termDay(y, 12, 21.94), "節氣");
       add("聖誕節", solarDayNum(y, 12, 25), "國曆 12/25");
       add("跨年", solarDayNum(y, 12, 31), "國曆 12/31");
     }
@@ -7069,7 +7082,7 @@ render();
       r.specials.forEach(function(f){ html += festRow(f); });
       html += "</ul>";
     }
-    html += "<p class=\"fnote\">農曆節日依農曆換算；節氣日期為近似，可能差一天。</p>";
+    html += "<p class=\"fnote\">農曆節日依農曆換算；節氣日期依行政院人事行政總處辦公日曆表與中央氣象署日曆資料表校正。</p>";
     festPanel.innerHTML = html;
   }
   if(festBtn && festPanel){
