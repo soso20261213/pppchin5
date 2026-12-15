@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261215-415-standalone31">
+<meta name="page-version" content="20261215-415-standalone32">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -431,6 +431,56 @@
   .festival-panel li.special .fname{color:var(--accent)}
   .festival-panel .fspecial-title{margin:9px 0 1px;font-size:13px;font-weight:800;color:var(--accent)}
   .festival-panel .fnote{margin:7px 0 3px;font-size:12px;color:var(--ink-2)}
+  /* 特價活動按鈕（使用者 2026-12-15：特價活動佔太多版面）：全部活動收進
+     這顆按鈕點開一次看完，小狗每隻只舉一次牌，不再輪流舉完所有活動 */
+  .promo-bar-wrap{margin:0 2px 12px}
+  .promo-bar-wrap[hidden]{display:none}
+  .promo-toggle{
+    width:100%;min-height:42px;padding:7px 16px;border-radius:999px;cursor:pointer;
+    display:flex;align-items:center;gap:8px;text-align:left;
+    border:1.5px solid var(--promo-line);
+    background:linear-gradient(120deg,var(--promo-card),var(--promo-card-2));
+    color:var(--ink);font-family:inherit;font-size:15px;font-weight:800;line-height:1.35;
+    box-shadow:var(--shadow);transition:transform .15s ease,filter .15s ease;
+  }
+  .promo-toggle:active{transform:scale(.99)}
+  @media(hover:hover){.promo-toggle:hover{filter:brightness(1.03)}}
+  .promo-toggle:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .promo-count{
+    min-width:24px;height:24px;padding:0 7px;border-radius:999px;
+    background:#c6531a;color:#ffffff;font-size:13px;font-weight:800;
+    display:inline-grid;place-items:center;line-height:1;
+  }
+  .promo-toggle-hint{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+  .promo-panel{
+    margin-top:8px;padding:12px;border-radius:18px;
+    border:1.5px solid var(--promo-line);
+    background:linear-gradient(160deg,var(--promo-card),var(--promo-card-2) 75%);
+  }
+  .promo-panel[hidden]{display:none}
+  .promo-grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:640px){.promo-grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:1024px){.promo-grid{grid-template-columns:1fr 1fr 1fr}}
+  .promo-item{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:13px 14px;display:flex;flex-direction:column;gap:6px;
+  }
+  .promo-item-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .promo-item .promo-tag{margin-bottom:0}
+  .promo-item-when{font-size:12.5px;font-weight:700;color:var(--accent)}
+  .promo-item h3{margin:0;font-size:16.5px;line-height:1.35;color:var(--ink)}
+  .promo-item-branches{margin-left:7px;font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+  .promo-item p{margin:0;font-size:14px;color:var(--ink-2);flex:1}
+  .promo-item p b{color:var(--accent)}
+  .promo-item-actions{display:flex;gap:6px;margin-top:4px}
+  .promo-shop-btn,.promo-detail-btn{
+    flex:1 1 0;min-width:0;min-height:38px;padding:5px 6px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:inherit;font-size:13.5px;font-weight:800;line-height:1.25;cursor:pointer;
+  }
+  .promo-shop-btn{border:0;background:var(--brand);color:var(--brand-ink)}
+  .promo-detail-btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+  .promo-panel-note{margin:10px 2px 0;font-size:12px;color:var(--ink-2)}
   .reset{
     min-height:40px;padding:8px 14px;border-radius:999px;cursor:pointer;
     border:1.5px solid var(--line);background:var(--surface);color:var(--brand);
@@ -1003,6 +1053,13 @@
     </button>
     <div class="festival-panel" id="festivalPanel" hidden></div>
   </div>
+  <div class="promo-bar-wrap" id="promoBarWrap">
+    <button class="promo-toggle" id="promoToggle" type="button" aria-expanded="false" aria-controls="promoPanel">
+      <span>🎉 特價活動</span><span class="promo-count" id="promoCount">0</span><span>檔</span>
+      <span class="promo-toggle-hint" id="promoToggleHint">點開看全部 ▾</span>
+    </button>
+    <div class="promo-panel" id="promoPanel" hidden></div>
+  </div>
   <p class="fav-note" id="favNote" hidden>愛店會保存在這支手機／這台裝置上，關掉頁面再打開還在；家人各自在自己的手機上收藏、各自保存即可。想把清單傳給家人，可用上方「複製愛店清單」。</p>
 
   <main class="grid" id="grid"><p class="grid-loading" role="status">店家載入中，請稍等一下…</p></main>
@@ -1014,7 +1071,7 @@
   </div>
 
   <footer>
-    <p>背景金黃色的卡片是目前有特價、週年慶等活動（或 14 天內排定開始）的商家，活動內容以商家公告為準。商家與訂位連結於 2026-12-14 每週更新查證（夏慕尼宜蘭店電話官網尚未公布，先用 inline 訂位）；實際空位、餐期與價格以 inline、EZTABLE、OpenTable 或店家訂位頁即時顯示為準。</p>
+    <p>背景金黃色的卡片是目前有特價、週年慶等活動（或 14 天內排定開始）的商家；全部特價活動可點店家上方「特價活動」按鈕一次看完，小狗每隻只舉一次牌，活動內容以商家公告為準。商家與訂位連結於 2026-12-14 每週更新查證（夏慕尼宜蘭店電話官網尚未公布，先用 inline 訂位）；實際空位、餐期與價格以 inline、EZTABLE、OpenTable 或店家訂位頁即時顯示為準。</p>
     <p>標示「Google 商家・電話訂位」者為店家未提供專屬線上訂位頁，點入商家頁可撥號預約。飲料店多為現場或電話預訂自取；便當店、早午餐、壽司／日本料理（藏壽司不接受電話預約，請用 E 排客線上候位）、小籠包、肉圓、水餃、麵店／拉麵、炸雞／炸物、燒烤／串燒、肉焿／大腸麵線／米粉焿、黑白切／清粥、燒餅店與甜品／冰店多為現場排隊或電話預訂；漢堡／速食與 披薩多為 APP／官網點餐、外帶或外送，優惠與營業時間以品牌公告為準；冬山順安北海肉羹（北海肉焿）營業不固定，每日早上 9 點先看其 FB 公告有沒有營業。「吃到飽」分類含全吃到飽與點主餐享自助吧的店家，方案、價位與餐期以店家公告為準；冰店部分為季節性營業；手工甜點店（含手工麵包、麻糬與咖啡甜點）多為現場購買／內用、預訂自取或電話預訂，麻糬多為當日現做、售完為止，營業日與公休日以店家公告為準。點店名標題可開商家 FB／官網／IG／脆（店名旁有小標籤）；標示「找社群」者是尚未查到專頁的小店，點入會搜尋該店的社群與官網。</p>
   </footer>
 </div>
@@ -4403,6 +4460,43 @@ function promoLabel(p){
   if(p.end) return "🎉 " + p.tag + "・活動到 " + md(p.end);
   return "🎉 " + p.tag + "・活動中";
 }
+// 目前全部特價活動（進行中，或 14 天內排定開始）：特價活動按鈕面板與
+// 小狗舉牌共用同一份，照快結束／快開始的順序排；過期自動消失
+function promoTodayStr(){
+  var n = new Date();
+  return n.getFullYear() + "-" + ("0" + (n.getMonth() + 1)).slice(-2) + "-" + ("0" + n.getDate()).slice(-2);
+}
+function promoFmtDay(s){ var q = s.split("-"); return (+q[1]) + "/" + (+q[2]); }
+function activePromos(){
+  var today = promoTodayStr();
+  return PROMOS.filter(function(p){
+    var lastDay = p.end || null;
+    if(!lastDay){ // 售完為止：開始後 21 天內算有活動
+      var d = new Date(promoDayNum(p.start) * 86400000 + 21 * 86400000);
+      lastDay = d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2);
+    }
+    p._lastDay = lastDay;
+    if(today > lastDay) return false;                       // 已結束，不再列
+    if(p.start > today && promoDayNum(p.start) - promoDayNum(today) > 14) return false; // 太早，先不列
+    return RESTAURANTS.some(function(r){ return r.name === p.shop || (p.shops && p.shops.indexOf(r.name) !== -1); });
+  }).sort(function(a, b){
+    var ka = a.start > today ? a.start : (a.end || a._lastDay);
+    var kb = b.start > today ? b.start : (b.end || b._lastDay);
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+}
+function promoWhenText(p){
+  var today = promoTodayStr();
+  if(p.start > today){
+    var inDays = promoDayNum(p.start) - promoDayNum(today);
+    return "排定 " + promoFmtDay(p.start) + " 開始" + (inDays === 1 ? "（明天！）" : "（還有 " + inDays + " 天）");
+  }
+  if(p.end){
+    var left = promoDayNum(p.end) - promoDayNum(today);
+    return "活動到 " + promoFmtDay(p.end) + (left === 0 ? "（今天最後一天！）" : "（剩 " + left + " 天）");
+  }
+  return promoFmtDay(p.start) + " 起，售完為止";
+}
 
 var TOWNS = ["全部","羅東鎮","冬山鄉","五結鄉","宜蘭市","員山鄉","蘇澳鎮","壯圍鄉","三星鄉","礁溪鄉"];
 var TOWN_PRIORITY = { "羅東鎮":0, "冬山鄉":1, "五結鄉":2, "宜蘭市":3, "員山鄉":4, "蘇澳鎮":5, "壯圍鄉":6, "三星鄉":7, "礁溪鄉":8 };
@@ -4746,12 +4840,59 @@ document.addEventListener("keydown", function(e){
 });
 setPanel(false);
 render();
+
+// 特價活動按鈕（使用者 2026-12-15）：點開一次看全部活動，每檔可直接看
+// 這家店（連鎖活動看全部有活動的分店）或開活動詳情；沒有活動時整顆按鈕不出現
+function buildPromoPanel(){
+  var wrap = document.getElementById("promoBarWrap");
+  var btn = document.getElementById("promoToggle");
+  var panel = document.getElementById("promoPanel");
+  if(!wrap || !btn || !panel) return;
+  var list = activePromos();
+  if(!list.length){ wrap.hidden = true; return; }
+  document.getElementById("promoCount").textContent = list.length;
+  btn.setAttribute("aria-label", "看全部特價活動，共 " + list.length + " 檔");
+  panel.innerHTML = '<div class="promo-grid">' + list.map(function(p){
+    var keyword = p.shops ? p.short : p.shop;
+    return '<article class="promo-item">' +
+      '<div class="promo-item-head"><span class="promo-tag">特價活動・' + p.tag + '</span>' +
+      '<span class="promo-item-when">' + promoWhenText(p) + '</span></div>' +
+      '<h3>' + p.short +
+        (p.shops ? '<span class="promo-item-branches">共 ' + p.shops.length + ' 家分店</span>' : '') +
+      '</h3><p>' + p.text + '</p>' +
+      '<div class="promo-item-actions">' +
+        '<button type="button" class="promo-shop-btn" data-promo-keyword="' +
+          keyword.replace(/"/g, "&quot;") + '">' + (p.shops ? "看這些分店" : "看這家店") + '</button>' +
+        '<a class="promo-detail-btn" href="' + p.url + '" target="_blank" rel="noopener">看活動詳情 ↗</a>' +
+      '</div></article>';
+  }).join("") + '</div><p class="promo-panel-note">活動內容與期限以商家公告為準。</p>';
+  function setPromoOpen(open){
+    panel.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    document.getElementById("promoToggleHint").textContent = open ? "收起 ▴" : "點開看全部 ▾";
+  }
+  btn.addEventListener("click", function(){ setPromoOpen(panel.hidden); });
+  panel.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-promo-keyword]") : null;
+    if(!b) return;
+    setPromoOpen(false);
+    state = { town:"全部", cuisine:"全部", keyword:b.getAttribute("data-promo-keyword"), favoritesOnly:false };
+    var input = document.getElementById("keyword");
+    input.value = state.keyword;
+    document.getElementById("searchBox").classList.add("has-text");
+    render();
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("resultLine").scrollIntoView({
+      behavior: reduce ? "auto" : "smooth", block: "start" });
+  });
+}
+buildPromoPanel();
 </script>
 
 <!-- 肉丸、小黃、SOSO：只用家人給的新貼紙造型輪替（舊去背全身照已移出造型池，
      每次開啟一定是新圖、不跟上次重複；貼紙造型不乘座駕、不鏡像，圖上的字才看得懂）
      在畫面上下左右亂跑穿梭玩耍；家人捲動／搜尋／打字時縮小退到下方邊邊讓路。點肉丸的 ×
-     三隻縮小擠到左下角邊邊睡三分鐘（冒 Zzz、不遮擋畫面），睡滿自動醒來亂跑舉特價牌，
+     三隻縮小擠到左下角邊邊睡三分鐘（冒 Zzz、不遮擋畫面），睡滿自動醒來亂跑（特價牌每隻只舉一次），
      睡覺時點任何一隻可提早叫醒。提示泡泡不用白色，三隻固定各一色：肉丸粉紅、小黃粉綠、SOSO 粉藍，不變色。 -->
 <div id="dogs"></div>
 <button type="button" class="rouwan-paw-btn" id="dogsPawBtn" hidden
@@ -4763,7 +4904,7 @@ render();
 
 <script>
 // 三隻狗乘著座駕（飛碟／雲／魔毯／月亮船循環換）在畫面上下左右亂跑穿梭：追逐、排隊、
-  // 集合、衝刺、換座駕，邊跑邊輪流舉牌推播商家特價活動（點牌篩選到活動店家）；
+  // 集合、衝刺、換座駕，邊跑邊舉牌推播商家特價活動（每隻只舉一次，點牌篩選到活動店家，全部活動點上方「特價活動」按鈕看）；
   // 不講笑話、不閒聊，完全沒有活動時才推薦店家。點任何一隻隨機挑一家店。
   // 家人捲動／搜尋／打字時，牠們立刻閉嘴、縮小退到邊邊讓路，停下來才又跑出來玩。
   // 提示泡泡不用白色：三隻固定各一色，肉丸粉紅、小黃粉綠、SOSO 粉藍，不變色。
@@ -5122,7 +5263,7 @@ render();
     if(isTyping()) return true;        // 搜尋框打字中，一直退到邊邊
     return now - lastUserAt < YIELD_MS;
   }
-  // 有活動時狗狗專門舉牌推特價；完全沒活動時，使用者閒置滿 IDLE_RECOMMEND_MS 才推薦店家
+  // 有活動時狗狗舉牌推特價（每隻只舉一次）；完全沒活動時，使用者閒置滿 IDLE_RECOMMEND_MS 才推薦店家
   var IDLE_RECOMMEND_MS = 20000;
   var idleSince = performance.now();
   var nextGroupAt = performance.now() + 30000; // 三隻一起玩的花樣，約半分鐘後第一次
@@ -5134,11 +5275,10 @@ render();
     if(e && e.target && e.target.closest && e.target.closest("#dogs, #dogsPawBtn, #dogSoundBtn")) return;
     lastUserAt = performance.now();
     idleSince = lastUserAt;
-    // 操作停下來安靜滿 QUIET_MS 後，特價牌很快就回來繼續推；
-    // 但一輪舉完的 1 小時等待不被操作拉早，時間到才舉下一輪
-    if(typeof promoQueue !== "undefined" && promoQueue.length)
-      nextPromoAt = Math.max(typeof promoWaitUntil !== "undefined" ? promoWaitUntil : 0,
-        Math.min(nextPromoAt, lastUserAt + QUIET_MS + 600));
+    // 操作停下來安靜滿 QUIET_MS 後，還沒舉的那次特價牌很快就回來；
+    // 每隻都舉過一次了（nextPromoAt 為 Infinity）就不會再被操作叫出來重舉
+    if(typeof promoQueue !== "undefined" && promoQueue.length && isFinite(nextPromoAt))
+      nextPromoAt = Math.min(nextPromoAt, lastUserAt + QUIET_MS + 600);
     if(performance.now() < askedUntil) return; // 使用者剛問的回答，讓牠講完
     dogs.forEach(function(d){ if(d.bubble.classList.contains("show")) hideBubble(d); });
   }
@@ -6453,81 +6593,46 @@ render();
       behavior: reduce ? "auto" : "smooth", block:"start" });
   }
 
-  // 好康播報用上面共用的 PROMOS 活動清單（卡片金黃色背景也是同一份）
-  function dayNum(s){ var p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
-  function todayStr(){
-    var n = new Date();
-    return n.getFullYear() + "-" + ("0" + (n.getMonth() + 1)).slice(-2) + "-" + ("0" + n.getDate()).slice(-2);
-  }
-  function fmtDay(s){ var p = s.split("-"); return (+p[1]) + "/" + (+p[2]); }
-  var promoQueue = PROMOS.filter(function(p){
-    var today = todayStr();
-    var lastDay = p.end || null;
-    if(!lastDay){ // 售完為止：開始後 21 天內播報
-      var d = new Date(dayNum(p.start) * 86400000 + 21 * 86400000);
-      lastDay = d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2);
-    }
-    p._lastDay = lastDay;
-    if(today > lastDay) return false;                       // 已結束，不再講
-    if(p.start > today && dayNum(p.start) - dayNum(today) > 14) return false; // 太早，先不講
-    return RESTAURANTS.some(function(r){ return r.name === p.shop || (p.shops && p.shops.indexOf(r.name) !== -1); });
-  }).sort(function(a, b){
-    var today = todayStr();
-    var ka = a.start > today ? a.start : (a.end || a._lastDay);
-    var kb = b.start > today ? b.start : (b.end || b._lastDay);
-    return ka < kb ? -1 : ka > kb ? 1 : 0;
-  });
+  // 好康播報用上面共用的 PROMOS 活動清單（卡片金黃色背景、特價活動按鈕也是同一份）
+  var promoQueue = activePromos();
   var promoIdx = 0, promoDogIdx = 0;
   var nextPromoAt = performance.now() + 5000;
-  // 特價牌一輪舉完就休息：同一張牌 1 小時內不重複舉，全部輪完等滿 1 小時
-  // 才舉下一輪；等待期間操作、醒來、叫回狗狗都不提前舉（schedulePromo 擋住）。
-  var PROMO_ROUND_WAIT_MS = 3600000; // 一小時
-  var promoShownInRound = {}, promoWaitUntil = 0;
-  function promoKey(p){ return (p.shop || (p.shops || []).join(",")) + "|" + p.tag + "|" + p.start; }
+  // 每隻小狗本次開啟只舉一次牌（使用者 2026-12-15：特價活動佔太多版面，
+  // 另做按鈕看全部）：三隻各舉一檔就收工，不再輪流舉完所有活動，全部活動
+  // 改點上方「特價活動」按鈕一次看完。睡醒、叫回、操作都不會讓牠們重舉，
+  // 重新開啟頁面才會再各舉一次；還沒真的舉出來就被打斷（操作中／吵架中）
+  // 不算舉過，安靜下來再補舉那一次。
+  var promoDogHeld = {};
+  function promoSignsDone(){
+    return !promoQueue.length || promoIdx >= promoQueue.length ||
+      Object.keys(promoDogHeld).length >= dogs.length;
+  }
   function schedulePromo(ms){
-    if(!promoQueue.length) return;
-    nextPromoAt = Math.max(performance.now() + ms, promoWaitUntil); // 主迴圈到了時間就播報
+    if(promoSignsDone()){ nextPromoAt = Infinity; return; } // 都舉過了，不再排
+    nextPromoAt = performance.now() + ms; // 主迴圈到了時間就播報
   }
   function announcePromo(){
-    if(sleeping){ schedulePromo(5000); return; } // 睡覺中不舉牌，醒來再推特價
+    if(promoSignsDone()){ nextPromoAt = Infinity; return; }
+    if(sleeping){ schedulePromo(5000); return; } // 睡覺中不舉牌，醒來再舉還沒舉的那次
     // 舉牌不打擾操作：使用者正在看店、剛操作過或正在挑店，就先收牌讓路，
     // 四秒後再試（狗狗照常亂跑）；安靜下來特價牌很快就回來
     var now = performance.now();
     if(pick || (userBusy() && now >= askedUntil) ||
        (now - idleSince < 1200 && now >= askedUntil)){ schedulePromo(4000); return; }
-    // 這一輪還沒舉過的才舉，舉過的 1 小時內不重複
-    var p = null, pIdx = -1;
-    for(var pi = 0; pi < promoQueue.length; pi++){
-      var cand = promoQueue[(promoIdx + pi) % promoQueue.length];
-      if(!promoShownInRound[promoKey(cand)]){ p = cand; pIdx = (promoIdx + pi) % promoQueue.length; break; }
+    var p = promoQueue[promoIdx];
+    // 依肉丸→小黃→SOSO 順序找還沒舉過、也沒在吵架的狗狗；每隻只舉一次，
+    // 吵架時不改由已經舉過的狗狗代舉，先等吵完再舉還沒舉的那隻
+    var d = null, dNext = promoDogIdx;
+    for(var gi = 0; gi < dogs.length; gi++){
+      var cand = dogs[(promoDogIdx + gi) % dogs.length];
+      if(!promoDogHeld[cand.idx] && !cand.quarrel){
+        d = cand; dNext = (promoDogIdx + gi + 1) % dogs.length; break;
+      }
     }
-    if(!p){ // 保險：整輪都舉過了，等滿 1 小時再舉下一輪
-      promoShownInRound = {};
-      promoWaitUntil = now + PROMO_ROUND_WAIT_MS;
-      schedulePromo(PROMO_ROUND_WAIT_MS);
-      return;
-    }
-    promoIdx = pIdx + 1;
-    var d = dogs[promoDogIdx % dogs.length];
-    promoDogIdx++;
-    // 小黃跟肉丸吵架中，特價牌改由沒吵架的狗狗舉，推播不中斷
-    var guardDog = 0;
-    while(d.quarrel && guardDog < dogs.length){
-      d = dogs[promoDogIdx % dogs.length];
-      promoDogIdx++; guardDog++;
-    }
+    if(!d){ schedulePromo(4000); return; } // 還沒舉的都在吵架，等一下再舉
     var r = null;
     RESTAURANTS.forEach(function(x){ if(!r && (x.name === p.shop || (p.shops && p.shops.indexOf(x.name) !== -1))) r = x; });
-    var today = todayStr(), when;
-    if(p.start > today){
-      var inDays = dayNum(p.start) - dayNum(today);
-      when = "排定 " + fmtDay(p.start) + " 開始" + (inDays === 1 ? "（明天！）" : "（還有 " + inDays + " 天）");
-    } else if(p.end){
-      var left = dayNum(p.end) - dayNum(today);
-      when = "活動到 " + fmtDay(p.end) + (left === 0 ? "（今天最後一天！）" : "（剩 " + left + " 天）");
-    } else {
-      when = fmtDay(p.start) + " 起，售完為止";
-    }
+    var when = promoWhenText(p);
     dogs.forEach(function(o){ if(o !== d) hideBubble(o); });
     pick = r; pickDog = d; // 點牌直接篩選到這家店，和挑店泡泡同一套
     container.hidden = false; pawBtn.hidden = true; // 狗狗被家人藏起來時，舉牌才叫出來
@@ -6542,17 +6647,13 @@ render();
       '" target="_blank" rel="noopener">看活動詳情</a></span>',
       11000, true, true)){
       d.holdingSign = false; pick = null; pickDog = null;
-      schedulePromo(4000); return;
+      schedulePromo(4000); return; // 沒真的舉出來，不算這隻舉過
     }
-    promoShownInRound[promoKey(p)] = true; // 真的舉出來了才算舉過
-    if(Object.keys(promoShownInRound).length >= promoQueue.length){
-      // 這一輪全部舉完了：這張舉滿十一秒後，再等滿 1 小時才舉下一輪
-      promoShownInRound = {};
-      promoWaitUntil = performance.now() + 11000 + PROMO_ROUND_WAIT_MS;
-      schedulePromo(11000 + PROMO_ROUND_WAIT_MS);
-    } else {
-      schedulePromo(13500); // 牌子舉約十一秒，換下一隻舉下一檔，輪流介紹所有活動
-    }
+    promoDogHeld[d.idx] = true; // 真的舉出來了，這隻本次開啟就舉這一次
+    promoDogIdx = dNext;
+    promoIdx++;
+    if(promoSignsDone()) nextPromoAt = Infinity; // 三隻都舉過了，收工，全部活動看上方按鈕
+    else schedulePromo(13500); // 牌子舉約十一秒，換下一隻舉下一檔，每隻只舉一次
   }
 
   // 主迴圈：三隻上下左右亂跑穿梭；家人捲動／搜尋／打字時縮小退到下方邊邊讓路，
@@ -6695,7 +6796,7 @@ render();
         if(!pick && !d.quarrel) doTrick(d, now);
       }
       if(!y && now >= d.nextRecommendAt){
-        // 有特價活動時專門舉牌推活動，不閒聊、不推薦；完全沒活動、閒置一陣子才推薦店家
+        // 有特價活動時不閒聊、不推薦（舉牌每隻只舉一次，全部活動看上方按鈕）；完全沒活動、閒置一陣子才推薦店家
         if(!promoQueue.length && !pick && d.mode === "pause" &&
            now - idleSince >= IDLE_RECOMMEND_MS && recommendShop(d, now))
           d.nextRecommendAt = now + 45000 + Math.random() * 20000;
@@ -6707,7 +6808,7 @@ render();
   }
   dogs.forEach(place);
   requestAnimationFrame(frame);
-  schedulePromo(1600); // 開頁約一秒半就舉起第一張特價牌（操作中會延後，家人等得到）
+  schedulePromo(1600); // 開頁約一秒半舉第一張特價牌（每隻只舉一次，操作中會延後）
 
   window.addEventListener("resize", function(){
     if(sleeping) dogs.forEach(function(d){ goTo(d, sleepX(d.idx), true, 0); });
@@ -6768,8 +6869,8 @@ render();
       doHop(d, "hopping"); burstHearts(d);
       place(d);
     });
-    // 醒來就舉特價牌（家人正在操作會自動延後）；炮竹、吵架、集合都推遠一點，
-    // 剛睡醒先亂跑舉牌，不要馬上吵
+    // 醒來舉還沒舉的那次特價牌（每隻都舉過就不重舉，家人正在操作會自動延後）；
+    // 炮竹、吵架、集合都推遠一點，剛睡醒先亂跑，不要馬上吵
     if(promoQueue.length) schedulePromo(900);
     nextCrackersAt = Math.max(nextCrackersAt, now + 25000);
     nextQuarrelAt = Math.max(nextQuarrelAt, now + 40000);
@@ -6800,7 +6901,7 @@ render();
       doHop(d, "hopping"); burstHearts(d);
       place(d);
     });
-    if(promoQueue.length) schedulePromo(700); // 叫回來就舉牌推特價
+    if(promoQueue.length) schedulePromo(700); // 叫回來舉還沒舉的那次特價牌（都舉過就不重舉）
     else recommendShop(dogs[0], now); // 沒活動才推薦店家
     // 叫回來慶祝一下：SOSO 汪一聲、放一串鞭炮（煙火留給加入愛店）
     setTimeout(function(){
