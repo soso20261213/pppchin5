@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261215-415-standalone32">
+<meta name="page-version" content="20261215-415-standalone33">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -16,7 +16,7 @@
   var meta = document.querySelector('meta[name="page-version"]');
   var current = meta ? meta.getAttribute("content") : "";
   if(!current || !window.fetch) return;
-  // 在外殼 iframe 裡絕不自己重新導向；
+  // 在外殼 iframe 裡絕不自己重新導向，否則整個頁面會消失跳登入；
   // 自動更新只在家人直接開的網頁／PWA（最上層視窗）運作。
   try{ if(window.self !== window.top) return; }catch(e){ return; }
   var openedAt = Date.now(), userTouched = false;
@@ -828,24 +828,11 @@
   .rouwan-bubble.bubble-below.bubble-end.show{transform:translate(0,0) scale(1)}
   .rouwan-bubble b{color:#0a5c4d}
   .rouwan-bubble .pick-hint{display:block;margin-top:2px;font-size:12.5px;color:#b34a12;font-weight:700}
-  /* 狗狗舉牌推特價：牌面固定三色不變色（肉丸粉紅、小黃粉綠、SOSO 粉藍），
-     金邊牌框＋虛線內框，一看就是特價牌；點牌篩選到活動店家 */
-  .rouwan-bubble.promo{
-    max-width:min(238px,70vw);border:2.5px solid var(--bubble-line);border-radius:12px;
-    box-shadow:0 0 0 2px #f0c35c,var(--shadow);padding:10px 14px 9px;
-  }
-  .rouwan-bubble.promo::before{
-    content:"";position:absolute;inset:4px;border:1.5px dashed var(--bubble-line);
-    border-radius:8px;pointer-events:none;
-  }
   .promo-tag{
     display:inline-block;margin-bottom:4px;padding:1px 9px;border-radius:999px;
     background:#c6531a;color:#ffffff;
     font-size:12px;font-weight:800;line-height:1.6;letter-spacing:.02em;
   }
-  .promo-shop{display:block;font-size:16px;font-weight:800;color:#0a5c4d;margin:1px 0 2px}
-  .promo-when{display:block;margin-top:3px;font-size:12.5px;color:#40584f;font-weight:700}
-  .promo-link{color:#b34a12;font-weight:800;text-decoration:underline;text-underline-offset:2px}
   .rouwan-close{
     position:absolute;top:2px;left:0;width:24px;height:24px;padding:0;border-radius:50%;
     border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);
@@ -895,7 +882,7 @@
     pointer-events:none;user-select:none;-webkit-user-drag:none;
   }
   /* 狗狗的花樣：煙火／鞭炮粒子、SOSO 的「汪！」、小黃與肉丸吵架的怒氣符號。
-     全部 pointer-events:none，在狗狗後面一層，不擋店家操作，也不搶特價牌 */
+     全部 pointer-events:none，在狗狗後面一層，不擋店家操作。吵架不秀文字，只聽叫聲 */
   .dog-spark{
     position:fixed;z-index:96;border-radius:50%;pointer-events:none;opacity:0;
     animation:dog-spark-fly 1.1s ease-out forwards;
@@ -938,7 +925,7 @@
     55%{transform:scale(2.3) rotate(14deg);opacity:1}
     100%{transform:scale(3) rotate(22deg);opacity:0}
   }
-  /* SOSO 叫聲的字樣：粉藍小牌，跟牠的泡泡同色；吵架時肉丸／小黃也用各自顏色 */
+  /* 點狗狗叫聲的字樣：粉藍小牌，跟牠的泡泡同色；肉丸／小黃也用各自顏色（吵架時不秀字） */
   .dog-bark-note{
     position:absolute;top:-4px;right:-8px;z-index:4;pointer-events:none;
     font-size:14px;font-weight:900;line-height:1.4;color:#24507e;
@@ -1071,7 +1058,7 @@
   </div>
 
   <footer>
-    <p>背景金黃色的卡片是目前有特價、週年慶等活動（或 14 天內排定開始）的商家；全部特價活動可點店家上方「特價活動」按鈕一次看完，小狗每隻只舉一次牌，活動內容以商家公告為準。商家與訂位連結於 2026-12-14 每週更新查證（夏慕尼宜蘭店電話官網尚未公布，先用 inline 訂位）；實際空位、餐期與價格以 inline、EZTABLE、OpenTable 或店家訂位頁即時顯示為準。</p>
+    <p>背景金黃色的卡片是目前有特價、週年慶等活動（或 14 天內排定開始）的商家；全部特價活動可點店家上方「特價活動」按鈕一次看完，活動內容以商家公告為準。商家與訂位連結於 2026-12-14 每週更新查證（夏慕尼宜蘭店電話官網尚未公布，先用 inline 訂位）；實際空位、餐期與價格以 inline、EZTABLE、OpenTable 或店家訂位頁即時顯示為準。</p>
     <p>標示「Google 商家・電話訂位」者為店家未提供專屬線上訂位頁，點入商家頁可撥號預約。飲料店多為現場或電話預訂自取；便當店、早午餐、壽司／日本料理（藏壽司不接受電話預約，請用 E 排客線上候位）、小籠包、肉圓、水餃、麵店／拉麵、炸雞／炸物、燒烤／串燒、肉焿／大腸麵線／米粉焿、黑白切／清粥、燒餅店與甜品／冰店多為現場排隊或電話預訂；漢堡／速食與 披薩多為 APP／官網點餐、外帶或外送，優惠與營業時間以品牌公告為準；冬山順安北海肉羹（北海肉焿）營業不固定，每日早上 9 點先看其 FB 公告有沒有營業。「吃到飽」分類含全吃到飽與點主餐享自助吧的店家，方案、價位與餐期以店家公告為準；冰店部分為季節性營業；手工甜點店（含手工麵包、麻糬與咖啡甜點）多為現場購買／內用、預訂自取或電話預訂，麻糬多為當日現做、售完為止，營業日與公休日以店家公告為準。點店名標題可開商家 FB／官網／IG／脆（店名旁有小標籤）；標示「找社群」者是尚未查到專頁的小店，點入會搜尋該店的社群與官網。</p>
   </footer>
 </div>
@@ -4460,8 +4447,8 @@ function promoLabel(p){
   if(p.end) return "🎉 " + p.tag + "・活動到 " + md(p.end);
   return "🎉 " + p.tag + "・活動中";
 }
-// 目前全部特價活動（進行中，或 14 天內排定開始）：特價活動按鈕面板與
-// 小狗舉牌共用同一份，照快結束／快開始的順序排；過期自動消失
+// 目前全部特價活動（進行中，或 14 天內排定開始）：特價活動按鈕面板用
+// （小狗不舉牌了），照快結束／快開始的順序排；過期自動消失
 function promoTodayStr(){
   var n = new Date();
   return n.getFullYear() + "-" + ("0" + (n.getMonth() + 1)).slice(-2) + "-" + ("0" + n.getDate()).slice(-2);
@@ -4892,7 +4879,7 @@ buildPromoPanel();
 <!-- 肉丸、小黃、SOSO：只用家人給的新貼紙造型輪替（舊去背全身照已移出造型池，
      每次開啟一定是新圖、不跟上次重複；貼紙造型不乘座駕、不鏡像，圖上的字才看得懂）
      在畫面上下左右亂跑穿梭玩耍；家人捲動／搜尋／打字時縮小退到下方邊邊讓路。點肉丸的 ×
-     三隻縮小擠到左下角邊邊睡三分鐘（冒 Zzz、不遮擋畫面），睡滿自動醒來亂跑（特價牌每隻只舉一次），
+     三隻縮小擠到左下角邊邊睡三分鐘（冒 Zzz、不遮擋畫面），睡滿自動醒來亂跑（小狗不舉牌），
      睡覺時點任何一隻可提早叫醒。提示泡泡不用白色，三隻固定各一色：肉丸粉紅、小黃粉綠、SOSO 粉藍，不變色。 -->
 <div id="dogs"></div>
 <button type="button" class="rouwan-paw-btn" id="dogsPawBtn" hidden
@@ -4904,8 +4891,8 @@ buildPromoPanel();
 
 <script>
 // 三隻狗乘著座駕（飛碟／雲／魔毯／月亮船循環換）在畫面上下左右亂跑穿梭：追逐、排隊、
-  // 集合、衝刺、換座駕，邊跑邊舉牌推播商家特價活動（每隻只舉一次，點牌篩選到活動店家，全部活動點上方「特價活動」按鈕看）；
-  // 不講笑話、不閒聊，完全沒有活動時才推薦店家。點任何一隻隨機挑一家店。
+  // 集合、衝刺、換座駕。小狗不舉牌了（2026-12-15），特價活動點上方「特價活動」按鈕看全部；
+  // 不講笑話、不閒聊、不自動推薦。點任何一隻隨機挑一家店。
   // 家人捲動／搜尋／打字時，牠們立刻閉嘴、縮小退到邊邊讓路，停下來才又跑出來玩。
   // 提示泡泡不用白色：三隻固定各一色，肉丸粉紅、小黃粉綠、SOSO 粉藍，不變色。
 (function(){
@@ -5186,8 +5173,8 @@ buildPromoPanel();
   }
   // 睡覺：按肉丸的 × 或每按一次關閉聲音，三隻都縮小擠到左下角邊邊睡三分鐘
   // （冒 Zzz），不遮擋畫面；睡滿自動醒、點任何一隻可提早叫醒，效果跟打叉一樣。
-  // 關閉聲音只是靜音，不會一直睡；醒來後照常亂跑舉特價牌，只是沒有聲音。
-  // 睡覺期間不舉牌、不放炮竹／煙火、不吵架、不叫，安安靜靜睡。
+  // 關閉聲音只是靜音，不會一直睡；醒來後照常亂跑，只是沒有聲音。
+  // 睡覺期間不放炮竹／煙火、不吵架、不叫，安安靜靜睡。
   var SLEEP_MS = 180000; // 睡三分鐘
   var sleeping = false, sleepUntil = 0, sleepTimer = null;
   function sleepX(idx){ return Math.min(maxX(), [72, 6, 39][idx]); } // 左下角擠在一起：小黃最左、SOSO 中間、肉丸右邊
@@ -5219,7 +5206,6 @@ buildPromoPanel();
       nextVehicleAt:performance.now() + 15000 + idx * 8000,
       x:sx, y:0, dir:idx === 0 ? -1 : 1, target:sx, targetY:0, mode:"pause", zooming:false,
       scale:1, pauseUntil:performance.now() + 350 + idx * 450, bubbleUntil:0,
-      nextRecommendAt:performance.now() + 9000 + idx * 11000,
       nextTrickAt:performance.now() + 6000 + idx * 4500,
       lastPuffAt:0, lastWindAt:0, chase:null };
     // 照片以中心對齊座駕：造型寬窄不一，載入後依實際寬度置中
@@ -5235,7 +5221,7 @@ buildPromoPanel();
     });
     wrap.querySelector(".rouwan-dog").addEventListener("click", function(){ pickShop(d); });
     d.bubble.addEventListener("click", function(e){
-      if(e.target.closest && e.target.closest("a")) return; // 活動詳情連結照常開啟
+      if(e.target.closest && e.target.closest("a")) return; // 泡泡裡的連結照常開啟
       bubbleClick(d);
     });
     d.bubble.addEventListener("keydown", function(e){
@@ -5263,9 +5249,7 @@ buildPromoPanel();
     if(isTyping()) return true;        // 搜尋框打字中，一直退到邊邊
     return now - lastUserAt < YIELD_MS;
   }
-  // 有活動時狗狗舉牌推特價（每隻只舉一次）；完全沒活動時，使用者閒置滿 IDLE_RECOMMEND_MS 才推薦店家
-  var IDLE_RECOMMEND_MS = 20000;
-  var idleSince = performance.now();
+  // 小狗不舉牌、不自動推薦（2026-12-15）：特價活動看上方按鈕，點狗狗才挑店
   var nextGroupAt = performance.now() + 30000; // 三隻一起玩的花樣，約半分鐘後第一次
   function userBusy(){
     if(isTyping()) return true; // 正在搜尋框打字
@@ -5274,11 +5258,6 @@ buildPromoPanel();
   function userActive(e){
     if(e && e.target && e.target.closest && e.target.closest("#dogs, #dogsPawBtn, #dogSoundBtn")) return;
     lastUserAt = performance.now();
-    idleSince = lastUserAt;
-    // 操作停下來安靜滿 QUIET_MS 後，還沒舉的那次特價牌很快就回來；
-    // 每隻都舉過一次了（nextPromoAt 為 Infinity）就不會再被操作叫出來重舉
-    if(typeof promoQueue !== "undefined" && promoQueue.length && isFinite(nextPromoAt))
-      nextPromoAt = Math.min(nextPromoAt, lastUserAt + QUIET_MS + 600);
     if(performance.now() < askedUntil) return; // 使用者剛問的回答，讓牠講完
     dogs.forEach(function(d){ if(d.bubble.classList.contains("show")) hideBubble(d); });
   }
@@ -5316,8 +5295,8 @@ buildPromoPanel();
       window.innerHeight - d.y - 240 * d.scale < 60);
   }
   var BUBBLE_COLORS = ["bubble-pink", "bubble-green", "bubble-blue"]; // 肉丸、小黃、SOSO 固定色
-  function showBubble(d, html, ms, isPick, isPromo){
-    if(sleeping) return false; // 睡覺中不講話、不舉牌
+  function showBubble(d, html, ms, isPick){
+    if(sleeping) return false; // 睡覺中不講話
     var asked = performance.now() < askedUntil;
     if(!asked && userBusy()) return false; // 使用者忙碌中，閉嘴
     // 一次只准一隻講話，免得三隻同時吵
@@ -5331,7 +5310,6 @@ buildPromoPanel();
     d.wrap.style.zIndex = 90; // 講話的這隻在最前面，泡泡不被另外兩隻擋住
     d.bubble.classList.add("show");
     d.bubble.classList.toggle("pick", !!isPick);
-    d.bubble.classList.toggle("promo", !!isPromo);
     // 只有挑店泡泡是可操作的按鈕；台詞泡泡只是說話，不擋也不搶點擊
     if(isPick){ d.bubble.setAttribute("role", "button"); d.bubble.setAttribute("tabindex", "0"); }
     else { d.bubble.removeAttribute("role"); d.bubble.removeAttribute("tabindex"); }
@@ -5342,8 +5320,6 @@ buildPromoPanel();
   function hideBubble(d){
     d.bubble.classList.remove("show");
     d.bubble.classList.remove("pick");
-    d.bubble.classList.remove("promo");
-    d.holdingSign = false;
     d.bubble.removeAttribute("role");
     d.bubble.removeAttribute("tabindex");
     d.bubbleUntil = 0;
@@ -5397,7 +5373,7 @@ buildPromoPanel();
     t = Math.max(6, Math.min(hi, t));
     if(Math.hypot(t - d.x, ty - d.y) < 90)
       ty = d.y > hiY / 2 ? 0 : hiY;
-    goTo(d, t, Math.random() < 0.2 && !d.holdingSign, ty); // 舉牌時不衝刺，牌子看得清楚
+    goTo(d, t, Math.random() < 0.2, ty);
   }
   function dropPuff(d, now){
     if(reduce || now - d.lastPuffAt < 420) return;
@@ -5427,10 +5403,10 @@ buildPromoPanel();
     doHop(d, TRICKS[Math.floor(Math.random() * TRICKS.length)]);
   }
 
-  /* 狗狗的花樣（舉特價牌仍是主要工作，這些只是偶爾的點綴，不講笑話）：
+  /* 狗狗的花樣（小狗不舉牌了，這些就是牠們的日常，不講笑話）：
      平常偶爾放鞭炮串（連炮聲）、小黃跟肉丸偶爾吵架（SOSO 不自動叫，按他才叫一聲）
-     再和好。煙火不自動放，專門留給家人加入愛店時慶祝。
-     家人操作中（讓路／剛操作過）一律延後，不擋操作、不搶特價牌。 */
+     再和好。吵架不秀文字，只聽叫聲。煙火不自動放，專門留給家人加入愛店時慶祝。
+     家人操作中（讓路／剛操作過）一律延後，不擋操作。 */
   var nextCrackersAt = performance.now() + 6000; // 開頁幾秒放第一次鞭炮，之後間隔拉長、次數少
   var nextQuarrelAt = performance.now() + 34000;   // 約半分鐘後小黃跟肉丸第一次吵架
   var quarrel = null;
@@ -5467,7 +5443,7 @@ buildPromoPanel();
         // 炮竹還在；之後仍維持 50～80 秒才一串，次數不變多。
         // 若這次互動是點狗狗／加愛店，那邊本身就會放並把下一串推遠，
         // 不會重複放。吵架也排在解鎖後約 16 秒，肉丸小黃的叫聲一定聽得到，
-        // 不再被舉牌、捲動等理由無限延後。
+        // 不再被捲動等理由無限延後。
         nextCrackersAt = performance.now() + 1200;
         nextQuarrelAt = Math.min(nextQuarrelAt, performance.now() + 16000);
         if(typeof flushPendingSounds === "function") flushPendingSounds(); // 解鎖前排隊的汪聲／煙火聲，現在補播
@@ -5497,7 +5473,7 @@ buildPromoPanel();
     soundBtn.title = soundMuted ? "狗狗聲音：已關閉，三隻睡三分鐘後自動起床，點我開啟提早叫醒"
                                 : "狗狗聲音：三隻狗會汪、炮竹煙火有聲，點我關閉讓牠們睡三分鐘";
     var now = performance.now();
-    lastUserAt = now; idleSince = now;
+    lastUserAt = now;
     askedUntil = now + 2600; // 家人主動按的，狗狗不用讓路
     if(soundMuted){ goSleep(); } // 每按一次關閉：去邊邊睡三分鐘，重新計時，睡滿自動起床
     if(!soundMuted){ // 開回來先叫醒三隻，再汪一聲確認，炮竹與吵架也很快就來
@@ -6367,8 +6343,8 @@ buildPromoPanel();
   }
   function crackersShow(){
     // 平常自動場次只放鞭炮串（連劈哩啪啦炮聲），不放煙火。
-    // 優先挑沒在舉牌的狗狗來放；都在忙也照放（粒子不擋點擊、不擋特價牌）。
-    var free = dogs.filter(function(d){ return !d.holdingSign && !d.quarrel; });
+    // 優先挑沒在吵架的狗狗來放；都在忙也照放（粒子不擋點擊）。
+    var free = dogs.filter(function(d){ return !d.quarrel; });
     var pool = free.length ? free : dogs;
     lightCrackers(pool[Math.floor(Math.random() * pool.length)]);
   }
@@ -6376,7 +6352,7 @@ buildPromoPanel();
   // 狗狗被收起來時不硬放；放過後自動鞭炮推遠，整體次數維持少。
   window.__celebrateFavorite = function(){
     unlockAudio(); // 在點愛心的手勢裡喚醒音訊，煙火炮聲才播得出來
-    var free = dogs.filter(function(d){ return !d.holdingSign && !d.quarrel; });
+    var free = dogs.filter(function(d){ return !d.quarrel; });
     var pool = free.length ? free : dogs;
     var d = pool[Math.floor(Math.random() * pool.length)];
     launchFirework(d, true); // 睡覺／收起來／減少動態都照放，不會沒煙火
@@ -6385,7 +6361,7 @@ buildPromoPanel();
   };
 
   // 小黃跟肉丸吵架：面對面跳、冒怒氣符號與火花、短暫追逐，SOSO 在旁勸架不自動叫，
-  // 最後冒愛心和好。吵架中特價牌改由 SOSO 舉，推播不中斷。
+  // 最後冒愛心和好。吵架時不秀文字（2026-12-15），只聽兩隻各自的真叫聲。
   var ANGER_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true">' +
     '<path d="M20 3c3.2 5.4 3.2 9.6 0 14-3.2-4.4-3.2-8.6 0-14z' +
     'M37 20c-5.4 3.2-9.6 3.2-14 0 4.4-3.2 8.6-3.2 14 0z' +
@@ -6412,7 +6388,7 @@ buildPromoPanel();
   }
   function startQuarrel(now){
     var a = dogs[0], b = dogs[1]; // 肉丸與小黃
-    hideBubble(a); hideBubble(b); // 吵架優先：特價牌先收，特價改由 SOSO 舉
+    hideBubble(a); hideBubble(b); // 吵架優先：泡泡先收，吵架不秀文字
     var q = { phase:"approach", timers:[], angerEls:[] };
     quarrel = q;
     a.quarrel = true; b.quarrel = true;
@@ -6442,15 +6418,14 @@ buildPromoPanel();
       q.angerEls.push(anger);
     });
     L.dir = 1; R.dir = -1; // 面對面
-    // 輪流跳起來汪、冒火花，像真的在吵架：會叫，肉丸叫肉丸的真叫聲、
+    // 輪流跳起來汪、冒火花，像真的在吵架：只叫不秀字，肉丸叫肉丸的真叫聲、
     // 小黃叫小黃的真叫聲（barkSound 依 idx 對應各自錄音）；聲音要家人
-    // 先互動過、且沒按靜音才出聲，沒互動時只秀「汪汪！」字樣小牌
+    // 先互動過、且沒按靜音才出聲
     for(var i = 0; i < 5; i++){
       (function(i){
         quarrelTimer(q, i * 460, function(){
           var d = i % 2 ? R : L;
           doHop(d, i % 2 ? "trick-shake" : "hopping");
-          barkNote(d, i % 2 ? "嗚汪！" : "汪汪！");
           barkSound(d.idx, 1, 0); // 肉丸／小黃各叫自己的真叫聲
           burstSparks((L.x + R.x) / 2 + 42,
             bottomGap() + Math.max(L.y, R.y) + 84, 6, 30);
@@ -6541,10 +6516,10 @@ buildPromoPanel();
     }
     var now = performance.now();
     nextCrackersAt = now + 50000 + Math.random() * 30000; // 點狗放過了，自動場次推遠，次數維持少
-    lastUserAt = now; idleSince = now;
+    lastUserAt = now;
     askedUntil = now + 8000; // 使用者主動點的，照常回答，不用讓路
     cancelQuarrel(); // 家人點狗狗了，吵架立刻停，先挑店
-    d.nextRecommendAt = now + 45000; d.nextTrickAt = now + 30000;
+    d.nextTrickAt = now + 30000;
     doHop(d, Math.random() < 0.35 ? "trick-spin" : "hopping");
     burstHearts(d);
     // 點哪隻哪隻就用自己的聲音叫（肉丸／小黃汪汪兩聲、SOSO 一聲就好）；
@@ -6561,20 +6536,6 @@ buildPromoPanel();
     startPause(d, now, 8000, false);
     showBubble(d, d.cfg.name + "挑這家怎麼樣？<b>" + r.name + "</b>（" + r.townLabel + "・" + r.cuisine + "）" +
       '<span class="pick-hint">點泡泡看這家，再點我們換一家</span>', 8000, true);
-  }
-  // 完全沒有特價活動時狗狗才推薦店家：泡泡可點，點了直接篩選到這家（跟點狗狗挑店同一套）
-  function recommendShop(d, now){
-    if(promoQueue.length) return false; // 有活動就專門舉牌推特價，不推薦
-    var r = RESTAURANTS[Math.floor(Math.random() * RESTAURANTS.length)];
-    dogs.forEach(function(o){ if(o !== d) hideBubble(o); });
-    pick = r; pickDog = d;
-    startPause(d, now, 7600, false);
-    if(!showBubble(d, d.cfg.name + "推薦這家：<b>" + r.name + "</b>（" + r.townLabel +
-        "・" + r.cuisine + "）" +
-        '<span class="pick-hint">點泡泡看這家，再點我們換一家</span>', 7200, true)){
-      pick = null; pickDog = null; return false;
-    }
-    return true;
   }
   function bubbleClick(d){
     if(!pick || pickDog !== d){ hideBubble(d); return; }
@@ -6593,69 +6554,6 @@ buildPromoPanel();
       behavior: reduce ? "auto" : "smooth", block:"start" });
   }
 
-  // 好康播報用上面共用的 PROMOS 活動清單（卡片金黃色背景、特價活動按鈕也是同一份）
-  var promoQueue = activePromos();
-  var promoIdx = 0, promoDogIdx = 0;
-  var nextPromoAt = performance.now() + 5000;
-  // 每隻小狗本次開啟只舉一次牌（使用者 2026-12-15：特價活動佔太多版面，
-  // 另做按鈕看全部）：三隻各舉一檔就收工，不再輪流舉完所有活動，全部活動
-  // 改點上方「特價活動」按鈕一次看完。睡醒、叫回、操作都不會讓牠們重舉，
-  // 重新開啟頁面才會再各舉一次；還沒真的舉出來就被打斷（操作中／吵架中）
-  // 不算舉過，安靜下來再補舉那一次。
-  var promoDogHeld = {};
-  function promoSignsDone(){
-    return !promoQueue.length || promoIdx >= promoQueue.length ||
-      Object.keys(promoDogHeld).length >= dogs.length;
-  }
-  function schedulePromo(ms){
-    if(promoSignsDone()){ nextPromoAt = Infinity; return; } // 都舉過了，不再排
-    nextPromoAt = performance.now() + ms; // 主迴圈到了時間就播報
-  }
-  function announcePromo(){
-    if(promoSignsDone()){ nextPromoAt = Infinity; return; }
-    if(sleeping){ schedulePromo(5000); return; } // 睡覺中不舉牌，醒來再舉還沒舉的那次
-    // 舉牌不打擾操作：使用者正在看店、剛操作過或正在挑店，就先收牌讓路，
-    // 四秒後再試（狗狗照常亂跑）；安靜下來特價牌很快就回來
-    var now = performance.now();
-    if(pick || (userBusy() && now >= askedUntil) ||
-       (now - idleSince < 1200 && now >= askedUntil)){ schedulePromo(4000); return; }
-    var p = promoQueue[promoIdx];
-    // 依肉丸→小黃→SOSO 順序找還沒舉過、也沒在吵架的狗狗；每隻只舉一次，
-    // 吵架時不改由已經舉過的狗狗代舉，先等吵完再舉還沒舉的那隻
-    var d = null, dNext = promoDogIdx;
-    for(var gi = 0; gi < dogs.length; gi++){
-      var cand = dogs[(promoDogIdx + gi) % dogs.length];
-      if(!promoDogHeld[cand.idx] && !cand.quarrel){
-        d = cand; dNext = (promoDogIdx + gi + 1) % dogs.length; break;
-      }
-    }
-    if(!d){ schedulePromo(4000); return; } // 還沒舉的都在吵架，等一下再舉
-    var r = null;
-    RESTAURANTS.forEach(function(x){ if(!r && (x.name === p.shop || (p.shops && p.shops.indexOf(x.name) !== -1))) r = x; });
-    var when = promoWhenText(p);
-    dogs.forEach(function(o){ if(o !== d) hideBubble(o); });
-    pick = r; pickDog = d; // 點牌直接篩選到這家店，和挑店泡泡同一套
-    container.hidden = false; pawBtn.hidden = true; // 狗狗被家人藏起來時，舉牌才叫出來
-    d.nextRecommendAt = performance.now() + 45000; d.nextTrickAt = performance.now() + 30000;
-    d.holdingSign = true; // 邊跑邊舉牌，不停下來；舉牌時跑慢一點，牌子看得清楚、也點得到
-    doHop(d, "hopping"); burstHearts(d);
-    if(!showBubble(d,
-      '<span class="promo-tag">特價活動・' + p.tag + '</span>' +
-      '<span class="promo-shop">' + p.short + '</span>' + p.text +
-      '<span class="promo-when">' + when + "，詳情以商家公告為準</span>" +
-      '<span class="pick-hint">點牌看這家店・<a class="promo-link" href="' + p.url +
-      '" target="_blank" rel="noopener">看活動詳情</a></span>',
-      11000, true, true)){
-      d.holdingSign = false; pick = null; pickDog = null;
-      schedulePromo(4000); return; // 沒真的舉出來，不算這隻舉過
-    }
-    promoDogHeld[d.idx] = true; // 真的舉出來了，這隻本次開啟就舉這一次
-    promoDogIdx = dNext;
-    promoIdx++;
-    if(promoSignsDone()) nextPromoAt = Infinity; // 三隻都舉過了，收工，全部活動看上方按鈕
-    else schedulePromo(13500); // 牌子舉約十一秒，換下一隻舉下一檔，每隻只舉一次
-  }
-
   // 主迴圈：三隻上下左右亂跑穿梭；家人捲動／搜尋／打字時縮小退到下方邊邊讓路，
   // 停下來一下子就又跑出來玩。減少動態時改慢慢散步，不凍住、照常回答點按。
   var lastT = performance.now();
@@ -6667,7 +6565,7 @@ buildPromoPanel();
       if(now >= sleepUntil){ wakeUp(false); } // 睡滿三分鐘，自動醒來
       else {
         // 睡覺中：只做跑到左下角邊邊、縮小、安靜睡這件事，
-        // 不舉牌、不放炮、不吵架、不叫，也不因家人操作被叫去讓路
+        // 不放炮、不吵架、不叫，也不因家人操作被叫去讓路
         dogs.forEach(function(d){
           d.scale = d.scale + (0.48 - d.scale) * Math.min(1, dt * 4);
           if(Math.abs(0.48 - d.scale) < 0.01) d.scale = 0.48;
@@ -6691,7 +6589,6 @@ buildPromoPanel();
         return;
       }
     }
-    if(now >= nextPromoAt) announcePromo(); // 活動播報跟狗狗一起由主迴圈觸發
     if(container.hidden) return;
     var y = yielding(now);
     if(y !== wasYielding){
@@ -6706,7 +6603,6 @@ buildPromoPanel();
       } else {
         // 回來玩：錯開時間再講話、做花樣、換座駕，不會三隻同時吵
         dogs.forEach(function(d){
-          d.nextRecommendAt = Math.max(d.nextRecommendAt, now + 7000 + d.idx * 6000);
           d.nextTrickAt = Math.max(d.nextTrickAt, now + 4500 + d.idx * 3500);
           d.nextVehicleAt = Math.max(d.nextVehicleAt, now + 14000 + d.idx * 7000);
           if(pickDog !== d) startPause(d, now, 120 + d.idx * 220, false);
@@ -6714,7 +6610,7 @@ buildPromoPanel();
         nextGroupAt = Math.max(nextGroupAt, now + 22000);
       }
     }
-    // 三隻一起玩：家人忙碌或正在挑店／舉牌時先延後
+    // 三隻一起玩：家人忙碌或正在挑店時先延後
     if(!reduce && !y && now >= nextGroupAt){
       if(pick || userBusy() || quarrel)
         nextGroupAt = now + 9000;
@@ -6724,12 +6620,12 @@ buildPromoPanel();
       }
     }
     // 花樣時間：平常偶爾放鞭炮串、小黃跟肉丸吵架（SOSO 不自動叫，按他才叫）；
-    // 煙火只在加入愛店時放，不自動放。鞭炮粒子不擋操作，所以不被舉牌／
+    // 煙火只在加入愛店時放，不自動放。鞭炮粒子不擋操作，所以不被
     // 操作狀態延後，開頁幾秒放第一次、之後每 50～80 秒才一串（次數少）；
     // 只有狗狗被收起來時才稍等。點狗狗也放鞭炮。吵架與叫聲仍等家人
     // 安靜下來；叫聲還要等互動過、聲音沒關才出聲（吵架時各叫自己的真叫聲）。
     var idleEnough = !y && !isTyping() && now - lastUserAt > 2500;
-    // 炮竹不被減少動態、舉牌、操作狀態擋住：時間到就放（睡覺／收起來除外，
+    // 炮竹不被減少動態、操作狀態擋住：時間到就放（睡覺／收起來除外，
     // 那時稍等）。第一次互動後約一秒就有一串有聲的，之後 50～80 秒一串。
     if(now >= nextCrackersAt){
       if(!container.hidden){
@@ -6737,8 +6633,8 @@ buildPromoPanel();
         nextCrackersAt = now + 50000 + Math.random() * 30000;
       } else nextCrackersAt = now + 3000;
     }
-    // 吵架只等聲音解鎖（叫聲才聽得到）與不在打字；舉牌、捲動、剛操作過
-    // 都不再延後，解鎖後約 16 秒肉丸小黃一定吵給家人看、叫給家人聽。
+    // 吵架只等聲音解鎖（叫聲才聽得到）與不在打字；捲動、剛操作過
+    // 都不再延後，解鎖後約 16 秒肉丸小黃一定吵給家人看、叫給家人聽（不秀字）。
     if(now >= nextQuarrelAt){
       if(!quarrel && audioUnlocked && !isTyping()) startQuarrel(now);
       else nextQuarrelAt = now + 4000;
@@ -6765,8 +6661,7 @@ buildPromoPanel();
       if(d.mode === "walk"){
         // 上下穿梭距離長，跑快一點才可愛；讓路時衝更快回下方邊邊
         var speed = d.cfg.speed * 1.45 * (window.innerWidth < 640 ? 0.9 : 1) *
-                    (d.zooming ? 2.1 : 1) * (y ? 1.6 : 1) * (reduce ? 0.45 : 1) *
-                    (d.holdingSign ? 0.55 : 1);
+                    (d.zooming ? 2.1 : 1) * (y ? 1.6 : 1) * (reduce ? 0.45 : 1);
         var step = speed * dt;
         var dx = d.target - d.x, dy = d.targetY - d.y;
         var dist = Math.hypot(dx, dy);
@@ -6781,8 +6676,7 @@ buildPromoPanel();
           dropPuff(d, now);
           if(d.zooming) dropWind(d, now);
         }
-      } else if(now >= d.pauseUntil && (pickDog !== d || d.holdingSign)){
-        // 舉牌的狗狗不停下來，繼續邊跑邊舉牌
+      } else if(now >= d.pauseUntil && pickDog !== d){
         if(d.quarrel && !y) startPause(d, now, 700, false); // 吵架中原地待命，等劇情走
         else if(y){ // 還在讓路：待在下方邊邊，不亂跑
           if(Math.abs(d.x - yieldX(d.idx)) > 4 || d.y > 4)
@@ -6795,20 +6689,11 @@ buildPromoPanel();
         d.nextTrickAt = now + 11000 + Math.random() * 10000;
         if(!pick && !d.quarrel) doTrick(d, now);
       }
-      if(!y && now >= d.nextRecommendAt){
-        // 有特價活動時不閒聊、不推薦（舉牌每隻只舉一次，全部活動看上方按鈕）；完全沒活動、閒置一陣子才推薦店家
-        if(!promoQueue.length && !pick && d.mode === "pause" &&
-           now - idleSince >= IDLE_RECOMMEND_MS && recommendShop(d, now))
-          d.nextRecommendAt = now + 45000 + Math.random() * 20000;
-        else
-          d.nextRecommendAt = now + 6000; // 有活動舉牌中，或使用者忙碌，等一下再看
-      }
       place(d);
     });
   }
   dogs.forEach(place);
   requestAnimationFrame(frame);
-  schedulePromo(1600); // 開頁約一秒半舉第一張特價牌（每隻只舉一次，操作中會延後）
 
   window.addEventListener("resize", function(){
     if(sleeping) dogs.forEach(function(d){ goTo(d, sleepX(d.idx), true, 0); });
@@ -6838,7 +6723,7 @@ buildPromoPanel();
     pick = null; pickDog = null;
     dogs.forEach(function(d){
       hideBubble(d);
-      d.chase = null; d.holdingSign = false;
+      d.chase = null;
       d.dogBtn.setAttribute("aria-label", d.cfg.name + "睡覺中，點我叫醒三隻狗");
       d.dogBtn.title = "點我叫醒三隻";
       goTo(d, sleepX(d.idx), true, 0); // 跑到左下角邊邊擠在一起睡
@@ -6854,7 +6739,7 @@ buildPromoPanel();
     container.hidden = false;
     pawBtn.hidden = true;
     var now = performance.now();
-    if(early){ lastUserAt = now; idleSince = now; } // 家人點醒的
+    if(early){ lastUserAt = now; } // 家人點醒的
     askedUntil = now + 4500; // 醒來先伸懶腰打招呼，不馬上被操作叫去讓路
     dogs.forEach(function(d){
       hideBubble(d);
@@ -6862,16 +6747,13 @@ buildPromoPanel();
       d.dogBtn.setAttribute("aria-label", d.cfg.name + "，點我幫你挑一家店");
       d.dogBtn.title = "點" + d.cfg.name + "幫你挑一家店";
       d.dir = 1;
-      d.nextRecommendAt = now + 9000 + d.idx * 8000;
       d.nextTrickAt = now + 6000 + d.idx * 4000;
       d.nextVehicleAt = Math.max(d.nextVehicleAt, now + 14000 + d.idx * 7000);
       startPause(d, now, 450 + d.idx * 400, false); // 伸個懶腰，錯開時間再跑出去亂跑
       doHop(d, "hopping"); burstHearts(d);
       place(d);
     });
-    // 醒來舉還沒舉的那次特價牌（每隻都舉過就不重舉，家人正在操作會自動延後）；
     // 炮竹、吵架、集合都推遠一點，剛睡醒先亂跑，不要馬上吵
-    if(promoQueue.length) schedulePromo(900);
     nextCrackersAt = Math.max(nextCrackersAt, now + 25000);
     nextQuarrelAt = Math.max(nextQuarrelAt, now + 40000);
     nextGroupAt = Math.max(nextGroupAt, now + 30000);
@@ -6888,7 +6770,7 @@ buildPromoPanel();
     pawBtn.hidden = true;
     container.hidden = false;
     var now = performance.now();
-    lastUserAt = now; idleSince = now;
+    lastUserAt = now;
     askedUntil = now + 4500; // 家人主動叫回來，招呼完再讓路
     // 三隻散開回來亂跑玩耍，肉丸先打招呼
     dogs.forEach(function(d){
@@ -6901,8 +6783,6 @@ buildPromoPanel();
       doHop(d, "hopping"); burstHearts(d);
       place(d);
     });
-    if(promoQueue.length) schedulePromo(700); // 叫回來舉還沒舉的那次特價牌（都舉過就不重舉）
-    else recommendShop(dogs[0], now); // 沒活動才推薦店家
     // 叫回來慶祝一下：SOSO 汪一聲、放一串鞭炮（煙火留給加入愛店）
     setTimeout(function(){
       if(container.hidden) return;
