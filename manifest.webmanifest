@@ -1,28 +1,28 @@
 {
-  "name": "宜蘭餐廳",
-  "short_name": "宜蘭餐廳",
+  "name": "米克聚",
+  "short_name": "米克聚",
   "description": "宜蘭縣餐廳線上預訂導航，415家",
   "lang": "zh-Hant",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#181818",
+  "background_color": "#014c2f",
   "theme_color": "#0e6b5c",
   "icons": [
     {
-      "src": "icons/icon-v6-192.svg",
+      "src": "icons/icon-v7-192.svg",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-v6-512.svg",
+      "src": "icons/icon-v7-512.svg",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-v6-maskable-512.svg",
+      "src": "icons/icon-v7-maskable-512.svg",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "maskable"
