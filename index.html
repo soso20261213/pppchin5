@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261216-416-standalone42">
+<meta name="page-version" content="20261216-416-standalone43">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -188,9 +188,10 @@
      只裁上下吊燈與桌面，三隻狗不切到。不要標題字，畫面乾淨 */
   .intro{margin:0;padding:0}
   .intro-dogs{
-    /* 小橫幅高度不變，場景滿版鋪滿左右，狗狗小小在中央不喧賓奪主 */
-    display:block;width:100%;height:clamp(118px,32vw,340px);
-    object-fit:cover;object-position:center 42%;
+    /* 跟原來三狗小小一排一樣矮（手機約 70-90px），場景滿版鋪滿左右，
+       狗狗小小在中央不喧賓奪主；桌機也壓低，只裁吊燈與桌面、不切耳朵 */
+    display:block;width:100%;height:clamp(72px,20vw,240px);
+    object-fit:cover;object-position:center 40%;
     user-select:none;-webkit-user-drag:none;pointer-events:none;
   }
   .sr-only{
