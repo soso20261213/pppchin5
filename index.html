@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261217-572-standalone50">
+<meta name="page-version" content="20261217-572-standalone51">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -554,6 +554,11 @@
   .tag.ayce{background:#fdf3da;color:#8a5f06}
   .tag.rating{background:#fff3d6;color:#9a6206}
   .tag.rating-none{background:var(--surface-2);color:var(--ink-2);font-weight:600}
+  /* 評價星等可點：點開 Google 地圖該店看評價，底線＋↗ 一眼看得出可點 */
+  a.tag.rating,a.tag.rating-none{cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+  a.tag.rating:active,a.tag.rating-none:active{filter:brightness(.94)}
+  @media(hover:hover){a.tag.rating:hover,a.tag.rating-none:hover{filter:brightness(.97)}}
+  a.tag.rating:focus-visible,a.tag.rating-none:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   @media (prefers-color-scheme: dark){.tag.rating{background:#3a2f14;color:#f0cd72}}
   @media (prefers-color-scheme: dark){.tag.ayce{background:#38301a;color:#e8c96a}}
   .desc{margin:0;color:var(--ink-2);font-size:14.5px;flex:1}
@@ -5285,7 +5290,9 @@ function cardHtml(r){
     '<div class="card-top">' +
       '<div class="card-head"><h2>' + shopTitle(r) + "</h2>" +
         '<div class="tags">' +
-          (r.rating ? '<span class="tag rating">★ ' + r.rating.toFixed(1) + (r.reviews ? '（' + r.reviews.toLocaleString('en-US') + '則）' : '') + '</span>' : '<span class="tag rating-none">★ 評價未查</span>') +
+          (r.rating
+            ? '<a class="tag rating" href="' + mapsUrl(r) + '" target="_blank" rel="noopener" title="在 Google 地圖看評價" aria-label="在 Google 地圖看' + r.name + '的評價：★ ' + r.rating.toFixed(1) + (r.reviews ? '，' + r.reviews.toLocaleString('en-US') + '則評價' : '') + '">★ ' + r.rating.toFixed(1) + (r.reviews ? '（' + r.reviews.toLocaleString('en-US') + '則）' : '') + ' ↗</a>'
+            : '<a class="tag rating-none" href="' + mapsUrl(r) + '" target="_blank" rel="noopener" title="在 Google 地圖看評價" aria-label="在 Google 地圖看' + r.name + '的評價">★ 評價未查 ↗</a>') +
           '<span class="tag town">' + r.townLabel + "</span>" +
           '<span class="tag cuisine">' + r.cuisine + "</span>" +
           (r.ayce && r.cuisine !== "吃到飽" ? '<span class="tag ayce">吃到飽</span>' : "") +
