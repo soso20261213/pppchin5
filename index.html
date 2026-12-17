@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261217-564-standalone53">
+<meta name="page-version" content="20261217-564-standalone54">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -141,6 +141,9 @@
     --accent-soft:#fdeee4;
     --fav:#c93a2e;
     --fav-soft:#fdecea;
+    --dislike:#54687a;
+    --dislike-ink:#ffffff;
+    --dislike-soft:#edf1f4;
     --promo-card:#ffe9b3;
     --promo-card-2:#fff5d9;
     --promo-line:#e0a02e;
@@ -165,6 +168,9 @@
       --accent-soft:#3a2718;
       --fav:#ff7a6b;
       --fav-soft:#3d2220;
+      --dislike:#a8bfd1;
+      --dislike-ink:#10202e;
+      --dislike-soft:#24333f;
       --promo-card:#453313;
       --promo-card-2:#33270f;
       --promo-line:#c98a2b;
@@ -310,6 +316,18 @@
   .fav-btn:active{transform:scale(.92)}
   .fav-btn.is-fav{background:var(--fav-soft);border-color:var(--fav);color:var(--fav)}
   .fav-btn.is-fav svg{fill:currentColor}
+  /* 不愛圈選（2026-12-17 使用者指定）：愛心下方小按鈕，圈選後該店在
+     首頁／篩選／搜尋一律排到最後（不隱藏，搜尋找得到可取消恢復） */
+  .card-marks{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .card-marks .fav-btn{margin-left:0}
+  .dislike-btn{
+    min-height:34px;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;
+    border:1.5px solid var(--dislike);background:var(--dislike-soft);color:var(--dislike);
+    font-size:13px;font-weight:800;font-family:inherit;line-height:1.3;
+    transition:background .15s ease,color .15s ease,border-color .15s ease,transform .1s ease;
+  }
+  .dislike-btn:active{transform:scale(.95)}
+  .dislike-btn.is-disliked{background:var(--dislike);border-color:var(--dislike);color:var(--dislike-ink)}
   /* 地區／類型收合面板：手機預設收起，避免黏性列擋住店家 */
   .filter-panel{
     display:grid;grid-template-rows:0fr;visibility:hidden;
@@ -5131,12 +5149,15 @@ var CUISINE_ALIASES = {
 var state = { town:"全部", cuisine:"全部", keyword:"", favoritesOnly:false };
 // 我的愛店：家人常去的店點愛心收藏，用 localStorage 長期保存在使用者自己的裝置上，
 // 關閉頁面後重新開啟仍保留；家人各自在自己的手機上收藏、各自保存。
+// 不愛圈選（2026-12-17 使用者指定）：每家可圈選「不愛」，同樣 per-device 保存，
+// 圈選的店在首頁／篩選／搜尋一律排到最後（不隱藏）；與愛店互斥。
 var FAV_STORAGE_KEY = "yilan-restaurants:favorites:v1";
+var DISLIKE_STORAGE_KEY = "yilan-restaurants:dislikes:v1";
 function favKey(r){ return r.name + "|" + r.addr; }
-function loadFavorites(){
+function loadStoredKeys(storageKey){
   var favs = {};
   try {
-    var raw = window.localStorage.getItem(FAV_STORAGE_KEY);
+    var raw = window.localStorage.getItem(storageKey);
     if(!raw) return favs;
     var parsed = JSON.parse(raw);
     var keys = Array.isArray(parsed) ? parsed : Object.keys(parsed || {});
@@ -5153,11 +5174,21 @@ function loadFavorites(){
   } catch(err) { /* 裝置不允許儲存時退回本次開啟期間收藏 */ }
   return favs;
 }
+function loadFavorites(){ return loadStoredKeys(FAV_STORAGE_KEY); }
+function loadDislikes(){ return loadStoredKeys(DISLIKE_STORAGE_KEY); }
 var favorites = loadFavorites();
+var dislikes = loadDislikes();
+// 互斥保險：舊資料若同一家同時在愛店與不愛，以不愛為準移出愛店
+Object.keys(dislikes).forEach(function(k){ delete favorites[k]; });
 function saveFavorites(){
   try {
     window.localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(Object.keys(favorites)));
   } catch(err) { /* 儲存失敗不中斷收藏操作 */ }
+}
+function saveDislikes(){
+  try {
+    window.localStorage.setItem(DISLIKE_STORAGE_KEY, JSON.stringify(Object.keys(dislikes)));
+  } catch(err) { /* 儲存失敗不中斷圈選操作 */ }
 }
 function favCount(){ return Object.keys(favorites).length; }
 var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6s-7.6-4.8-9.4-9.1C1.2 8 3.2 4.9 6.5 4.9c2 0 3.5 1.1 4.5 2.7l1 1.5 1-1.5c1-1.6 2.5-2.7 4.5-2.7 3.3 0 5.3 3.1 3.9 6.6-1.8 4.3-9.4 9.1-9.4 9.1z"/></svg>';
@@ -5232,9 +5263,10 @@ function cardHtml(r){
   var phoneBtn = r.phone
     ? '<a class="sub-btn" href="' + telHref(r.phone) + '" aria-label="打電話給' + r.name + '：' + r.phone + '">📞 ' + r.phone + "</a>" : "";
   var isFav = !!favorites[favKey(r)];
+  var isDisliked = !!dislikes[favKey(r)];
   var promo = promoFor(r);
   return '' +
-  '<article class="card' + (promo ? " has-promo" : "") + '">' +
+  '<article class="card' + (promo ? " has-promo" : "") + (isDisliked ? " is-disliked" : "") + '">' +
     '<div class="card-top">' +
       '<div class="card-head"><h2>' + shopTitle(r) + "</h2>" +
         '<div class="tags">' +
@@ -5250,10 +5282,16 @@ function cardHtml(r){
           '<span class="tag platform-tag">' + r.platform + "</span>" +
         "</div>" +
       "</div>" +
+      '<div class="card-marks">' +
       '<button type="button" class="fav-btn' + (isFav ? " is-fav" : "") + '" data-fav="' + favKey(r) + '"' +
         ' aria-pressed="' + (isFav ? "true" : "false") + '"' +
         ' aria-label="' + (isFav ? "從我的愛店移除：" : "加入我的愛店：") + r.name + '"' +
         ' title="' + (isFav ? "從我的愛店移除" : "加入我的愛店") + '">' + HEART + "</button>" +
+      '<button type="button" class="dislike-btn' + (isDisliked ? " is-disliked" : "") + '" data-dislike="' + favKey(r) + '"' +
+        ' aria-pressed="' + (isDisliked ? "true" : "false") + '"' +
+        ' aria-label="' + (isDisliked ? "取消不愛圈選，恢復排序：" : "圈選不愛，排到最後：") + r.name + '"' +
+        ' title="' + (isDisliked ? "已圈選不愛，點我取消、恢復排序" : "圈選不愛，這家會排到最後") + '">⊘ ' + (isDisliked ? "已不愛" : "不愛") + "</button>" +
+      "</div>" +
     "</div>" +
     '<p class="desc">' + r.desc + "</p>" +
     '<div class="meta">📍 宜蘭縣' + r.addr + "</div>" +
@@ -5276,7 +5314,7 @@ function filtered(){
         !(r.also && r.also.indexOf(state.cuisine) !== -1))) return false;
     if(kw){
       var hay = (r.name + " " + r.townLabel + " " + r.cuisine + " " + (CUISINE_ALIASES[r.cuisine] || "") + " " + (r.also ? r.also.join(" ") : "") + " " + r.desc + " " + r.kw +
-        (r.ayce ? " 吃到飽 自助吧 buffet" : "") + (promoFor(r) ? " 活動 特價 優惠 週年慶 好康" : "") + " facebook fb instagram ig threads 脆 官網" + (favorites[favKey(r)] ? " 我的愛店 愛店" : "")).toLowerCase();
+        (r.ayce ? " 吃到飽 自助吧 buffet" : "") + (promoFor(r) ? " 活動 特價 優惠 週年慶 好康" : "") + " facebook fb instagram ig threads 脆 官網" + (favorites[favKey(r)] ? " 我的愛店 愛店" : "") + (dislikes[favKey(r)] ? " 不愛 已不愛" : "")).toLowerCase();
       var terms = kw.split(/\s+/);
       for(var i = 0; i < terms.length; i++){
         if(hay.indexOf(terms[i]) === -1) return false;
@@ -5286,8 +5324,13 @@ function filtered(){
   });
   // 排序（2026-12-17 使用者指定）：首頁／篩選／搜尋一律純 Google 評價星等由高到低，
   // 愛店不置頂、不納入首頁排序，點「★愛店」才只列愛店（愛店內也照評價排）；
-  // 評價未查的放後面；同分再依鄉鎮優先（羅東、冬山最前，礁溪最後），再同則維持原順序（穩定排序）
+  // 評價未查的放後面；同分再依鄉鎮優先（羅東、冬山最前，礁溪最後），再同則維持原順序（穩定排序）。
+  // 不愛圈選（2026-12-17 使用者指定）：圈選的店一律排到最後，未圈選的先照評價排完，
+  // 圈選的之間也照評價排；不隱藏，搜尋找得到、取消圈選就恢復。
   list.sort(function(a, b){
+    var da = dislikes[favKey(a)] ? 1 : 0;
+    var db = dislikes[favKey(b)] ? 1 : 0;
+    if(da !== db) return da - db;
     var ra = a.rating != null ? a.rating : -1;
     var rb = b.rating != null ? b.rating : -1;
     if(ra !== rb) return rb - ra;
@@ -5364,17 +5407,41 @@ document.getElementById("emptyReset").addEventListener("click", resetAll);
 // 我的愛店：卡片愛心收藏／取消並寫入 localStorage，上方「愛店」只看收藏，可複製清單傳給家人
 // 同一台裝置開多個分頁時，收藏即時同步
 window.addEventListener("storage", function(e){
-  if(e.key === FAV_STORAGE_KEY){
+  if(e.key === FAV_STORAGE_KEY || e.key === DISLIKE_STORAGE_KEY){
     favorites = loadFavorites();
+    dislikes = loadDislikes();
+    Object.keys(dislikes).forEach(function(k){ delete favorites[k]; });
     render();
   }
 });
 document.getElementById("grid").addEventListener("click", function(e){
-  var btn = e.target.closest ? e.target.closest("[data-fav]") : null;
+  if(!e.target.closest) return;
+  var dislikeBtn = e.target.closest("[data-dislike]");
+  if(dislikeBtn){
+    var dKey = dislikeBtn.getAttribute("data-dislike");
+    if(dislikes[dKey]){
+      delete dislikes[dKey]; // 取消圈選，恢復評價排序
+    } else {
+      dislikes[dKey] = true;
+      delete favorites[dKey]; // 與愛店互斥：圈不愛自動移出愛店
+      saveFavorites();
+    }
+    saveDislikes();
+    render();
+    var dAgain = document.querySelector('[data-dislike="' + dKey.replace(/"/g, '\\"') + '"]');
+    if(dAgain) dAgain.focus({ preventScroll: true });
+    return;
+  }
+  var btn = e.target.closest("[data-fav]");
   if(!btn) return;
   var key = btn.getAttribute("data-fav");
   var added = !favorites[key];
-  if(favorites[key]) delete favorites[key]; else favorites[key] = true;
+  if(favorites[key]) delete favorites[key];
+  else {
+    favorites[key] = true;
+    delete dislikes[key]; // 與不愛互斥：加愛店自動取消不愛
+    saveDislikes();
+  }
   saveFavorites();
   render();
   var again = document.querySelector('[data-fav="' + key.replace(/"/g, '\\"') + '"]');
