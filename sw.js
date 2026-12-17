@@ -1,4 +1,4 @@
-const VERSION="20261217-564-standalone52";
+const VERSION="20261217-564-standalone53";
 const CACHE="yilan-restaurants-"+VERSION;
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./manifest.webmanifest","./icons/icon-v7-192.svg","./icons/icon-v7-512.svg","./icons/icon-v7-maskable-512.svg"])));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
