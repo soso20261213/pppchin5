@@ -1,7 +1,9 @@
-const VERSION="20261221-569-standalone58";
+const VERSION="20261221-569-standalone59";
+// 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App
+const PREFIX="yilan-restaurants-";
 const CACHE="yilan-restaurants-"+VERSION;
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./manifest.webmanifest","./icons/icon-v7-192.svg","./icons/icon-v7-512.svg","./icons/icon-v7-maskable-512.svg"])));});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{
   const url=new URL(e.request.url);
   if(e.request.method!=="GET"||url.origin!==self.location.origin) return;
