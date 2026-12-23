@@ -1,4 +1,4 @@
-const VERSION="20261221-569-standalone59";
+const VERSION="20261221-569-standalone60";
 // 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App
 const PREFIX="yilan-restaurants-";
 const CACHE="yilan-restaurants-"+VERSION;
