@@ -9,7 +9,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <!-- 每次更新頁面內容時，請同步改下面 page-version 的值（日期＋店家總數即可），家人開啟網頁時會自動比對並更新到最新版，不必再手動重新整理。 -->
-<meta name="page-version" content="20261221-569-standalone57">
+<meta name="page-version" content="20261221-569-standalone61">
 <script>
 /* 開啟網頁就自動更新：開啟（或從背景切回）時向伺服器要一份不走快取的最新版比對版本，
    有新版就自動重新載入最新版，家人不必再自己按重新整理。 */
@@ -663,7 +663,30 @@
     background:#c6531a;color:#ffffff;
     font-size:12px;font-weight:800;line-height:1.6;letter-spacing:.02em;
   }
-  .grid-loading{grid-column:1/-1;text-align:center;color:var(--ink-2);font-size:16px;padding:36px 12px}
+  .grid-loading{grid-column:1/-1;text-align:center;color:var(--ink-2);font-size:17px;padding:36px 12px}
+  /* 全站按鈕與內文字體放大（長輩友善） */
+  body{font-size:17px}
+  .quick-btn,.filter-toggle{min-height:46px;font-size:17.5px;padding:7px 10px}
+  .fav-toggle{min-height:46px;font-size:17.5px;padding:0 15px}
+  .search input{min-height:46px;font-size:17px}
+  .search input::placeholder{font-size:15.5px}
+  .chip{min-height:42px;padding:8px 14px;font-size:16.5px}
+  .dislike-btn{min-height:38px;padding:5px 12px;font-size:15px}
+  .filter-clear{min-height:46px;font-size:16.5px}
+  .card h2{font-size:21px}
+  .tag{font-size:14.5px}
+  .desc{font-size:16px}
+  .meta{font-size:14.5px}
+  .book-btn{min-height:44px;font-size:16.5px;padding:6px 6px}
+  .sub-btn{min-height:44px;font-size:15.5px;padding:6px 4px}
+  @media(max-width:639px){
+    .quick-btn,.filter-toggle{min-height:44px;font-size:16.5px;padding:6px 6px}
+    .fav-toggle{min-height:46px;font-size:16.5px;padding:0 13px}
+    .chip{min-height:42px;padding:8px 13px;font-size:16px}
+    .card h2{font-size:20px}
+    .book-btn{min-height:44px;font-size:16px;padding:5px 5px}
+    .sub-btn{min-height:44px;font-size:15px;padding:5px 3px}
+  }
   /* 肉丸、小黃、SOSO：小貼圖造型全刪了，平常畫面乾淨、沒有狗狗常駐。
      約每 20～30 秒就有一隻（一次一隻、輪流）從畫面下方邊角短暫出現幾秒，
      自己消失，不舉牌、沒有泡泡、不擋內容；點到牠會叫自己的真叫聲。 */
@@ -6611,7 +6634,7 @@ buildPromoPanel();
 </script>
 
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
-<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v10</div>
+<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v11</div>
 <style>@media print{#app-ver-pill{display:none!important}}</style>
 <div id="json-backup-pill" style="position:fixed;left:10px;bottom:10px;z-index:7999;display:inline-flex;align-items:center;gap:4px;font-family:system-ui,'Noto Sans TC',sans-serif"><button type="button" id="jb-exp" style="padding:3px 8px;border-radius:999px;border:1px solid #1b5e3c;background:#1b5e3c;color:#fff;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)">📤 匯出JSON</button><label style="padding:3px 8px;border-radius:999px;border:1px solid rgba(110,95,75,.3);background:rgba(255,253,248,.92);color:#4a3f35;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)">📥 匯入JSON<input type="file" id="jb-imp" accept=".json,application/json" style="display:none"></label></div>
 <style>@media print{#json-backup-pill,#app-ver-pill{display:none!important}}</style>
